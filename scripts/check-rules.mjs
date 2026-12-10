@@ -89,7 +89,7 @@ try {
   await expect('교사: 내 teachers 문서 읽기 (getTeacher)', true, () => getDoc(doc(t, 'teachers', T_UID)))
   await expect('교사: 반 만들기 (createClass)', true, async () => {
     await setDoc(doc(t, 'classes', CODE), {
-      classCode: CODE, name: '규칙 점검 반', teacherUid: T_UID, gradeLevel: 4, artworkIds: [], chooseMode: 'card',
+      classCode: CODE, name: '규칙 점검 반', teacherUid: T_UID, gradeLevel: 4, artworkShow: { mode: 'selected', artworkIds: [], randomCount: 8, randomPool: 'all' }, chooseMode: 'card',
       gallery: { open: true, postMode: 'student', nameDisplay: 'nickname' }, lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 },
       studentCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     })
@@ -110,8 +110,8 @@ try {
   await expect('교사: 작품 목록 (listArtworks)', true, () => getDocs(collection(t, 'artworks')))
   await expect('교사: 내 작품 고치기 (updateArtwork)', true, () => updateDoc(doc(t, 'artworks', artworkId), { title: '점검용2', updatedAt: serverTimestamp() }))
   await expect('다른 교사: 남의 작품 고치기', false, () => updateDoc(doc(other.db, 'artworks', artworkId), { title: 'x' }))
-  await expect('교사: 반 설정 저장 (updateClassSettings)', true, () => updateDoc(doc(t, 'classes', CODE), {
-    artworkIds: [artworkId], chooseMode: 'card_and_list', gallery: { open: true, postMode: 'student', nameDisplay: 'nickname' },
+  await expect('교사: 반 설정 저장 (updateClassSettings, artworkShow + 예전 artworkIds 지우기)', true, () => updateDoc(doc(t, 'classes', CODE), {
+    artworkShow: { mode: 'random', artworkIds: [artworkId], randomCount: 5, randomPool: 'all' }, artworkIds: fs.deleteField(), chooseMode: 'card_and_list', gallery: { open: true, postMode: 'student', nameDisplay: 'nickname' },
     lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 }, updatedAt: serverTimestamp(),
   }))
   await expect('다른 교사: 남의 반 설정 바꾸기', false, () => updateDoc(doc(other.db, 'classes', CODE), { name: 'x' }))
@@ -135,6 +135,10 @@ try {
   await expect('학생: 비밀번호 상태(pinChanged) 직접 바꾸기', false, () => updateDoc(doc(s, 'students', S_UID), { pinChanged: true }))
   await expect('학생: 내 반 읽기 (getClass)', true, () => getDoc(doc(s, 'classes', CODE)))
   await expect('학생: 작품 읽기 (getArtwork)', true, () => getDoc(doc(s, 'artworks', artworkId)))
+  await expect('학생: 선생님 작품 목록 쿼리 (listArtworksByOwner, 전체 공개·무작위)', true, () =>
+    getDocs(query(collection(s, 'artworks'), where('ownerUid', '==', T_UID))))
+  await expect('학생: 작품 여러 개 불러오기 (listArtworksByIds, documentId in)', true, () =>
+    getDocs(query(collection(s, 'artworks'), where(fs.documentId(), 'in', [artworkId, 'no-such-artwork']))))
   await expect('학생: studentSecrets 읽기', false, () => getDoc(doc(s, 'studentSecrets', S_UID)))
 
   let sid

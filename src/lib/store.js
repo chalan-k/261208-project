@@ -5,8 +5,9 @@
 
 import {
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, onSnapshot,
-  serverTimestamp, Timestamp,
+  serverTimestamp, Timestamp, documentId, deleteField,
 } from 'firebase/firestore'
+import { normalizeArtworkShow, showArtworkIds } from './showArtworks.js'
 import { getDb, isFirebaseConfigured } from './firebase.js'
 import { waitForUser, getStudentClaims } from './auth.js'
 
@@ -43,7 +44,7 @@ export async function createClass({ classCode, name, gradeLevel, teacherUid }) {
     name,
     teacherUid,
     gradeLevel,
-    artworkIds: [],
+    artworkShow: { mode: 'selected', artworkIds: [], randomCount: 8, randomPool: 'all' },
     chooseMode: 'card',
     gallery: { open: true, postMode: 'student', nameDisplay: 'nickname' },
     lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 },
@@ -53,10 +54,11 @@ export async function createClass({ classCode, name, gradeLevel, teacherUid }) {
   })
 }
 
-/** 반 설정 저장 (공개 작품, 고르기 방식, 갤러리, 루미 대화 횟수) */
-export async function updateClassSettings(classCode, { artworkIds, chooseMode, gallery, lumi }) {
+/** 반 설정 저장 (작품 보여 주기 방식, 고르기 방식, 갤러리, 루미 대화 횟수). 예전 필드 artworkIds는 artworkShow로 옮기고 지움 */
+export async function updateClassSettings(classCode, { artworkShow, chooseMode, gallery, lumi }) {
   await updateDoc(doc(db(), 'classes', classCode), {
-    artworkIds,
+    artworkShow: normalizeArtworkShow({ artworkShow }),
+    artworkIds: deleteField(),
     chooseMode,
     gallery,
     lumi,
@@ -88,6 +90,24 @@ export async function listArtworks() {
   return snap.docs
     .map((d) => ({ id: d.id, ...d.data() }))
     .sort((a, b) => ms(b.createdAt) - ms(a.createdAt))
+}
+
+/** 이 선생님이 추가한 작품 전체 (오래된 것부터) — 작품 보여 주기 "내 작품 전체" */
+export async function listArtworksByOwner(ownerUid) {
+  const snap = await getDocs(query(collection(db(), 'artworks'), where('ownerUid', '==', ownerUid)))
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(a.createdAt) - ms(b.createdAt))
+}
+
+/** 여러 작품을 ID로 불러오기. 'in' 조건은 30개까지라 30개씩 나눠 부름. 받은 순서는 ids 순서, 지워진 작품은 빠짐 */
+export async function listArtworksByIds(ids) {
+  const unique = [...new Set(ids)].filter(Boolean)
+  const chunks = []
+  for (let i = 0; i < unique.length; i += 30) chunks.push(unique.slice(i, i + 30))
+  const found = new Map()
+  for (const part of await Promise.all(chunks.map((c) => getDocs(query(collection(db(), 'artworks'), where(documentId(), 'in', c)))))) {
+    part.docs.forEach((d) => found.set(d.id, { id: d.id, ...d.data() }))
+  }
+  return ids.map((id) => found.get(id)).filter(Boolean)
 }
 
 export async function getArtwork(artworkId) {
@@ -150,19 +170,29 @@ export async function requireReadyStudent() {
 export async function getClass(classCode) {
   const snap = await getDoc(doc(db(), 'classes', classCode))
   if (!snap.exists()) return null
+  const data = snap.data()
   return {
     lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 },
     gallery: { open: false, postMode: 'student', nameDisplay: 'nickname' },
     chooseMode: 'card',
-    artworkIds: [],
-    ...snap.data(),
+    ...data,
+    artworkShow: normalizeArtworkShow(data), // 예전 artworkIds만 있는 반도 여기서 옮겨 읽음
   }
 }
 
-/** 반에 공개된 작품들 (카드 순서). 지워진 작품은 빼고 */
-export async function listClassArtworks(cls) {
-  const list = await Promise.all((cls.artworkIds ?? []).slice(0, 8).map((id) => getArtwork(id).catch(() => null)))
-  return list.filter(Boolean)
+/**
+ * 학생에게 보여 줄 작품 (반 설정 artworkShow + 학생 ID, 규칙은 showArtworks.js)
+ * @returns { artworks, mode, sampled }  artworks는 보여 줄 순서대로, 지워진 작품은 빠짐
+ */
+export async function listShowArtworks(cls, studentUid) {
+  const show = normalizeArtworkShow(cls)
+  const needOwner = show.mode === 'all' || (show.mode === 'random' && show.randomPool === 'all')
+  const owner = needOwner ? await listArtworksByOwner(cls.teacherUid) : []
+  const { ids, mode, sampled } = showArtworkIds(cls, studentUid, { ownerArtworkIds: owner.map((a) => a.id) })
+  const byId = new Map(owner.map((a) => [a.id, a]))
+  const rest = ids.filter((id) => !byId.has(id))
+  for (const a of await listArtworksByIds(rest)) byId.set(a.id, a)
+  return { artworks: ids.map((id) => byId.get(id)).filter(Boolean), mode, sampled }
 }
 
 // ══ 감상 세션 ══

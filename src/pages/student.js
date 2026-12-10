@@ -277,6 +277,7 @@ async function renderHome() {
   const info = el.home.querySelector('[data-continue-info]')
   const note = el.home.querySelector('[data-note]')
   const continueBtn = el.home.querySelector('[data-act="continue"]')
+  el.home.querySelector('[data-act="new"]').disabled = false // 다 불러왔으니 누를 수 있게
   const galleryLink = el.home.querySelector('[data-act="gallery"]')
   note.hidden = true
   info.textContent = '확인하는 중이에요…'
@@ -303,6 +304,11 @@ async function renderHome() {
 el.home.addEventListener('click', async (e) => {
   const act = e.target.closest('[data-act]')
   if (!act) return
+  // 아직 불러오는 중이면 (인터넷이 느릴 때) 누른 것을 무시
+  if (!ctx) {
+    if (act.tagName === 'A') e.preventDefault()
+    return
+  }
   const note = el.home.querySelector('[data-note]')
   const say = (msg) => {
     note.textContent = msg
@@ -337,12 +343,15 @@ async function init() {
   if (!student) return
   const cls = await store.getClass(student.classCode)
   if (!cls) throw new Error('반 정보를 찾을 수 없어요. 선생님께 알려 주세요.')
-  const artworks = await store.listClassArtworks(cls)
+  // 보여 줄 작품 (반 설정: 고른 작품만 / 내 작품 전체 / 무작위 — 규칙은 src/lib/showArtworks.js)
+  const { artworks, mode: showMode, sampled: showSampled } = await store.listShowArtworks(cls, student.uid)
 
   ctx = {
     student,
     cls,
     artworks,
+    showMode,
+    showSampled,
     session: null,
     openSession: null,
     artwork: null,

@@ -915,3 +915,92 @@ mark {
   background: #fdf1d8;
   border-radius: var(--radius-sm);
 }
+
+/* ══ 반 설정: 작품 보여 주기 ══ */
+.show-summary {
+  padding: 10px 14px;
+  background: var(--sage-soft);
+  border-radius: var(--radius-sm);
+}
+.warn-inline { color: var(--primary-strong); font-weight: 700; }
+[data-random-box][hidden] { display: none; }
+[data-pick-box].is-unused .pick-grid,
+[data-pick-box].is-unused .chosen { opacity: 0.55; }
+
+.pick-grid--select {
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+}
+.pick-tile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px;
+  font: inherit;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 3px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pick-tile[aria-pressed='true'] {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.pick-tile img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  background: var(--canvas);
+  border-radius: 6px;
+}
+.pick-tile__check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  font-weight: 800;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--line);
+  border-radius: 50%;
+}
+.pick-tile[aria-pressed='true'] .pick-tile__check {
+  background: var(--primary);
+  border-color: #fff;
+}
+.pick-tile__title { font-weight: 700; line-height: 1.3; }
+.pick-tile__meta { font-size: 15px; color: var(--text-muted); }
+.pick-tile__badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
+.pick-tile__badges .badge { font-size: 13px; }
+@media (hover: hover) {
+  .pick-tile:hover { border-color: var(--primary); }
+}
+
+/* 카드 순서: 끌어서 바꾸기 */
+.chosen__item { grid-template-columns: 44px 32px 64px minmax(0, 1fr) auto; }
+.drag-handle {
+  width: 44px;
+  height: 48px;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  border-radius: 6px;
+  cursor: grab;
+  touch-action: none; /* 끄는 동안 화면이 같이 움직이지 않게 */
+}
+.drag-handle:active { cursor: grabbing; }
+.chosen__item.is-dragging {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
