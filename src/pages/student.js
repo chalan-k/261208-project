@@ -332,11 +332,9 @@ function showFatal(err) {
 }
 
 async function init() {
-  const student = await store.getCurrentStudent()
-  if (!student) {
-    location.replace('/') // 학생으로 로그인하지 않았으면 첫 화면으로
-    return
-  }
+  // 로그인 안 했으면 첫 화면, 아직 처음 비밀번호(1234)면 새 비밀번호 만들기로
+  const student = await store.requireReadyStudent()
+  if (!student) return
   const cls = await store.getClass(student.classCode)
   if (!cls) throw new Error('반 정보를 찾을 수 없어요. 선생님께 알려 주세요.')
   const artworks = await store.listClassArtworks(cls)

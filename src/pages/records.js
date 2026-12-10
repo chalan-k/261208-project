@@ -259,8 +259,8 @@ document.addEventListener('fullscreenchange', () => {
 
 // ══ 시작 ══
 async function init() {
-  const student = await store.getCurrentStudent()
-  if (!student) return location.replace('/')
+  const student = await store.requireReadyStudent() // 아직 1234면 새 비밀번호 만들기로
+  if (!student) return
   state.student = student
   state.sessions = await store.listMySessions(student.uid)
   const ids = [...new Set(state.sessions.map((s) => s.artworkId))]

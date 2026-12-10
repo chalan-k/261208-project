@@ -908,3 +908,10 @@ mark {
   border-radius: var(--radius-sm);
 }
 .date-input:focus { border-color: var(--focus); outline: none; }
+
+/* 학생 만들기: 처음 비밀번호 안내 */
+.pin-hint {
+  padding: 6px 12px;
+  background: #fdf1d8;
+  border-radius: var(--radius-sm);
+}

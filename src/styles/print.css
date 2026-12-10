@@ -111,6 +111,10 @@ body {
   letter-spacing: 0.5mm;
 }
 .mono { font-family: ui-monospace, Consolas, monospace; }
+.login-card__tip {
+  font-size: 9pt;
+  color: #444;
+}
 .login-card__url {
   font-size: 8.5pt;
   color: #444;

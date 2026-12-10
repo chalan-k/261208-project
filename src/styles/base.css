@@ -140,6 +140,9 @@ a { color: var(--primary-strong); }
   border-radius: var(--radius-lg);
 }
 
+/* hidden 속성이 display: inline-flex보다 우선하게 (예: 새 비밀번호 화면의 "뒤로" 버튼) */
+.btn[hidden] { display: none; }
+
 .btn:disabled,
 .btn[aria-disabled='true'] {
   opacity: 0.45;

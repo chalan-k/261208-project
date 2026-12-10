@@ -121,13 +121,30 @@ export async function setNickname(studentUid, nickname) {
   await updateDoc(doc(db(), 'students', studentUid), { nickname })
 }
 
-/** 지금 학생. 학생으로 로그인했으면 { uid, classCode, number, nickname }, 아니면 null */
+/**
+ * 지금 학생. 학생으로 로그인했으면 { uid, classCode, number, nickname, pinChanged }, 아니면 null
+ * pinChanged === false 이면 아직 처음 비밀번호(1234) → 새 비밀번호부터 만들어야 함 (예전에 만든 학생은 값 없음)
+ */
 export async function getCurrentStudent() {
   if (!isFirebaseConfigured) return null
   const claims = await getStudentClaims(await waitForUser())
   if (!claims) return null
-  const snap = await getDoc(doc(db(), 'students', claims.uid))
-  return { ...claims, nickname: snap.data()?.nickname ?? '' }
+  const data = (await getDoc(doc(db(), 'students', claims.uid))).data() ?? {}
+  return { ...claims, nickname: data.nickname ?? '', pinChanged: data.pinChanged }
+}
+
+/** 학생 화면들의 공통 문지기: 로그인 안 했으면 첫 화면, 아직 1234면 새 비밀번호 만들기로. 통과하면 학생 정보 */
+export async function requireReadyStudent() {
+  const student = await getCurrentStudent()
+  if (!student) {
+    location.replace('/')
+    return null
+  }
+  if (student.pinChanged === false) {
+    location.replace('/?pin=1')
+    return null
+  }
+  return student
 }
 
 export async function getClass(classCode) {

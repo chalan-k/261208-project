@@ -1,5 +1,5 @@
 // 로그인 카드 인쇄: A4 한 장에 10장(2×5)
-// 교사 화면이 sessionStorage에 넘긴 { classCode, className, url, cards:[{number, pin}] }를 씀
+// 교사 화면이 sessionStorage에 넘긴 { classCode, className, url, cards:[{number}] }를 씀
 import '../styles/base.css'
 import '../styles/print.css'
 import { esc } from '../lib/dom.js'
@@ -18,7 +18,10 @@ function readData() {
   }
 }
 
-function card({ classCode, url }, { number, pin }) {
+// 처음 비밀번호는 모두 1234 (학생이 처음 들어올 때 새로 만듦) → 카드에는 PIN 대신 이 안내
+const FIRST_PIN = '1234'
+
+function card({ classCode, url }, { number }) {
   return `
     <article class="login-card">
       <header class="login-card__head">
@@ -28,8 +31,9 @@ function card({ classCode, url }, { number, pin }) {
       <dl class="login-card__info">
         <div><dt>반 코드</dt><dd class="big mono">${esc(classCode)}</dd></div>
         <div><dt>번호</dt><dd class="big">${esc(number)}</dd></div>
-        <div><dt>비밀번호</dt><dd class="big mono">${esc(pin)}</dd></div>
+        <div><dt>처음 비밀번호</dt><dd class="big mono">${FIRST_PIN}</dd></div>
       </dl>
+      <p class="login-card__tip">처음 들어가면 나만의 비밀번호를 새로 만들어요.</p>
       <p class="login-card__url">접속 주소: <span class="mono">${esc(url)}</span></p>
       <p class="login-card__name">이름: <span class="blank"></span></p>
     </article>`
@@ -60,7 +64,7 @@ function render() {
 document.querySelector('#print').addEventListener('click', () => window.print())
 
 document.querySelector('#clear').addEventListener('click', () => {
-  if (!confirm('화면에서 PIN을 지울까요? 지우면 다시 볼 수 없어요.')) return
+  if (!confirm('인쇄할 카드 목록을 지울까요?')) return
   sessionStorage.removeItem(PRINT_KEY)
   render()
 })

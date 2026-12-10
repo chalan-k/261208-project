@@ -259,3 +259,10 @@
   border-radius: var(--radius);
   color: var(--sage);
 }
+
+/* 나만의 비밀번호 만들기 안내 줄 */
+.entry__lead {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary-strong);
+}

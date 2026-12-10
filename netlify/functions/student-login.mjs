@@ -1,5 +1,6 @@
 // netlify/functions/student-login.mjs
 // 학생 입장: 반 코드 + 번호 + PIN 4자리 → Firebase 맞춤 토큰 발급
+// 응답: { token, needsPinChange, needsNickname } (needsPinChange면 새 비밀번호 → 별명 순서)
 // 브라우저: const { token } = await post('/api/student-login', { classCode, number, pin });
 //           await signInWithCustomToken(auth, token);
 //
@@ -58,7 +59,7 @@ export default handler(async (req, body) => {
 
     tx.update(secretRef, { failedCount: 0, lockedUntil: null });
     tx.update(studentRef, { lastLoginAt: FieldValue.serverTimestamp() });
-    return { nickname: studentSnap.get('nickname') || '' };
+    return { nickname: studentSnap.get('nickname') || '', mustChangePin: secret.mustChangePin === true };
   });
 
   // 트랜잭션 안에서 던지면 틀린 횟수 기록까지 취소되므로, 끝난 뒤에 오류를 알림
@@ -66,7 +67,8 @@ export default handler(async (req, body) => {
 
   // 토큰 안의 값은 보안 규칙에서 request.auth.token.role / classCode / number 로 쓰임
   const token = await adminAuth.createCustomToken(uid, { role: 'student', classCode, number });
-  return { token, needsNickname: !result.nickname };
+  // needsPinChange: 처음 비밀번호(1234)로 들어왔으면 새 비밀번호부터 만들게 함 → /api/student-pin
+  return { token, needsPinChange: result.mustChangePin, needsNickname: !result.nickname };
 });
 
 export const config = { path: '/api/student-login' };

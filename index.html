@@ -62,20 +62,17 @@
         <h1 id="pin-title"><span data-who></span> 비밀번호 4자리</h1>
         <div class="pin-dots" aria-live="polite" aria-label="입력한 자리 수"></div>
         <p class="entry__error" id="pin-error" role="alert" hidden></p>
-        <div class="keypad" role="group" aria-label="숫자 키패드">
-          <button type="button" class="key" data-key="1">1</button>
-          <button type="button" class="key" data-key="2">2</button>
-          <button type="button" class="key" data-key="3">3</button>
-          <button type="button" class="key" data-key="4">4</button>
-          <button type="button" class="key" data-key="5">5</button>
-          <button type="button" class="key" data-key="6">6</button>
-          <button type="button" class="key" data-key="7">7</button>
-          <button type="button" class="key" data-key="8">8</button>
-          <button type="button" class="key" data-key="9">9</button>
-          <button type="button" class="key key--muted" data-key="clear">처음부터</button>
-          <button type="button" class="key" data-key="0">0</button>
-          <button type="button" class="key key--muted" data-key="back" aria-label="한 자리 지우기">⌫</button>
-        </div>
+        <div class="keypad" data-keypad></div>
+      </section>
+
+      <!-- ③-2 처음 비밀번호(1234)로 들어왔을 때: 나만의 비밀번호 만들기 (별명보다 먼저, 건너뛸 수 없음) -->
+      <section class="entry__box" data-view="newpin" aria-labelledby="newpin-title" hidden>
+        <h1 id="newpin-title">나만의 비밀번호 4자리를 만들어요</h1>
+        <p class="entry__lead" data-newpin-step aria-live="polite">새 비밀번호를 눌러 주세요.</p>
+        <div class="pin-dots" aria-live="polite" aria-label="입력한 자리 수"></div>
+        <p class="entry__error" id="newpin-error" role="alert" hidden></p>
+        <div class="keypad" data-keypad></div>
+        <p class="entry__note">🔒 새 비밀번호는 친구에게 알려 주지 마세요. 잊어버리면 선생님께 말해요.</p>
       </section>
 
       <!-- ④ 별명 -->

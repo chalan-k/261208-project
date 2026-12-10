@@ -327,7 +327,8 @@ async function init() {
   const claims = await store.getCurrentStudent().catch(() => null)
 
   if (claims) {
-    // ── 학생
+    // ── 학생 (아직 처음 비밀번호 1234면 새 비밀번호부터)
+    if (claims.pinChanged === false) return location.replace('/?pin=1')
     state.mode = 'student'
     state.student = claims
     $('#back').hidden = false

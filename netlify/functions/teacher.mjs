@@ -1,10 +1,11 @@
 // netlify/functions/teacher.mjs
 // 교사용 서버 작업 (모두 Authorization: Bearer <교사 구글 로그인 ID 토큰> 필요)
 //   action: "register"       { inviteCode }                → 교사 등록
-//   action: "createStudents" { classCode, count }          → 번호 1~count 학생 + PIN 생성 (이미 있는 번호는 건너뜀)
-//   action: "resetPin"       { classCode, number }         → 새 PIN
+//   action: "createStudents" { classCode, count }          → 번호 1~count 학생 만들기 (이미 있는 번호는 건너뜀)
+//   action: "resetPin"       { classCode, number }         → 비밀번호를 1234로 되돌리기
 //   action: "unlock"         { classCode, number }         → 잠금 풀기
-// PIN은 응답으로 한 번만 돌려줌 → 화면에서 곧바로 로그인 카드 인쇄
+// 처음 비밀번호는 모두 1234(DEFAULT_PIN) + mustChangePin: true → 학생이 처음 들어올 때 새로 만듦(/api/student-pin)
+// students 문서의 pinChanged(false/true)로 교사 화면에 "아직 1234 / 비밀번호 바꿈"을 보여 줌 (서버만 씀)
 // 필요한 환경 변수: TEACHER_INVITE_CODE
 //
 // [참고 코드에서 고친 점]
@@ -14,21 +15,13 @@
 // - 학생 일괄 생성: 번호마다 따로 읽어서(최대 40번 왕복) 느렸음 → getAll로 한 번에 읽음
 // - PIN 재발급·잠금 풀기: 번호가 숫자가 아니어도 그대로 진행했음 → 1~40 검사
 
-import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual } from 'node:crypto';
 import { db, FieldValue, handler, HttpError, requireUser, requireTeacher } from '../lib/admin.mjs';
-import { studentUid, hashPin, CLASS_CODE_RE } from '../lib/pin.mjs';
+import { studentUid, secretFor, DEFAULT_PIN, CLASS_CODE_RE } from '../lib/pin.mjs';
 
+// 처음 비밀번호는 모든 학생이 1234 (학생이 처음 들어올 때 새로 만듦)
 function newPin() {
-  // 0000~9999, 너무 쉬운 PIN(같은 숫자 4개, 1234 등) 피하기
-  const bad = new Set(['0000', '1111', '2222', '3333', '4444', '5555', '6666', '7777', '8888', '9999', '1234', '4321', '0123']);
-  let pin;
-  do { pin = String(randomInt(0, 10000)).padStart(4, '0'); } while (bad.has(pin));
-  return pin;
-}
-
-function secretFor(pin) {
-  const pinSalt = randomBytes(16).toString('hex');
-  return { pinSalt, pinHash: hashPin(pin, pinSalt), failedCount: 0, lockedUntil: null };
+  return DEFAULT_PIN;
 }
 
 function sameText(a, b) {
@@ -88,9 +81,9 @@ export default handler(async (req, body) => {
       const uid = studentUid(classCode, n);
       const pin = newPin();
       batch.set(db.doc(`students/${uid}`), {
-        classCode, number: n, nickname: '', active: true, createdAt: FieldValue.serverTimestamp(),
+        classCode, number: n, nickname: '', active: true, pinChanged: false, createdAt: FieldValue.serverTimestamp(),
       });
-      batch.set(db.doc(`studentSecrets/${uid}`), secretFor(pin));
+      batch.set(db.doc(`studentSecrets/${uid}`), secretFor(pin, { mustChangePin: true }));
       created.push({ number: n, pin });
     });
     batch.update(classSnap.ref, {
@@ -107,8 +100,12 @@ export default handler(async (req, body) => {
   if (!studentSnap.exists) throw new HttpError(404, '그 번호의 학생이 없어요.');
 
   if (action === 'resetPin') {
+    // 비밀번호 1234로 되돌리기 → 다음에 들어올 때 새 비밀번호를 다시 만듦 (잠금도 풀림)
     const pin = newPin();
-    await db.doc(`studentSecrets/${uid}`).set(secretFor(pin));
+    const batch = db.batch();
+    batch.set(db.doc(`studentSecrets/${uid}`), secretFor(pin, { mustChangePin: true }));
+    batch.update(studentSnap.ref, { pinChanged: false });
+    await batch.commit();
     return { classCode, number, pin };
   }
 
