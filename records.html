@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/lumi.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>나의 감상 돌아보기 · 그림친구 감상노트</title>
+  </head>
+  <body>
+    <div class="app-shell app-shell--simple">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <img src="/lumi.svg" alt="" width="40" height="40" />
+          그림친구 감상노트
+        </a>
+        <div class="topbar__right">
+          <button type="button" class="btn btn--primary" id="present" disabled>⭐ 발표 모드</button>
+          <a class="btn btn--ghost" href="/student.html">← 처음 화면</a>
+        </div>
+      </header>
+
+      <main class="records-main">
+        <h1>나의 감상 돌아보기</h1>
+        <p class="records-msg" id="msg" role="status">불러오는 중이에요…</p>
+
+        <section class="records-section" id="growth" aria-labelledby="growth-title" hidden>
+          <h2 id="growth-title">📈 나의 성장 <span class="sub">(완성한 감상 기준)</span></h2>
+          <div class="growth-charts" id="charts"></div>
+          <p class="growth-cheer" id="cheer" hidden></p>
+          <details class="table-view">
+            <summary>표로 보기</summary>
+            <div id="growth-table"></div>
+          </details>
+        </section>
+
+        <section class="records-section" id="terms" aria-labelledby="terms-title" hidden>
+          <h2 id="terms-title">🎨 내가 쓴 미술 낱말</h2>
+          <p class="help">여러 번 쓴 낱말일수록 크게 보여요.</p>
+          <ul class="word-cloud" id="cloud"></ul>
+        </section>
+
+        <section class="records-section" aria-labelledby="list-title">
+          <h2 id="list-title">📒 내 감상 <span class="sub" id="list-count"></span></h2>
+          <p class="help">⭐를 눌러 가장 마음에 드는 감상을 하나 골라요. 발표 모드에서 크게 보여 줄 수 있어요.</p>
+          <ol class="my-list" id="list"></ol>
+        </section>
+      </main>
+    </div>
+
+    <!-- 발표 모드 -->
+    <div class="present" id="present-view" role="dialog" aria-modal="true" aria-labelledby="present-title" hidden>
+      <button type="button" class="btn btn--ghost present__close" id="present-close">닫기 (Esc)</button>
+      <div class="present__body">
+        <figure class="present__art">
+          <img id="present-img" alt="" />
+          <figcaption id="present-caption"></figcaption>
+        </figure>
+        <div class="present__text">
+          <h2 id="present-title">⭐ 내가 가장 마음에 드는 감상</h2>
+          <div class="present__essay" id="present-essay"></div>
+          <p class="present__by" id="present-by"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <script type="module" src="/src/pages/records.js"></script>
+  </body>
+</html>

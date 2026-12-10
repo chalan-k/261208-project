@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/lumi.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>그림친구 감상노트</title>
+  </head>
+  <body>
+    <!-- 첫 화면 -->
+    <main class="home" id="view-home">
+      <div class="home__lumi">
+        <p class="bubble">안녕, 나는 루미야!</p>
+        <img src="/lumi.svg" alt="AI 도슨트 루미" width="150" height="150" />
+      </div>
+
+      <div>
+        <h1 class="home__title">그림친구 감상노트</h1>
+        <p class="home__lead">루미와 함께 그림을 자세히 보고, 나의 감상을 써 봐요.</p>
+      </div>
+
+      <div class="home__actions">
+        <button type="button" class="btn btn--primary btn--xl" id="student-start">학생 입장</button>
+        <button type="button" class="btn btn--secondary btn--xl" id="teacher-login">선생님 로그인</button>
+      </div>
+      <p class="home__error" id="home-error" role="alert" hidden></p>
+
+      <p class="home__notice">💬 대화 내용은 선생님이 볼 수 있도록 저장돼요.</p>
+    </main>
+
+    <!-- 학생 입장: 반 코드 → 번호 → PIN → (처음이면) 별명 -->
+    <main class="entry" id="view-entry" hidden>
+      <header class="entry__top">
+        <button type="button" class="btn btn--ghost" id="entry-back">← 뒤로</button>
+        <ol class="entry__steps" aria-label="입장 단계">
+          <li data-step="class">반 코드</li>
+          <li data-step="number">번호</li>
+          <li data-step="pin">비밀번호</li>
+        </ol>
+      </header>
+
+      <!-- ① 반 코드 -->
+      <section class="entry__box" data-view="class" aria-labelledby="class-title">
+        <img src="/lumi.svg" alt="" width="72" height="72" />
+        <h1 id="class-title">반 코드를 넣어 주세요</h1>
+        <form id="class-form" class="entry__form" novalidate>
+          <label for="class-code" class="visually-hidden">반 코드</label>
+          <input id="class-code" class="code-input" type="text" inputmode="text" autocomplete="off"
+                 autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="예: AB12CD" />
+          <button type="submit" class="btn btn--primary btn--xl">다음</button>
+        </form>
+      </section>
+
+      <!-- ② 번호 -->
+      <section class="entry__box entry__box--wide" data-view="number" aria-labelledby="number-title" hidden>
+        <h1 id="number-title">내 번호를 눌러 주세요</h1>
+        <div class="number-grid" role="group" aria-label="번호"></div>
+      </section>
+
+      <!-- ③ PIN -->
+      <section class="entry__box" data-view="pin" aria-labelledby="pin-title" hidden>
+        <h1 id="pin-title"><span data-who></span> 비밀번호 4자리</h1>
+        <div class="pin-dots" aria-live="polite" aria-label="입력한 자리 수"></div>
+        <p class="entry__error" id="pin-error" role="alert" hidden></p>
+        <div class="keypad" role="group" aria-label="숫자 키패드">
+          <button type="button" class="key" data-key="1">1</button>
+          <button type="button" class="key" data-key="2">2</button>
+          <button type="button" class="key" data-key="3">3</button>
+          <button type="button" class="key" data-key="4">4</button>
+          <button type="button" class="key" data-key="5">5</button>
+          <button type="button" class="key" data-key="6">6</button>
+          <button type="button" class="key" data-key="7">7</button>
+          <button type="button" class="key" data-key="8">8</button>
+          <button type="button" class="key" data-key="9">9</button>
+          <button type="button" class="key key--muted" data-key="clear">처음부터</button>
+          <button type="button" class="key" data-key="0">0</button>
+          <button type="button" class="key key--muted" data-key="back" aria-label="한 자리 지우기">⌫</button>
+        </div>
+      </section>
+
+      <!-- ④ 별명 -->
+      <section class="entry__box" data-view="nickname" aria-labelledby="nick-title" hidden>
+        <img src="/lumi.svg" alt="" width="72" height="72" />
+        <h1 id="nick-title">별명을 정해 주세요</h1>
+        <p class="entry__note">⚠️ 진짜 이름은 쓰지 않아요. 우리 반 갤러리에 이 별명이 보여요.</p>
+        <form id="nick-form" class="entry__form" novalidate>
+          <label for="nickname" class="visually-hidden">별명 (2~8자)</label>
+          <input id="nickname" class="code-input code-input--text" type="text" autocomplete="off" maxlength="8" placeholder="2~8자" />
+          <p class="entry__error" id="nick-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn--primary btn--xl">정했어요</button>
+        </form>
+      </section>
+    </main>
+
+    <script type="module" src="/src/pages/index.js"></script>
+  </body>
+</html>

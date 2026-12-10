@@ -1,0 +1,22 @@
+{
+  "name": "261208-project",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check:rules": "node scripts/check-rules.mjs",
+    "check:secrets": "npm run build && node scripts/check-dist-secrets.mjs"
+  },
+  "devDependencies": {
+    "netlify-cli": "^27.23.1",
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "firebase-admin": "^13.10.0",
+    "openai": "^7.72.0"
+  }
+}

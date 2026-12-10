@@ -1,0 +1,158 @@
+rules_version = '2';
+
+// 그림친구 감상노트 – Firestore 보안 규칙 (첫 버전)
+// Firebase 콘솔 > Firestore Database > 규칙 에 붙여 넣고 "게시".
+// 서버 함수(관리자 SDK)는 이 규칙과 상관없이 읽고 쓸 수 있음.
+// 원칙: 교사는 자기 반 데이터만, 학생은 자기 기록과 자기 반 갤러리만.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isTeacher() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/teachers/$(request.auth.uid));
+    }
+
+    function isStudent() {
+      return signedIn() && request.auth.token.role == 'student';
+    }
+
+    function classDoc(classCode) {
+      return get(/databases/$(database)/documents/classes/$(classCode)).data;
+    }
+
+    function ownsClass(classCode) {
+      return isTeacher() && classDoc(classCode).teacherUid == request.auth.uid;
+    }
+
+    function inClass(classCode) {
+      return isStudent() && request.auth.token.classCode == classCode;
+    }
+
+    function changedOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function unchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ── 교사 등록부: 서버 함수만 만듦
+    match /teachers/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // ── 반
+    match /classes/{classCode} {
+      // 교사의 "내 반 목록" 쿼리(where teacherUid == 내 uid)가 통과하도록 문서 값으로 비교 (결정사항 구현 메모)
+      allow read: if (isTeacher() && resource.data.teacherUid == request.auth.uid) || inClass(classCode);
+      allow create: if isTeacher()
+        && request.resource.data.teacherUid == request.auth.uid
+        && request.resource.data.classCode == classCode;
+      allow update: if ownsClass(classCode) && unchanged(['teacherUid', 'classCode']);
+      allow delete: if ownsClass(classCode);
+    }
+
+    // ── 학생 기본 정보: 서버 함수가 만듦
+    match /students/{studentUid} {
+      allow read: if (isStudent() && request.auth.uid == studentUid)
+        || ownsClass(resource.data.classCode);
+      // 학생: 자기 별명만 (2~8자)
+      allow update: if isStudent() && request.auth.uid == studentUid
+        && changedOnly(['nickname'])
+        && request.resource.data.nickname is string
+        && request.resource.data.nickname.size() >= 2
+        && request.resource.data.nickname.size() <= 8;
+      // 교사: 사용 중지, 별명 고치기
+      allow update: if ownsClass(resource.data.classCode)
+        && changedOnly(['active', 'nickname']);
+      allow create, delete: if false;
+    }
+
+    // ── PIN 해시: 브라우저 접근 불가
+    match /studentSecrets/{studentUid} {
+      allow read, write: if false;
+    }
+
+    // ── 작품 라이브러리: 로그인하면 읽기, 만든 교사만 수정
+    //    (소개 글은 학생도 읽을 수 있으므로 '첫 감상 전 숨김'은 화면에서 처리)
+    match /artworks/{artworkId} {
+      allow read: if signedIn();
+      allow create: if isTeacher() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if isTeacher() && resource.data.ownerUid == request.auth.uid
+        && unchanged(['ownerUid']);
+      allow delete: if isTeacher() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    // ── 감상 세션
+    match /sessions/{sessionId} {
+      allow read: if (isStudent() && resource.data.studentUid == request.auth.uid)
+        || ownsClass(resource.data.classCode);
+
+      allow create: if isStudent()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.classCode == request.auth.token.classCode
+        && request.resource.data.status == 'looking'
+        && !('chat' in request.resource.data)
+        && !('turnCount' in request.resource.data)      // 루미 대화 횟수는 서버만 (만들 때 넣어서 대화를 건너뛰지 못하게)
+        && !('readyToWrite' in request.resource.data)
+        && !('flagged' in request.resource.data)
+        && !('teacherNote' in request.resource.data);
+
+      // 학생 수정
+      allow update: if isStudent()
+        && resource.data.studentUid == request.auth.uid
+        // 루미 대화·서버 판단·교사 메모·소속은 못 바꿈
+        && unchanged(['chat', 'turnCount', 'readyToWrite', 'flagged', 'teacherNote',
+                      'studentUid', 'classCode', 'number', 'artworkId', 'gradeLevel'])
+        // 첫 감상은 첫 감상 단계까지만 수정
+        && (resource.data.status in ['looking', 'chatting', 'writingFirst'] || unchanged(['firstEssay']))
+        // 완성 감상은 완성 전까지만 (이후 고쳐 쓰기는 revisions에)
+        && (resource.data.status != 'done' || unchanged(['finalEssay', 'addedSentences']))
+        // 루미와 3번 이상 이야기해야 첫 감상 쓰기로
+        && (request.resource.data.status != 'writingFirst'
+            || resource.data.status == 'writingFirst'
+            || resource.data.turnCount.first >= 3);
+
+      // 교사: 메모만
+      allow update: if ownsClass(resource.data.classCode) && changedOnly(['teacherNote']);
+
+      allow delete: if ownsClass(resource.data.classCode);
+    }
+
+    // ── 우리 반 갤러리
+    match /gallery/{sessionId} {
+      allow read: if ownsClass(resource.data.classCode)
+        || (isStudent() && resource.data.studentUid == request.auth.uid)
+        || (inClass(resource.data.classCode)
+            && classDoc(resource.data.classCode).gallery.open == true
+            && resource.data.hidden == false);
+
+      // 학생: 자기 완성 세션만 올리기
+      allow create: if isStudent()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.classCode == request.auth.token.classCode
+        && request.resource.data.hidden == false
+        && get(/databases/$(database)/documents/sessions/$(sessionId)).data.studentUid == request.auth.uid
+        && get(/databases/$(database)/documents/sessions/$(sessionId)).data.status == 'done';
+
+      // 학생: 자기 글 내리기(삭제) / 고친 글 반영 (revisedAt = "고쳐 씀" 표시, 결정사항 8)
+      allow update: if isStudent() && resource.data.studentUid == request.auth.uid
+        && changedOnly(['finalEssay', 'updatedAt', 'revisedAt']);
+      allow delete: if isStudent() && resource.data.studentUid == request.auth.uid;
+
+      // 교사: 숨기기
+      allow update, delete: if ownsClass(resource.data.classCode);
+
+      // (2차) 공감 스티커는 서버 함수나 별도 하위 컬렉션으로 추가 예정
+    }
+
+    // ── 나머지 경로는 모두 막음
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

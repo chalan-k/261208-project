@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-labelledby="t">
+  <title id="t">루미</title>
+  <!-- 귀 깃 -->
+  <path d="M30 34 L24 12 L46 26 Z" fill="#D9A24E"/>
+  <path d="M90 34 L96 12 L74 26 Z" fill="#D9A24E"/>
+  <!-- 몸 -->
+  <ellipse cx="60" cy="66" rx="42" ry="46" fill="#F2C46D"/>
+  <!-- 배 -->
+  <ellipse cx="60" cy="86" rx="25" ry="22" fill="#FBE7BE"/>
+  <path d="M50 80 q5 4 10 0 q5 4 10 0" fill="none" stroke="#E2B865" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M53 90 q4 3 7 0 q4 3 7 0" fill="none" stroke="#E2B865" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- 눈 -->
+  <circle cx="43" cy="52" r="15" fill="#FFFFFF"/>
+  <circle cx="77" cy="52" r="15" fill="#FFFFFF"/>
+  <circle cx="45" cy="54" r="8" fill="#3B2F2A"/>
+  <circle cx="75" cy="54" r="8" fill="#3B2F2A"/>
+  <circle cx="48" cy="51" r="2.8" fill="#FFFFFF"/>
+  <circle cx="78" cy="51" r="2.8" fill="#FFFFFF"/>
+  <!-- 부리 -->
+  <path d="M55 64 L65 64 L60 72 Z" fill="#D9703F"/>
+  <!-- 볼 -->
+  <ellipse cx="30" cy="70" rx="6" ry="4" fill="#F0A487" opacity="0.7"/>
+  <ellipse cx="90" cy="70" rx="6" ry="4" fill="#F0A487" opacity="0.7"/>
+  <!-- 날개 -->
+  <path d="M19 72 q-6 16 8 28 q2 -14 -8 -28 Z" fill="#D9A24E"/>
+  <path d="M101 72 q6 16 -8 28 q-2 -14 8 -28 Z" fill="#D9A24E"/>
+</svg>

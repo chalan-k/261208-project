@@ -1,0 +1,311 @@
+// 데이터 읽기·쓰기는 모두 이 파일에서 합니다. (Firestore, 구조는 docs/데이터구조.md)
+// - 루미 대화 기록(chat, turnCount, readyToWrite, flagged)은 서버 함수(lumi-chat)만 씀 → 여기서는 읽기만
+//   (updateSession에 이 필드가 들어오면 막음)
+// - 시각: 문서 필드는 serverTimestamp(), 배열 안(핀·대화)은 숫자(ms)
+
+import {
+  doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, onSnapshot,
+  serverTimestamp, Timestamp,
+} from 'firebase/firestore'
+import { getDb, isFirebaseConfigured } from './firebase.js'
+import { waitForUser, getStudentClaims } from './auth.js'
+
+const db = () => getDb()
+const ms = (ts) => ts?.toMillis?.() ?? (typeof ts === 'number' ? ts : 0)
+
+/** 배열 안(핀 등)에 넣는 시각: 숫자(ms). 배열 안에는 serverTimestamp를 넣을 수 없음 */
+export const now = () => Date.now()
+
+/** 문서 필드에 넣는 시각: 서버 시각 */
+export const stamp = () => serverTimestamp()
+
+/** 숫자(ms) → Firestore 시각 */
+export const fromMillis = (value) => Timestamp.fromMillis(value)
+
+// ══ 교사 ══
+
+/** teachers/{uid} 문서 (없으면 null → 가입 코드 화면). 문서는 서버 함수만 만듦 */
+export async function getTeacher(uid) {
+  const snap = await getDoc(doc(db(), 'teachers', uid))
+  return snap.exists() ? { uid, ...snap.data() } : null
+}
+
+/** 내 반 목록 (만든 순서) */
+export async function listMyClasses(teacherUid) {
+  const snap = await getDocs(query(collection(db(), 'classes'), where('teacherUid', '==', teacherUid)))
+  return snap.docs.map((d) => d.data()).sort((a, b) => ms(a.createdAt) - ms(b.createdAt))
+}
+
+/** 반 만들기 (docs/데이터구조.md 형식). 같은 반 코드가 이미 있으면 Firestore가 거절(permission-denied) */
+export async function createClass({ classCode, name, gradeLevel, teacherUid }) {
+  await setDoc(doc(db(), 'classes', classCode), {
+    classCode,
+    name,
+    teacherUid,
+    gradeLevel,
+    artworkIds: [],
+    chooseMode: 'card',
+    gallery: { open: true, postMode: 'student', nameDisplay: 'nickname' },
+    lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 },
+    studentCount: 0,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+}
+
+/** 반 설정 저장 (공개 작품, 고르기 방식, 갤러리, 루미 대화 횟수) */
+export async function updateClassSettings(classCode, { artworkIds, chooseMode, gallery, lumi }) {
+  await updateDoc(doc(db(), 'classes', classCode), {
+    artworkIds,
+    chooseMode,
+    gallery,
+    lumi,
+    updatedAt: serverTimestamp(),
+  })
+}
+
+/** 반 학생 목록 (번호 순) */
+export async function listStudents(classCode) {
+  const snap = await getDocs(query(collection(db(), 'students'), where('classCode', '==', classCode)))
+  return snap.docs.map((d) => ({ uid: d.id, ...d.data() })).sort((a, b) => a.number - b.number)
+}
+
+/** 교사: 학생 사용 중지 / 다시 사용 */
+export async function setStudentActive(studentUid, active) {
+  await updateDoc(doc(db(), 'students', studentUid), { active })
+}
+
+// ══ 작품 라이브러리 (모든 교사가 함께 봄, 만든 교사만 수정) ══
+
+const ARTWORK_FIELDS = ['title', 'artist', 'year', 'collection', 'imageUrl', 'license', 'sourceUrl', 'cardCrop', 'aiContext', 'intro']
+
+function pickArtworkFields(data) {
+  return Object.fromEntries(ARTWORK_FIELDS.filter((k) => k in data).map((k) => [k, data[k]]))
+}
+
+export async function listArtworks() {
+  const snap = await getDocs(collection(db(), 'artworks'))
+  return snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .sort((a, b) => ms(b.createdAt) - ms(a.createdAt))
+}
+
+export async function getArtwork(artworkId) {
+  const snap = await getDoc(doc(db(), 'artworks', artworkId))
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null
+}
+
+/** 작품 추가 → 새 문서 ID */
+export async function createArtwork(data, ownerUid) {
+  const ref = await addDoc(collection(db(), 'artworks'), {
+    ...pickArtworkFields(data),
+    ownerUid,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+  return ref.id
+}
+
+export async function updateArtwork(artworkId, data) {
+  await updateDoc(doc(db(), 'artworks', artworkId), { ...pickArtworkFields(data), updatedAt: serverTimestamp() })
+}
+
+export async function deleteArtwork(artworkId) {
+  await deleteDoc(doc(db(), 'artworks', artworkId))
+}
+
+// ══ 학생 ══
+
+/** 학생: 별명 정하기 (2~8자, 보안 규칙도 같은 검사) */
+export async function setNickname(studentUid, nickname) {
+  await updateDoc(doc(db(), 'students', studentUid), { nickname })
+}
+
+/** 지금 학생. 학생으로 로그인했으면 { uid, classCode, number, nickname }, 아니면 null */
+export async function getCurrentStudent() {
+  if (!isFirebaseConfigured) return null
+  const claims = await getStudentClaims(await waitForUser())
+  if (!claims) return null
+  const snap = await getDoc(doc(db(), 'students', claims.uid))
+  return { ...claims, nickname: snap.data()?.nickname ?? '' }
+}
+
+export async function getClass(classCode) {
+  const snap = await getDoc(doc(db(), 'classes', classCode))
+  if (!snap.exists()) return null
+  return {
+    lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 },
+    gallery: { open: false, postMode: 'student', nameDisplay: 'nickname' },
+    chooseMode: 'card',
+    artworkIds: [],
+    ...snap.data(),
+  }
+}
+
+/** 반에 공개된 작품들 (카드 순서). 지워진 작품은 빼고 */
+export async function listClassArtworks(cls) {
+  const list = await Promise.all((cls.artworkIds ?? []).slice(0, 8).map((id) => getArtwork(id).catch(() => null)))
+  return list.filter(Boolean)
+}
+
+// ══ 감상 세션 ══
+
+export async function getSession(sessionId) {
+  const snap = await getDoc(doc(db(), 'sessions', sessionId))
+  return snap.exists() ? { id: snap.id, ...snap.data() } : null
+}
+
+/** 학생의 세션 목록 (최근 순). 정렬은 화면에서 → 복합 색인이 필요 없음 */
+export async function listMySessions(studentUid) {
+  const snap = await getDocs(query(collection(db(), 'sessions'), where('studentUid', '==', studentUid)))
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+  return list.sort((a, b) => ms(b.updatedAt) - ms(a.updatedAt))
+}
+
+/** 학생의 가장 최근 세션 */
+export async function getLatestSession(studentUid) {
+  return (await listMySessions(studentUid))[0] ?? null
+}
+
+/** 끝나지 않은 가장 최근 세션 (이어 하기용, 결정사항 4: 한 번에 하나) */
+export async function getOpenSession(studentUid) {
+  return (await listMySessions(studentUid)).find((s) => s.status !== 'done') ?? null
+}
+
+/**
+ * 세션 문서 지켜보기 (onSnapshot). 서버 함수가 루미 대화·상태를 바꾸면 바로 화면에 반영
+ * @returns 지켜보기를 멈추는 함수
+ */
+export function watchSession(sessionId, onData, onError) {
+  return onSnapshot(
+    doc(db(), 'sessions', sessionId),
+    (snap) => snap.exists() && onData({ id: snap.id, ...snap.data() }),
+    (err) => {
+      console.error(err)
+      onError?.(err)
+    },
+  )
+}
+
+/** 새 세션 만들기. 루미 대화(chat, turnCount 등)는 서버만 쓰므로 여기서 넣지 않음 */
+export async function createSession(data) {
+  const ref = await addDoc(collection(db(), 'sessions'), { ...data, updatedAt: serverTimestamp() })
+  return ref.id
+}
+
+/** 세션 일부 수정. patch 키에 'timing.readingAt'처럼 점 경로 사용 가능 */
+const SERVER_ONLY = ['chat', 'turnCount', 'readyToWrite', 'flagged', 'teacherNote']
+
+export async function updateSession(sessionId, patch) {
+  const blocked = Object.keys(patch).filter((k) => SERVER_ONLY.includes(k.split('.')[0]))
+  if (blocked.length) throw new Error(`브라우저에서 쓸 수 없는 필드예요: ${blocked.join(', ')}`)
+  await updateDoc(doc(db(), 'sessions', sessionId), { ...patch, updatedAt: serverTimestamp() })
+}
+
+/**
+ * 학생: "가장 마음에 드는 감상" 별표. 하나만 고를 수 있어서 다른 감상의 별표는 끔
+ * @param sessions 내 감상 목록 (지금 별표 상태를 알기 위해)
+ */
+export async function setFavorite(sessions, sessionId, on) {
+  const writes = sessions
+    .filter((s) => (s.id === sessionId ? !!s.favorite !== on : on && s.favorite))
+    .map((s) => updateSession(s.id, { favorite: s.id === sessionId ? on : false }))
+  await Promise.all(writes)
+}
+
+/**
+ * 교사: 반의 모든 세션 지켜보기 (기록 확인 탭, 실시간)
+ * 서버 시각이 아직 정해지지 않은 값은 예상 시각으로 받음
+ * @returns 지켜보기를 멈추는 함수
+ */
+export function watchClassSessions(classCode, onData, onError) {
+  return onSnapshot(
+    query(collection(db(), 'sessions'), where('classCode', '==', classCode)),
+    (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) }))),
+    (err) => {
+      console.error(err)
+      onError?.(err)
+    },
+  )
+}
+
+/** 교사: 반의 모든 세션 한 번 읽기 (내보내기용) */
+export async function listClassSessions(classCode) {
+  const snap = await getDocs(query(collection(db(), 'sessions'), where('classCode', '==', classCode)))
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() }))
+}
+
+/** 교사 메모 (학생 화면에 안 보임). 보안 규칙상 교사는 teacherNote만 바꿀 수 있어 다른 필드는 함께 쓰지 않음 */
+export async function setTeacherNote(sessionId, teacherNote) {
+  await updateDoc(doc(db(), 'sessions', sessionId), { teacherNote })
+}
+
+// ══ 갤러리 ══
+
+export async function isInGallery(sessionId) {
+  try {
+    return (await getDoc(doc(db(), 'gallery', sessionId))).exists()
+  } catch (err) {
+    // 아직 없는 문서는 보안 규칙상 읽기가 거절됨 → "올리지 않음"
+    if (err?.code === 'permission-denied') return false
+    throw err
+  }
+}
+
+/**
+ * 반 갤러리 목록 (최근 순)
+ * - 학생: 숨기지 않은 글만 (보안 규칙이 hidden == false 조건을 요구하므로 쿼리에도 넣음)
+ * - 교사: includeHidden으로 숨긴 글까지
+ */
+export async function listGallery(classCode, { includeHidden = false } = {}) {
+  const filters = [where('classCode', '==', classCode)]
+  if (!includeHidden) filters.push(where('hidden', '==', false))
+  const snap = await getDocs(query(collection(db(), 'gallery'), ...filters))
+  return snap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => ms(b.createdAt) - ms(a.createdAt))
+}
+
+/** 교사: 갤러리 글 숨기기 / 다시 보이기 */
+export async function setGalleryHidden(galleryId, hidden) {
+  await updateDoc(doc(db(), 'gallery', galleryId), { hidden, updatedAt: serverTimestamp() })
+}
+
+/**
+ * 3차시 고쳐 쓰기: 처음 완성본(finalEssay)은 그대로 두고 sessions.revisions에 { text, note, at } 추가.
+ * 갤러리에 올린 글이면 갤러리 글을 최신 고친 글로 바꿈 (revisedAt = "고쳐 씀" 표시)
+ * @returns { inGallery }
+ */
+export async function addRevision(sessionId, { text, note }) {
+  const session = await getSession(sessionId)
+  if (!session || session.status !== 'done') throw new Error('완성한 감상만 고쳐 쓸 수 있어요.')
+  const revisions = [...(session.revisions ?? []), { text, note, at: Date.now() }] // 배열 안 → 숫자(ms)
+  await updateSession(sessionId, { revisions })
+  const inGallery = await isInGallery(sessionId)
+  if (inGallery) {
+    await updateDoc(doc(db(), 'gallery', sessionId), {
+      finalEssay: text,
+      revisedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    })
+  }
+  return { inGallery }
+}
+
+/** 감상의 최신 글 (고쳐 쓴 글이 있으면 마지막 고친 글, 없으면 처음 완성본) */
+export const latestEssay = (session) => session?.revisions?.at(-1)?.text ?? session?.finalEssay ?? ''
+
+/** 완성 감상을 갤러리에 복사해서 올림 (문서 ID = 세션 ID) */
+export async function postToGallery(session, student) {
+  if (session.status !== 'done') throw new Error('완성한 감상만 올릴 수 있어요.')
+  await setDoc(doc(db(), 'gallery', session.id), {
+    classCode: session.classCode,
+    studentUid: session.studentUid,
+    number: session.number,
+    nickname: student.nickname ?? '',
+    artworkId: session.artworkId,
+    finalEssay: session.finalEssay,
+    hidden: false,
+    stickers: {},
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  })
+}

@@ -1,0 +1,214 @@
+// 보안 규칙 점검: 앱 코드(src/lib/store.js)가 하는 Firestore 읽기·쓰기를
+// "게시된 실제 규칙"에서 교사·학생으로 하나씩 해 보고 허용/거절을 확인합니다.
+//
+// 사용법 (프로젝트 폴더에서, .env.local과 service-account 값이 있어야 함):
+//   node scripts/check-rules.mjs --probe   ← 읽기만: 규칙이 게시돼 있는지 확인 (데이터를 쓰지 않음)
+//   node scripts/check-rules.mjs           ← 전체 점검: 시험용 데이터(ZZRT…)를 만들고 끝나면 모두 지움
+//
+// - 교사·학생 로그인은 서비스 계정으로 만든 시험용 토큰을 씀 (실제 사람 계정은 건드리지 않음)
+// - "허용되어야 함" 항목과 "거절되어야 함" 항목을 모두 봄
+import { readFileSync } from 'node:fs'
+import { randomBytes } from 'node:crypto'
+
+// ── .env.local 읽기
+for (const line of readFileSync('.env.local', 'utf8').split(/\r?\n/)) {
+  const m = line.match(/^([A-Z_]+)=(.*)$/)
+  if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^"|"$/g, '')
+}
+
+const { initializeApp, deleteApp } = await import('firebase/app')
+const { getAuth, signInWithCustomToken } = await import('firebase/auth')
+const fs = await import('firebase/firestore')
+const { db: adminDb, adminAuth } = await import('../netlify/lib/admin.mjs')
+
+const config = {
+  apiKey: process.env.VITE_FIREBASE_API_KEY,
+  authDomain: process.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.VITE_FIREBASE_PROJECT_ID,
+  appId: process.env.VITE_FIREBASE_APP_ID,
+}
+
+const results = []
+async function expect(label, shouldAllow, fn) {
+  try {
+    await fn()
+    results.push({ label, shouldAllow, got: 'allowed', ok: shouldAllow })
+  } catch (e) {
+    const denied = e?.code === 'permission-denied'
+    results.push({ label, shouldAllow, got: denied ? 'denied' : `error: ${e?.code ?? e?.message}`, ok: !shouldAllow && denied })
+  }
+}
+function report() {
+  const bad = results.filter((r) => !r.ok)
+  for (const r of results) console.log(`${r.ok ? 'PASS' : 'FAIL'}  [${r.shouldAllow ? '허용' : '거절'}되어야 함 → ${r.got}]  ${r.label}`)
+  console.log(`\n${results.length - bad.length} / ${results.length} 통과`)
+  return bad.length
+}
+
+async function clientAs(name, token) {
+  const app = initializeApp(config, name)
+  if (token) await signInWithCustomToken(getAuth(app), token)
+  return { app, db: fs.getFirestore(app) }
+}
+
+// ══ 1) 읽기만: 규칙이 게시돼 있는지 ══
+const anon = await clientAs('anon', null)
+await expect('로그인 없이 teachers 읽기', false, () => fs.getDocs(fs.query(fs.collection(anon.db, 'teachers'), fs.limit(1))))
+await expect('로그인 없이 artworks 읽기', false, () => fs.getDocs(fs.query(fs.collection(anon.db, 'artworks'), fs.limit(1))))
+await deleteApp(anon.app)
+if (process.argv.includes('--probe')) {
+  const bad = report()
+  if (bad) console.log('\n→ 로그인 없이 읽혔어요. Firestore가 아직 "테스트 모드"이거나 규칙이 게시되지 않았어요. firestore.rules를 콘솔에 게시해 주세요.')
+  process.exit(bad ? 1 : 0)
+}
+if (results.some((r) => !r.ok)) {
+  report()
+  console.log('\n→ 규칙이 게시되지 않은 것 같아 전체 점검을 멈춰요. firestore.rules를 먼저 게시해 주세요.')
+  process.exit(1)
+}
+
+// ══ 2) 전체 점검 ══
+const CODE = 'ZZRT' + randomBytes(2).toString('hex').toUpperCase().replace(/[^A-Z0-9]/g, 'A')
+const T_UID = `zzrt-teacher-${CODE}`
+const OTHER_T = `zzrt-other-${CODE}`
+const S_UID = `${CODE}_01`
+const created = { docs: [], users: [T_UID, OTHER_T, S_UID] }
+const track = (path) => created.docs.push(path)
+
+try {
+  // 서버 함수가 하는 일(관리자 권한)로 준비: 교사 등록, 학생 만들기
+  await adminDb.doc(`teachers/${T_UID}`).set({ displayName: '규칙 점검', createdAt: new Date() }); track(`teachers/${T_UID}`)
+  await adminDb.doc(`teachers/${OTHER_T}`).set({ displayName: '다른 선생님', createdAt: new Date() }); track(`teachers/${OTHER_T}`)
+
+  const teacher = await clientAs('teacher', await adminAuth.createCustomToken(T_UID))
+  const other = await clientAs('other', await adminAuth.createCustomToken(OTHER_T))
+  const t = teacher.db
+  const { doc, getDoc, getDocs, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, serverTimestamp, Timestamp } = fs
+
+  // ── 교사
+  await expect('교사: 내 teachers 문서 읽기 (getTeacher)', true, () => getDoc(doc(t, 'teachers', T_UID)))
+  await expect('교사: 반 만들기 (createClass)', true, async () => {
+    await setDoc(doc(t, 'classes', CODE), {
+      classCode: CODE, name: '규칙 점검 반', teacherUid: T_UID, gradeLevel: 4, artworkIds: [], chooseMode: 'card',
+      gallery: { open: true, postMode: 'student', nameDisplay: 'nickname' }, lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 },
+      studentCount: 0, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    })
+    track(`classes/${CODE}`)
+  })
+  await expect('교사: 내 반 목록 쿼리 (listMyClasses)', true, () => getDocs(query(collection(t, 'classes'), where('teacherUid', '==', T_UID))))
+  await expect('교사: 반 읽기 (getClass, 갤러리 교사 보기)', true, () => getDoc(doc(t, 'classes', CODE)))
+  let artworkId
+  await expect('교사: 작품 추가 (createArtwork)', true, async () => {
+    const ref = await addDoc(collection(t, 'artworks'), {
+      title: '점검용', artist: '점검', imageUrl: 'https://example.com/a.jpg', license: 'Public Domain', sourceUrl: 'https://example.com',
+      cardCrop: { x: 0.3, y: 0.3, w: 0.3, h: 0.3 }, aiContext: '', intro: { g34: '소개', g56: '', reviewed: { g34: true, g56: false } },
+      ownerUid: T_UID, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    })
+    artworkId = ref.id
+    track(`artworks/${artworkId}`)
+  })
+  await expect('교사: 작품 목록 (listArtworks)', true, () => getDocs(collection(t, 'artworks')))
+  await expect('교사: 내 작품 고치기 (updateArtwork)', true, () => updateDoc(doc(t, 'artworks', artworkId), { title: '점검용2', updatedAt: serverTimestamp() }))
+  await expect('다른 교사: 남의 작품 고치기', false, () => updateDoc(doc(other.db, 'artworks', artworkId), { title: 'x' }))
+  await expect('교사: 반 설정 저장 (updateClassSettings)', true, () => updateDoc(doc(t, 'classes', CODE), {
+    artworkIds: [artworkId], chooseMode: 'card_and_list', gallery: { open: true, postMode: 'student', nameDisplay: 'nickname' },
+    lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 }, updatedAt: serverTimestamp(),
+  }))
+  await expect('다른 교사: 남의 반 설정 바꾸기', false, () => updateDoc(doc(other.db, 'classes', CODE), { name: 'x' }))
+
+  // 서버 함수(teacher createStudents)가 하는 일
+  await adminDb.doc(`students/${S_UID}`).set({ classCode: CODE, number: 1, nickname: '', active: true, createdAt: new Date() }); track(`students/${S_UID}`)
+  await adminDb.doc(`studentSecrets/${S_UID}`).set({ pinHash: 'x', pinSalt: 'x', failedCount: 0, lockedUntil: null }); track(`studentSecrets/${S_UID}`)
+
+  await expect('교사: 반 학생 목록 쿼리 (listStudents)', true, () => getDocs(query(collection(t, 'students'), where('classCode', '==', CODE))))
+  await expect('교사: 학생 사용 중지 (setStudentActive)', true, () => updateDoc(doc(t, 'students', S_UID), { active: true }))
+  await expect('다른 교사: 남의 반 학생 목록', false, () => getDocs(query(collection(other.db, 'students'), where('classCode', '==', CODE))))
+  await expect('교사: studentSecrets 읽기', false, () => getDoc(doc(t, 'studentSecrets', S_UID)))
+
+  // ── 학생 (서버 함수 student-login이 만드는 토큰과 같은 클레임)
+  const student = await clientAs('student', await adminAuth.createCustomToken(S_UID, { role: 'student', classCode: CODE, number: 1 }))
+  const s = student.db
+  await expect('학생: 내 학생 문서 읽기 (getCurrentStudent)', true, () => getDoc(doc(s, 'students', S_UID)))
+  await expect('학생: 별명 정하기 (setNickname)', true, () => updateDoc(doc(s, 'students', S_UID), { nickname: '규칙점검' }))
+  await expect('학생: 별명 1자', false, () => updateDoc(doc(s, 'students', S_UID), { nickname: '가' }))
+  await expect('학생: 내 반 읽기 (getClass)', true, () => getDoc(doc(s, 'classes', CODE)))
+  await expect('학생: 작품 읽기 (getArtwork)', true, () => getDoc(doc(s, 'artworks', artworkId)))
+  await expect('학생: studentSecrets 읽기', false, () => getDoc(doc(s, 'studentSecrets', S_UID)))
+
+  let sid
+  await expect('학생: 세션 만들기 (createSession)', true, async () => {
+    const ref = await addDoc(collection(s, 'sessions'), {
+      classCode: CODE, studentUid: S_UID, number: 1, gradeLevel: 4, artworkId, chooseMethod: 'card', status: 'looking',
+      pins: [], zoomCount: 0, firstEssay: '', finalEssay: '', addedSentences: [], revisions: [], favorite: false,
+      timing: { startedAt: Timestamp.now(), lookingAt: serverTimestamp() }, introReadMs: 0, updatedAt: serverTimestamp(),
+    })
+    sid = ref.id
+    track(`sessions/${sid}`)
+  })
+  await expect('학생: turnCount를 넣어 세션 만들기 (대화 건너뛰기)', false, async () => {
+    const ref = await addDoc(collection(s, 'sessions'), { classCode: CODE, studentUid: S_UID, status: 'looking', turnCount: { first: 3 } })
+    track(`sessions/${ref.id}`)
+  })
+  await expect('학생: 내 세션 목록 쿼리 (listMySessions)', true, () => getDocs(query(collection(s, 'sessions'), where('studentUid', '==', S_UID))))
+  await expect('학생: 세션 읽기·지켜보기 (getSession/watchSession)', true, () => getDoc(doc(s, 'sessions', sid)))
+  const save = (patch) => updateDoc(doc(s, 'sessions', sid), { ...patch, updatedAt: serverTimestamp() })
+  await expect('학생: 자동 저장 ② 핀·확대 횟수', true, () => save({ pins: [{ id: 'p1', x: 0.5, y: 0.5, memo: '사람', at: Date.now() }], zoomCount: 2 }))
+  await expect('학생: 루미 대화(chat) 직접 쓰기', false, () => save({ chat: [{ role: 'lumi', text: 'x' }] }))
+  await expect('학생: 대화 3번 전에 ④ 첫 감상으로', false, () => save({ status: 'writingFirst' }))
+
+  // 서버 함수(lumi-chat)가 하는 일: 대화 3번
+  await adminDb.doc(`sessions/${sid}`).update({ status: 'chatting', chat: [{ role: 'lumi', text: '무엇이 보여?', phase: 'first' }], turnCount: { first: 3, connect: 0 }, readyToWrite: true })
+
+  await expect('학생: ④ 첫 감상으로 (advance writingFirst)', true, () => save({ status: 'writingFirst', 'timing.writingFirstAt': serverTimestamp() }))
+  await expect('학생: 자동 저장 ④ 첫 감상', true, () => save({ firstEssay: '첫 감상 쓰는 중' }))
+  await expect('학생: ⑤ 소개 글로 + 첫 감상 저장', true, () => save({ status: 'reading', 'timing.readingAt': serverTimestamp(), firstEssay: '첫 감상 완성' }))
+  await expect('학생: ⑤ 이후 첫 감상 고치기', false, () => save({ firstEssay: '몰래 고침' }))
+  await expect('학생: 읽은 시간 + ⑥으로', true, () => save({ introReadMs: 30000, status: 'writingFinal', 'timing.writingFinalAt': serverTimestamp() }))
+  await expect('학생: 자동 저장 ⑥ 완성 감상', true, () => save({ finalEssay: '첫 감상 완성\n더 쓴 글' }))
+  await expect('학생: ⑦ 완성 (metrics, addedSentences, done)', true, () => save({
+    status: 'done', 'timing.doneAt': serverTimestamp(), finalEssay: '첫 감상 완성\n더 쓴 글', addedSentences: ['더 쓴 글'],
+    metrics: { first: { pinCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 }, final: { pinCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 } },
+  }))
+  await expect('학생: 완성 뒤 완성 감상 고치기', false, () => save({ finalEssay: '몰래 고침' }))
+
+  await expect('학생: 아직 없는 갤러리 문서 읽기 (isInGallery → 코드가 "없음"으로 처리)', false, () => getDoc(doc(s, 'gallery', sid)))
+  await expect('학생: 갤러리에 올리기 (postToGallery)', true, async () => {
+    await setDoc(doc(s, 'gallery', sid), {
+      classCode: CODE, studentUid: S_UID, number: 1, nickname: '규칙점검', artworkId, finalEssay: '첫 감상 완성\n더 쓴 글',
+      hidden: false, stickers: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    })
+    track(`gallery/${sid}`)
+  })
+  await expect('학생: 내 갤러리 문서 읽기 (isInGallery)', true, () => getDoc(doc(s, 'gallery', sid)))
+  await expect('학생: 반 갤러리 쿼리 (listGallery, hidden == false)', true, () =>
+    getDocs(query(collection(s, 'gallery'), where('classCode', '==', CODE), where('hidden', '==', false))))
+  await expect('학생: 고쳐 쓰기 + 별표 (addRevision/setFavorite)', true, () => save({ revisions: [{ text: '고친 글', note: '점검', at: Date.now() }], favorite: true }))
+  await expect('학생: 갤러리 글을 고친 글로 (revisedAt)', true, () =>
+    updateDoc(doc(s, 'gallery', sid), { finalEssay: '고친 글', revisedAt: serverTimestamp(), updatedAt: serverTimestamp() }))
+  await expect('학생: 갤러리 글 숨기기 (교사만)', false, () => updateDoc(doc(s, 'gallery', sid), { hidden: true }))
+
+  // ── 교사: 기록 확인·메모·갤러리 관리·내보내기
+  await expect('교사: 반 세션 쿼리 (watchClassSessions/listClassSessions)', true, () => getDocs(query(collection(t, 'sessions'), where('classCode', '==', CODE))))
+  await expect('교사: 교사 메모 (setTeacherNote)', true, () => updateDoc(doc(t, 'sessions', sid), { teacherNote: '점검 메모' }))
+  await expect('교사: 학생 감상 글 고치기', false, () => updateDoc(doc(t, 'sessions', sid), { finalEssay: 'x' }))
+  await expect('교사: 반 갤러리 전체 쿼리 (listGallery includeHidden)', true, () => getDocs(query(collection(t, 'gallery'), where('classCode', '==', CODE))))
+  await expect('교사: 반 갤러리 쿼리 (hidden == false, 갤러리 교사 보기)', true, () =>
+    getDocs(query(collection(t, 'gallery'), where('classCode', '==', CODE), where('hidden', '==', false))))
+  await expect('교사: 갤러리 숨기기 (setGalleryHidden)', true, () => updateDoc(doc(t, 'gallery', sid), { hidden: true, updatedAt: serverTimestamp() }))
+  await expect('다른 교사: 남의 반 세션 쿼리', false, () => getDocs(query(collection(other.db, 'sessions'), where('classCode', '==', CODE))))
+  await expect('교사: 내 작품 지우기 (deleteArtwork)', true, async () => {
+    await deleteDoc(doc(t, 'artworks', artworkId))
+    created.docs = created.docs.filter((p) => p !== `artworks/${artworkId}`)
+  })
+
+  for (const c of [teacher, other, student]) await deleteApp(c.app)
+} catch (e) {
+  console.error('점검 중 멈춤:', e)
+} finally {
+  // ── 시험 데이터 지우기 (관리자 권한)
+  for (const path of created.docs.reverse()) await adminDb.doc(path).delete().catch(() => {})
+  await adminAuth.deleteUsers(created.users).catch(() => {})
+  console.log(`(시험 데이터 ${created.docs.length}개와 시험 계정 ${created.users.length}개를 지웠어요)`)
+}
+
+process.exit(report() ? 1 : 0)

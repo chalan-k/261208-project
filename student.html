@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/lumi.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>감상 활동 · 그림친구 감상노트</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <img src="/lumi.svg" alt="" width="40" height="40" />
+          그림친구 감상노트
+        </a>
+        <div class="topbar__right">
+          <p class="save-status" id="save-status" aria-live="polite"></p>
+          <button type="button" class="btn btn--ghost" id="go-home" hidden>처음 화면</button>
+          <a class="btn btn--ghost" href="/" id="end">끝내기</a>
+        </div>
+      </header>
+
+      <!-- 홈 -->
+      <main class="home-view" id="home" aria-labelledby="home-title">
+        <div class="home-view__hello">
+          <img src="/lumi.svg" alt="" width="88" height="88" />
+          <div>
+            <h1 id="home-title" tabindex="-1">안녕, <span data-nick></span>!</h1>
+            <p>오늘은 무엇을 해 볼까?</p>
+          </div>
+        </div>
+        <div class="home-grid">
+          <button type="button" class="home-card home-card--main" data-act="continue" disabled>
+            <span class="home-card__icon" aria-hidden="true">▶</span>
+            <span class="home-card__title">이어 하기</span>
+            <span class="home-card__info" data-continue-info>확인하는 중이에요…</span>
+          </button>
+          <button type="button" class="home-card" data-act="new">
+            <span class="home-card__icon" aria-hidden="true">✨</span>
+            <span class="home-card__title">새 감상 시작</span>
+            <span class="home-card__info">그림을 골라 처음부터</span>
+          </button>
+          <a class="home-card" href="/gallery.html" data-act="gallery">
+            <span class="home-card__icon" aria-hidden="true">🖼️</span>
+            <span class="home-card__title">우리 반 갤러리</span>
+            <span class="home-card__info" data-gallery-info></span>
+          </a>
+          <a class="home-card" href="/records.html" data-act="records">
+            <span class="home-card__icon" aria-hidden="true">📒</span>
+            <span class="home-card__title">나의 감상 돌아보기</span>
+            <span class="home-card__info">내가 쓴 감상과 성장 그래프</span>
+          </a>
+        </div>
+        <p class="home-view__note" data-note role="status" hidden></p>
+      </main>
+
+      <nav class="stepper" aria-label="감상 단계" hidden>
+        <ol>
+          <li class="step"><span class="step__num">①</span><span class="step__label">고르기</span></li>
+          <li class="step"><span class="step__num">②</span><span class="step__label">자세히 보기</span></li>
+          <li class="step"><span class="step__num">③</span><span class="step__label">루미와 이야기</span></li>
+          <li class="step"><span class="step__num">④</span><span class="step__label">첫 감상</span></li>
+          <li class="step"><span class="step__num">⑤</span><span class="step__label">소개 글</span></li>
+          <li class="step"><span class="step__num">⑥</span><span class="step__label">감상 완성</span></li>
+          <li class="step"><span class="step__num">⑦</span><span class="step__label">갤러리</span></li>
+        </ol>
+      </nav>
+
+      <main class="workspace" hidden>
+        <section class="panel panel--art" id="art" aria-label="그림">
+          <p class="placeholder">불러오는 중이에요…</p>
+        </section>
+
+        <section class="panel activity" id="activity" aria-label="활동"></section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="alert" hidden></div>
+
+    <script type="module" src="/src/pages/student.js"></script>
+  </body>
+</html>

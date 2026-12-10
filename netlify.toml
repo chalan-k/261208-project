@@ -1,0 +1,16 @@
+# Netlify 배포 설정
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "netlify/functions"
+
+# ※ firebase-admin은 13.x를 씀 (package.json). 14.x는 ESM 전용 라이브러리(jose 6)를 require()로 불러오는데,
+#   Netlify(AWS Lambda)는 그 기능을 꺼 두어 서버 함수가 시작되지 않음.
+
+# 로컬 테스트: npx netlify dev → http://localhost:8888
+# (Vite 개발 서버 + 서버 함수 /api/* 를 함께 실행)
+[dev]
+  command = "npm run dev"
+  targetPort = 5173
+  port = 8888
+  framework = "#custom"

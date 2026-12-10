@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/lumi.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>우리 반 갤러리 · 그림친구 감상노트</title>
+  </head>
+  <body>
+    <div class="app-shell app-shell--simple">
+      <header class="topbar">
+        <a class="brand" href="/">
+          <img src="/lumi.svg" alt="" width="40" height="40" />
+          그림친구 감상노트
+        </a>
+        <a class="btn btn--ghost" id="back" href="/student.html" hidden>← 처음 화면</a>
+      </header>
+
+      <main class="gallery-main">
+        <div class="gallery-head">
+          <h1>우리 반 갤러리 <span class="sub" id="class-name"></span></h1>
+          <div class="chips filter" id="filter" role="group" aria-label="작품별로 보기" hidden></div>
+        </div>
+        <p class="gallery-msg" id="msg" role="status">불러오는 중이에요…</p>
+        <div class="g-grid" id="grid"></div>
+      </main>
+
+      <!-- 학생: 담은 표현 + 고쳐 쓰기 (3차시) -->
+      <aside class="tray" id="tray" aria-label="담은 표현" hidden>
+        <div class="tray__list" id="tray-list">
+          <p class="tray__hint">💡 친구 감상에서 마음에 드는 <b>근거 표현</b>을 길게 누르거나 선택해서 담아 보세요.</p>
+        </div>
+        <button type="button" class="btn btn--primary" id="open-revise">✏️ 내 감상 고쳐 쓰기</button>
+      </aside>
+    </div>
+
+    <!-- 선택한 글자를 담는 떠 있는 버튼 -->
+    <button type="button" class="btn btn--primary pick-float" id="pick-float" hidden>✏️ 이 표현 담기</button>
+
+    <!-- 내 감상 고쳐 쓰기 -->
+    <dialog class="revise" id="revise" aria-labelledby="revise-title">
+      <form method="dialog" class="revise__form" id="revise-form" novalidate>
+        <h2 id="revise-title">내 감상 고쳐 쓰기</h2>
+        <div class="field">
+          <label for="revise-session">고칠 감상</label>
+          <select id="revise-session"></select>
+        </div>
+        <div class="revise__picked" id="revise-picked"></div>
+        <div class="field">
+          <label for="revise-text">고친 글</label>
+          <textarea id="revise-text" rows="7"></textarea>
+        </div>
+        <div class="field">
+          <label for="revise-note">무엇을 보고 고쳤나요?</label>
+          <input id="revise-note" type="text" maxlength="100" placeholder="예: 친구 감상에서 '가운데가 밝아서'를 보고 고침" />
+        </div>
+        <p class="help">처음 완성한 감상은 그대로 남고, 고친 글은 따로 쌓여요. 갤러리에 올린 글은 고친 글로 바뀌어요.</p>
+        <p class="form-error" id="revise-error" role="alert" hidden></p>
+        <div class="row">
+          <button type="submit" class="btn btn--primary" value="save" id="revise-save">고친 글 저장</button>
+          <button type="button" class="btn btn--ghost" id="revise-cancel">닫기</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" hidden></div>
+
+    <script type="module" src="/src/pages/gallery.js"></script>
+  </body>
+</html>

@@ -1,0 +1,246 @@
+/* 나의 감상 돌아보기 */
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.records-main {
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 4px 20px 24px;
+}
+.records-msg {
+  padding: 20px;
+  text-align: center;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  list-style: none;
+}
+.records-msg[hidden] { display: none; }
+.records-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+}
+.records-section[hidden] { display: none; }
+.sub { font-size: 18px; font-weight: 400; color: var(--text-muted); }
+.help { color: var(--text-muted); }
+
+/* ── 성장 그래프: 작은 그래프 3개 */
+.growth-charts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1000px), (orientation: portrait) {
+  .growth-charts { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+}
+/* 화면이 넓어도 그래프가 지나치게 커지지 않게 */
+.mini-chart { margin: 0; max-width: 460px; }
+.mini-chart__title { font-weight: 800; margin-bottom: 4px; }
+.chart { position: relative; }
+.chart svg { display: block; overflow: visible; }
+.col-chart__grid { stroke: var(--canvas); stroke-width: 1; }
+.col-chart__base { stroke: var(--line); stroke-width: 1; }
+.col-chart__tick,
+.col-chart__x { font-size: 14px; fill: var(--text-muted); font-variant-numeric: tabular-nums; }
+.col__hit { fill: transparent; }
+.col__mark { fill: var(--primary); }
+.col__zero { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+.col__value { font-size: 15px; font-weight: 700; fill: var(--text); }
+.col { outline: none; }
+.col:hover .col__hit,
+.col:focus-visible .col__hit { fill: var(--bg); }
+.col:focus-visible .col-chart__x { font-weight: 700; fill: var(--text); }
+.chart-tip {
+  position: absolute;
+  z-index: 3;
+  padding: 6px 10px;
+  font-size: 15px;
+  color: #fff;
+  white-space: nowrap;
+  background: var(--text);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.chart-tip[hidden] { display: none; }
+.growth-cheer {
+  padding: 12px 16px;
+  font-size: 20px;
+  font-weight: 700;
+  background: var(--sage-soft);
+  color: var(--sage);
+  border-radius: var(--radius);
+}
+.growth-cheer[hidden] { display: none; }
+.table-view summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 700;
+  color: var(--primary-strong);
+  cursor: pointer;
+}
+.table {
+  width: 100%;
+  max-width: 520px;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: 6px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+.table th { font-size: 16px; color: var(--text-muted); }
+.table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── 미술 낱말 모음 (자주 쓸수록 크게, 글자색은 본문 색) */
+.word-cloud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px 18px;
+  margin: 0;
+  padding: 8px 4px;
+  list-style: none;
+}
+.word { color: var(--text); line-height: 1.2; }
+.word--1 { font-size: 18px; color: var(--text-muted); }
+.word--2 { font-size: 22px; }
+.word--3 { font-size: 28px; font-weight: 600; }
+.word--4 { font-size: 34px; font-weight: 700; }
+.word--5 { font-size: 42px; font-weight: 800; color: var(--primary-strong); }
+
+/* ── 내 감상 목록 */
+.my-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.my-item {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 12px;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+}
+.my-item.is-favorite { border-color: var(--honey); background: #fffaf0; }
+.my-item__thumb {
+  width: 96px;
+  height: 72px;
+  object-fit: contain;
+  background: var(--canvas);
+  border-radius: var(--radius-sm);
+}
+.my-item__date { font-size: 16px; color: var(--text-muted); }
+.my-item__title { font-weight: 800; }
+.my-item__progress { color: var(--text-muted); }
+.my-item__progress a { font-weight: 700; }
+.my-item__essays summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 700;
+  color: var(--primary-strong);
+  cursor: pointer;
+}
+.essay-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+@media (max-width: 900px) { .essay-pair { grid-template-columns: 1fr; } }
+.essay-pair__label { font-size: 16px; font-weight: 700; color: var(--text-muted); }
+.essay-pair__text {
+  padding: 8px 12px;
+  line-height: 1.75;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.essay-pair__text p + p { margin-top: 6px; }
+.star {
+  min-width: 56px;
+  min-height: 56px;
+  font-size: 32px;
+  line-height: 1;
+  color: var(--text-muted);
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.star[aria-pressed='true'] { border-color: var(--honey); background: #fdf1d8; }
+.star:active { transform: scale(0.92); }
+
+/* ── 발표 모드 */
+.present {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 32px;
+  background: var(--bg);
+}
+.present[hidden] { display: none; }
+.present__close { align-self: flex-end; }
+.present__body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 32px;
+  align-items: stretch; /* 그림 칸이 화면 높이를 다 쓰게 (가운데 정렬이면 그림 높이가 0이 됨) */
+}
+@media (orientation: portrait) {
+  .present__body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+}
+.present__art {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.present__art img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+}
+.present__art figcaption { font-size: 22px; color: var(--text-muted); text-align: center; }
+.present__text {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 100%;
+  overflow: auto;
+}
+.present__text h2 { font-size: 28px; color: var(--text-muted); }
+.present__essay { font-size: 32px; line-height: 1.7; font-weight: 500; }
+.present__essay p + p { margin-top: 12px; }
+.present__by { font-size: 24px; text-align: right; color: var(--text-muted); }

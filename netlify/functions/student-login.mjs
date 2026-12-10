@@ -1,0 +1,72 @@
+// netlify/functions/student-login.mjs
+// 학생 입장: 반 코드 + 번호 + PIN 4자리 → Firebase 맞춤 토큰 발급
+// 브라우저: const { token } = await post('/api/student-login', { classCode, number, pin });
+//           await signInWithCustomToken(auth, token);
+//
+// [참고 코드에서 고친 점]
+// - 틀린 횟수를 트랜잭션으로 셈: 여러 번 빠르게 보내면 횟수가 덜 세어져 5번 잠금을 피할 수 있었음
+// - 저장된 해시가 망가져 있으면 timingSafeEqual이 오류를 내며 500이 났음 → 길이가 다르면 '틀림'으로 처리
+
+import { timingSafeEqual } from 'node:crypto';
+import { db, adminAuth, FieldValue, Timestamp, handler, HttpError } from '../lib/admin.mjs';
+import { studentUid, hashPin, CLASS_CODE_RE } from '../lib/pin.mjs';
+
+const MAX_FAIL = 5;
+const LOCK_MINUTES = 5;
+const FAIL_MSG = '반 코드, 번호, 비밀번호를 다시 확인해 주세요.';
+const LOCK_MSG = `잠깐 쉬었다가 ${LOCK_MINUTES}분 뒤에 다시 해 봐요. 선생님께 말해도 돼요.`;
+
+function pinMatches(pin, secret) {
+  const a = Buffer.from(hashPin(pin, secret.pinSalt || ''), 'hex');
+  const b = Buffer.from(secret.pinHash || '', 'hex');
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export default handler(async (req, body) => {
+  const classCode = String(body.classCode || '').trim().toUpperCase();
+  const number = Number(body.number);
+  const pin = String(body.pin || '');
+
+  if (!CLASS_CODE_RE.test(classCode) || !Number.isInteger(number) || number < 1 || number > 40 || !/^\d{4}$/.test(pin)) {
+    throw new HttpError(400, FAIL_MSG);
+  }
+
+  const uid = studentUid(classCode, number);
+  const studentRef = db.doc(`students/${uid}`);
+  const secretRef = db.doc(`studentSecrets/${uid}`);
+
+  // PIN 확인과 틀린 횟수 기록을 한 번에 (동시에 여러 번 보내도 정확히 셈)
+  const result = await db.runTransaction(async (tx) => {
+    const [studentSnap, secretSnap] = await tx.getAll(studentRef, secretRef);
+    if (!studentSnap.exists || !secretSnap.exists) return { error: [401, FAIL_MSG] };
+    if (studentSnap.get('active') === false) return { error: [403, '선생님께 말씀드려 주세요.'] };
+
+    const secret = secretSnap.data();
+    const now = Date.now();
+    if (secret.lockedUntil && secret.lockedUntil.toMillis() > now) return { error: [429, LOCK_MSG] };
+
+    if (!pinMatches(pin, secret)) {
+      const failed = (secret.failedCount || 0) + 1;
+      tx.update(
+        secretRef,
+        failed >= MAX_FAIL
+          ? { failedCount: 0, lockedUntil: Timestamp.fromMillis(now + LOCK_MINUTES * 60_000) }
+          : { failedCount: failed },
+      );
+      return { error: failed >= MAX_FAIL ? [429, LOCK_MSG] : [401, FAIL_MSG] };
+    }
+
+    tx.update(secretRef, { failedCount: 0, lockedUntil: null });
+    tx.update(studentRef, { lastLoginAt: FieldValue.serverTimestamp() });
+    return { nickname: studentSnap.get('nickname') || '' };
+  });
+
+  // 트랜잭션 안에서 던지면 틀린 횟수 기록까지 취소되므로, 끝난 뒤에 오류를 알림
+  if (result.error) throw new HttpError(...result.error);
+
+  // 토큰 안의 값은 보안 규칙에서 request.auth.token.role / classCode / number 로 쓰임
+  const token = await adminAuth.createCustomToken(uid, { role: 'student', classCode, number });
+  return { token, needsNickname: !result.nickname };
+});
+
+export const config = { path: '/api/student-login' };
