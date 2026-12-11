@@ -82,8 +82,9 @@
 .g-card__img {
   width: 100%;
   aspect-ratio: 4 / 3;
+  padding: 8px;
   object-fit: contain;
-  background: var(--canvas);
+  background: #f5f5f3; /* 고정 비율 칸 + contain: 세로·가로 그림 모두 잘리지 않음 */
 }
 .g-card__body {
   display: flex;

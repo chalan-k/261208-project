@@ -933,3 +933,13 @@ button.pin {
   border-radius: 4px;
   word-break: break-all;
 }
+
+/* 그림 전체가 보이는 썸네일: 고정 비율 칸 + contain (교사 [작품] 카드와 같은 규칙) */
+.thumb img,
+.card__back img {
+  aspect-ratio: 4 / 3;
+  padding: 8px;
+  object-fit: contain;
+  background: #f5f5f3;
+}
+.card__back img { aspect-ratio: auto; } /* 카드 뒷면은 카드 칸을 꽉 채우는 높이 그대로 */

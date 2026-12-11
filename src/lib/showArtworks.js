@@ -3,17 +3,17 @@
 // - Firestore를 쓰지 않는 순수 함수만 둠 → 시험하기 쉽고, 교사 화면(미리 세기)과 학생 화면이 같은 규칙을 씀
 //
 // artworkShow: {
-//   mode: "selected" | "all" | "random",
-//   artworkIds: [...],          // selected일 때 고른 작품 (순서는 쓰지 않음), 개수 제한 없음
-//   randomCount: 8,             // random일 때 학생 한 명에게 보여 줄 개수 (4~12)
-//   randomPool: "all" | "selected"  // random일 때 어디서 뽑을지
+//   mode: "selected" | "random",    (예전 "all"은 교사가 [작품] 탭을 열 때 선반으로 옮겨 "selected"가 됨. 그 전까지는 아래에서 그대로 읽음)
+//   artworkIds: [...],          // 선반 = 우리 반 작품 (순서는 쓰지 않음), 개수 제한 없음
+//   randomCount: 3,             // random일 때 학생 한 명에게 보여 줄 개수 (1~8)
+//   randomPool: "selected"      // random일 때 뽑는 곳 = 선반(artworkIds). (예전 "all" = 내 작품 전체도 읽음)
 // }
 // "all" = 이 반 선생님이 [작품] 탭에서 추가한 작품 전체 (ownerUid == 반의 teacherUid)
 // 학생 카드 순서는 늘 무작위: 학생 ID + 오늘 날짜 시드로 섞음 → 같은 날에는 같은 순서 (예전의 order 칸이 있어도 읽지 않음)
 
 export const MAX_CARDS = 8
-export const RANDOM_MIN = 4
-export const RANDOM_MAX = 12
+export const RANDOM_MIN = 1
+export const RANDOM_MAX = 8
 
 /** 반 문서의 작품 보여 주기 설정을 정리. 예전 필드(artworkIds)만 있는 반도 그대로 동작하게 옮겨 읽음 */
 export function normalizeArtworkShow(cls = {}) {
