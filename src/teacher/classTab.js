@@ -1,5 +1,6 @@
 // [반 설정] 탭: 내 반 목록 + 새 반 만들기
-// (공개 작품, 갤러리, 루미 대화 횟수 설정은 다음 단계)
+// 지금 고른 반의 설정(작품 고르기 화면, 갤러리, 루미 대화 횟수)은 classSettings.js
+// 학생에게 보여 줄 작품은 [작품] 탭 > 우리 반에 보여 줄 작품
 import { esc } from '../lib/dom.js'
 import { createClass } from '../lib/store.js'
 import { renderClassSettings } from './classSettings.js'
@@ -127,6 +128,6 @@ export function render(panel, ctx) {
     }
   })
 
-  // 지금 고른 반의 설정 (공개 작품, 고르기 방식, 갤러리, 루미 대화 횟수)
+  // 지금 고른 반의 설정 (작품 고르기 화면, 갤러리, 루미 대화 횟수)
   renderClassSettings(panel.querySelector('[data-settings]'), ctx)
 }

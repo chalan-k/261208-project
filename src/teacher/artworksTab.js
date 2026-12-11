@@ -1,7 +1,11 @@
-// [작품] 탭: 모든 교사가 함께 보는 작품 라이브러리 (기능명세 5-4)
-// - 목록: 썸네일 격자 + 검색, 내 작품만 보기
-// - 추가/수정: 만든 교사만. 다른 교사의 작품은 보기만
-// - 카드용 부분 영역(cardCrop): 미리보기 위에서 드래그
+// [작품] 탭 (기능명세 5-4)
+// 맨 위 전환: [우리 반에 보여 줄 작품](처음 열 때) [작품 목록 관리] [교과서 명화]
+// - 우리 반에 보여 줄 작품: artworkShowPanel.js (classes.artworkShow, 예전 [반 설정]에 있던 것)
+// - 작품 목록 관리: 모든 교사가 함께 보는 작품 라이브러리. 썸네일 격자 + 검색, 내 작품만 보기
+//   · 추가/수정: 만든 교사만. 다른 교사의 작품은 보기만
+//   · 카드용 부분 영역(cardCrop): 미리보기 위에서 드래그
+// - 교과서 명화: presetLibrary.js
+// 수정 화면은 "준비 덜 됨 → 빠진 것"에서 열면 그 칸으로 바로 감(focus)
 import { esc } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { normalizeCrop } from '../lib/crop.js'
@@ -10,8 +14,16 @@ import { callApi } from '../lib/api.js'
 import { createCropPicker } from './cropPicker.js'
 import { renderPresetLibrary } from './presetLibrary.js'
 import { displayTitle } from '../lib/artwork.js'
+import { renderShowPanel } from './artworkShowPanel.js'
 
 const THUMB = 500
+const VIEWS = [
+  ['show', '우리 반에 보여 줄 작품'],
+  ['mine', '작품 목록 관리'],
+  ['presets', '교과서 명화'],
+]
+let lastView = 'show' // 탭을 다시 열 때 보던 화면 (수정 화면은 빼고)
+let current = null // { view, showShow } 지금 그려진 화면
 
 function reviewBadges(a) {
   const r = a.intro?.reviewed ?? {}
@@ -20,33 +32,65 @@ function reviewBadges(a) {
   return badge(r.g34 === true && !!a.intro?.g34, '3~4') + badge(r.g56 === true && !!a.intro?.g56, '5~6')
 }
 
-export async function render(panel, ctx) {
+/**
+ * @param reason 'tab'(탭을 열 때) | 'class'(위에서 반을 바꿨을 때)
+ */
+export async function render(panel, ctx, reason = 'tab') {
+  // 반을 바꿨을 때: 반마다 다른 "우리 반에 보여 줄 작품"만 다시 그림 (목록·수정 화면은 반과 상관없음)
+  if (reason === 'class' && current?.panel === panel) {
+    if (current.view === 'show') current.showShow()
+    return
+  }
+
   let artworks = []
   let filter = { text: '', mineOnly: false }
   let cropPicker = null
-  let view = 'mine' // 'mine'(내 작품 목록) | 'presets'(교과서 명화)
+  let view = lastView
+  current = { panel, view, showShow }
+
+  const setView = (v) => {
+    view = v
+    current.view = v
+    if (v !== 'editor') lastView = v
+    if (v !== 'show') ctx.setLeaveGuard?.(null)
+  }
 
   const viewSwitch = () => `
-    <div class="segmented view-switch" role="group" aria-label="보기">
-      <button type="button" class="btn" data-view-switch="mine" aria-pressed="${view === 'mine'}">내 작품 목록</button>
-      <button type="button" class="btn" data-view-switch="presets" aria-pressed="${view === 'presets'}">교과서 명화</button>
+    <div class="view-switch" role="group" aria-label="작품 화면">
+      ${VIEWS.map(([v, label]) => `<button type="button" class="nbtn" data-view-switch="${v}" aria-pressed="${view === v}">${label}</button>`).join('')}
     </div>`
 
   function bindViewSwitch() {
     panel.querySelectorAll('[data-view-switch]').forEach((b) =>
-      b.addEventListener('click', () => {
-        if (b.dataset.viewSwitch === view) return
-        view = b.dataset.viewSwitch
-        view === 'presets' ? showPresets() : showList()
+      b.addEventListener('click', async () => {
+        const next = b.dataset.viewSwitch
+        if (next === view) return
+        if (ctx.leaveGuard && !(await ctx.leaveGuard())) return
+        ctx.setLeaveGuard?.(null)
+        if (next === 'show') showShow()
+        else if (next === 'presets') showPresets()
+        else showList()
       }),
     )
+  }
+
+  // ══ 우리 반에 보여 줄 작품 ══
+  async function showShow() {
+    cropPicker?.destroy()
+    cropPicker = null
+    setView('show')
+    panel.innerHTML = `<h2>작품</h2>${viewSwitch()}<div data-show></div>`
+    bindViewSwitch()
+    await renderShowPanel(panel.querySelector('[data-show]'), ctx, {
+      openEditor: (artwork, focus) => showEditor(artwork, { focus, back: 'show' }),
+    })
   }
 
   // ══ 교과서 명화 ══
   async function showPresets() {
     cropPicker?.destroy()
     cropPicker = null
-    view = 'presets'
+    setView('presets')
     panel.innerHTML = `<h2>작품</h2>${viewSwitch()}<div data-presets></div>`
     bindViewSwitch()
     if (!artworks.length) artworks = await listArtworks().catch(() => [])
@@ -54,17 +98,16 @@ export async function render(panel, ctx) {
       myArtworks: artworks.filter((a) => a.ownerUid === ctx.user.uid),
       onAdded: (artwork) => {
         if (!artworks.some((a) => a.id === artwork.id)) artworks.unshift(artwork)
-        view = 'mine'
-        showEditor(artwork)
+        showEditor(artwork, { back: 'mine' })
       },
     })
   }
 
-  // ══ 목록 ══
+  // ══ 작품 목록 관리 ══
   async function showList() {
     cropPicker?.destroy()
     cropPicker = null
-    view = 'mine'
+    setView('mine')
     panel.innerHTML = `
       <h2>작품</h2>
       ${viewSwitch()}
@@ -103,7 +146,7 @@ export async function render(panel, ctx) {
           (!q || [a.title, a.artist, a.collection, a.year].some((v) => String(v ?? '').toLowerCase().includes(q))),
       )
       if (!artworks.length) {
-        grid.innerHTML = '<p class="placeholder-text">아직 작품이 없어요. [+ 새 작품]이나 [예시 작품 8점 넣기]로 시작해 보세요.</p>'
+        grid.innerHTML = '<p class="placeholder-text">아직 작품이 없어요. [+ 새 작품]이나 [교과서 명화]에서 추가해 보세요.</p>'
         return
       }
       if (!list.length) {
@@ -141,7 +184,9 @@ export async function render(panel, ctx) {
   }
 
   // ══ 추가 / 수정 / 보기 ══
-  function showEditor(artwork) {
+  function showEditor(artwork, { focus = null, back = 'mine' } = {}) {
+    setView('editor')
+    const goBack = () => (back === 'show' ? showShow() : showList())
     const isNew = !artwork
     const mine = isNew || artwork.ownerUid === ctx.user.uid
     const a = artwork ?? { intro: { reviewed: {} } }
@@ -151,10 +196,10 @@ export async function render(panel, ctx) {
 
     panel.innerHTML = `
       <div class="editor-head">
-        <button type="button" class="btn btn--ghost" data-back>← 목록으로</button>
+        <button type="button" class="btn btn--ghost" data-back>← ${back === 'show' ? '우리 반에 보여 줄 작품' : '목록'}으로</button>
         <h2>${isNew ? '새 작품' : mine ? '작품 고치기' : '작품 보기'}</h2>
       </div>
-      ${mine ? '' : '<p class="notice">다른 선생님이 만든 작품이라 볼 수만 있어요. 반 설정에서 공개 작품으로 고를 수는 있어요.</p>'}
+      ${mine ? '' : '<p class="notice">다른 선생님이 만든 작품이라 볼 수만 있어요. [우리 반에 보여 줄 작품]에서 고를 수는 있어요.</p>'}
       ${a.note ? `<p class="teacher-check">선생님 확인: ${esc(a.note)}</p>` : ''}
       ${a.presetId ? `<p class="help">교과서 명화(${esc(a.presetId)})에서 가져온 작품이에요. 카드 영역, 루미 참고 메모, 소개 글을 채워 주세요.</p>` : ''}
 
@@ -306,8 +351,8 @@ export async function render(panel, ctx) {
     })
 
     panel.querySelector('[data-back]').addEventListener('click', () => {
-      if (dirty && mine && !confirm('저장하지 않은 내용이 있어요. 목록으로 갈까요?')) return
-      showList()
+      if (dirty && mine && !confirm('저장하지 않은 내용이 있어요. 저장하지 않고 돌아갈까요?')) return
+      goBack()
     })
 
     panel.querySelector('[data-delete]')?.addEventListener('click', async () => {
@@ -315,7 +360,7 @@ export async function render(panel, ctx) {
       try {
         await deleteArtwork(a.id)
         ctx.notify('작품을 지웠어요.')
-        showList()
+        goBack()
       } catch (err) {
         console.error(err)
         showError('지우지 못했어요. 다시 해 주세요.')
@@ -370,7 +415,7 @@ export async function render(panel, ctx) {
         else await updateArtwork(a.id, data)
         dirty = false
         ctx.notify(`「${data.title}」을(를) 저장했어요.`)
-        showList()
+        goBack()
       } catch (err) {
         console.error(err)
         showError(
@@ -382,8 +427,29 @@ export async function render(panel, ctx) {
       }
     })
 
-    f.imageUrl.focus()
+    // "준비 덜 됨 → 빠진 것"에서 왔으면 그 칸으로
+    focusField(focus)
   }
 
-  await showList()
+  function focusField(key) {
+    const f = panel.querySelector('.art-form')?.elements
+    if (!f) return
+    const introKey = (ctx.currentClass?.gradeLevel ?? 4) >= 5 ? 'g56' : 'g34'
+    const target =
+      key === 'title' ? f.title
+      : key === 'intro' ? f[introKey]
+      : key === 'aiContext' ? f.aiContext
+      : key === 'crop' ? panel.querySelector('[data-crop] .crop__rect') ?? panel.querySelector('[data-crop]')
+      : f.imageUrl
+    const box = target?.closest('.field') ?? target
+    if (key && box) {
+      box.classList.add('is-target')
+      box.scrollIntoView({ block: 'center' })
+    }
+    target?.focus({ preventScroll: !!key })
+  }
+
+  if (view === 'presets') await showPresets()
+  else if (view === 'mine') await showList()
+  else await showShow()
 }

@@ -55,16 +55,25 @@ export async function createClass({ classCode, name, gradeLevel, teacherUid }) {
 }
 
 /** 반 설정 저장 (작품 보여 주기 방식, 고르기 방식, 갤러리, 루미 대화 횟수). 예전 필드 artworkIds는 artworkShow로 옮기고 지움 */
+/** 반 설정 저장 ([반 설정] 탭: 작품 고르기 화면·갤러리·루미). 넘긴 값만 바꿈 */
 export async function updateClassSettings(classCode, { artworkShow, chooseMode, gallery, lumi }) {
-  await updateDoc(doc(db(), 'classes', classCode), {
-    artworkShow: normalizeArtworkShow({ artworkShow }),
-    artworkIds: deleteField(),
-    chooseMode,
-    gallery,
-    lumi,
-    updatedAt: serverTimestamp(),
-  })
+  const data = { updatedAt: serverTimestamp() }
+  if (artworkShow !== undefined) Object.assign(data, showFields(artworkShow))
+  if (chooseMode !== undefined) data.chooseMode = chooseMode
+  if (gallery !== undefined) data.gallery = gallery
+  if (lumi !== undefined) data.lumi = lumi
+  await updateDoc(doc(db(), 'classes', classCode), data)
 }
+
+/** 학생에게 보여 줄 작품 저장 ([작품] 탭 > 우리 반에 보여 줄 작품). classes.artworkShow 형식은 그대로 */
+export async function updateArtworkShow(classCode, artworkShow) {
+  await updateDoc(doc(db(), 'classes', classCode), { ...showFields(artworkShow), updatedAt: serverTimestamp() })
+}
+
+const showFields = (artworkShow) => ({
+  artworkShow: normalizeArtworkShow({ artworkShow }),
+  artworkIds: deleteField(), // 예전 형식(classes.artworkIds)은 지움
+})
 
 /** 반 학생 목록 (번호 순) */
 export async function listStudents(classCode) {

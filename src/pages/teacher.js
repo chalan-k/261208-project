@@ -30,11 +30,8 @@ const TAB_RENDERERS = {
   'tab-gallery': (ctx) => galleryTab.render($('#panel-gallery'), ctx),
   'tab-monitor': (ctx) => monitorTab.render($('#panel-monitor'), ctx),
   'tab-export': (ctx) => exportTab.render($('#panel-export'), ctx),
-  // 작품 탭은 반과 상관없음 → 반을 바꿔도 고치던 내용이 지워지지 않게 처음 열 때만 그림
-  'tab-artworks': (ctx, reason) => {
-    if (reason === 'class' && $('#panel-artworks').childElementCount) return
-    artworksTab.render($('#panel-artworks'), ctx)
-  },
+  // 작품 탭: 반을 바꾸면 "우리 반에 보여 줄 작품"만 다시 그림 (작품 목록·수정 화면은 반과 상관없어서 그대로)
+  'tab-artworks': (ctx, reason) => artworksTab.render($('#panel-artworks'), ctx, reason),
 }
 
 const ctx = {
@@ -43,6 +40,27 @@ const ctx = {
   currentClass: null,
   notify,
   reloadClasses,
+  // 저장하지 않은 변경이 있는 화면이 등록: 탭·반을 바꾸기 전에 물어봄 (true면 나가도 됨)
+  leaveGuard: null,
+  setLeaveGuard(fn) {
+    ctx.leaveGuard = fn
+  },
+  /** 다른 탭으로 (예: [반 설정]의 "[작품] 탭에서 골라요 →") */
+  openTab: (id) => goTab(id),
+}
+
+/** 저장하지 않은 변경이 있으면 묻고, 나가도 되면 true */
+async function canLeave() {
+  if (!ctx.leaveGuard) return true
+  const ok = await ctx.leaveGuard()
+  if (ok) ctx.leaveGuard = null
+  return ok
+}
+
+async function goTab(id) {
+  if (id === currentTabId()) return
+  if (!(await canLeave())) return
+  selectTab(id)
 }
 
 let toastTimer = null
@@ -69,7 +87,7 @@ const topbarReady = initTopbar({
   onLogo: (who) => {
     if (!who) return (location.href = '/')
     if (!$('#view-dashboard').hidden) {
-      selectTab(tabs[0].id)
+      goTab(tabs[0].id)
       window.scrollTo({ top: 0 })
     }
   },
@@ -143,7 +161,16 @@ function setCurrentClass(code) {
   renderTab(currentTabId(), 'class')
 }
 
-$('#class-select').addEventListener('change', (e) => setCurrentClass(e.target.value))
+$('#class-select').addEventListener('change', async (e) => {
+  const next = e.target.value
+  const prev = ctx.currentClass?.classCode
+  if (next === prev) return
+  if (!(await canLeave())) {
+    e.target.value = prev // 머무르기: 반 선택을 되돌림
+    return
+  }
+  setCurrentClass(next)
+})
 
 // ── 로그인 / 로그아웃
 $('#google-login').addEventListener('click', async (e) => {
@@ -214,7 +241,7 @@ function selectTab(id, focus = true) {
 
 $('.tabs').addEventListener('click', (e) => {
   const tab = e.target.closest('[role="tab"]')
-  if (tab) selectTab(tab.id)
+  if (tab) goTab(tab.id)
 })
 
 $('.tabs').addEventListener('keydown', (e) => {
@@ -223,7 +250,7 @@ $('.tabs').addEventListener('keydown', (e) => {
   const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]
   if (next === undefined) return
   e.preventDefault()
-  selectTab(tabs[(next + tabs.length) % tabs.length].id)
+  goTab(tabs[(next + tabs.length) % tabs.length].id)
 })
 
 load()
