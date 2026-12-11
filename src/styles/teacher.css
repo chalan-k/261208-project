@@ -1460,3 +1460,33 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: #fff; background: #222; bord
 .aw-drawer .crop__empty { background: var(--n-bg); border-color: var(--n-line); color: var(--n-muted); }
 .aw-drawer .crop__card { background: var(--n-bg); border-color: var(--n-line-soft); }
 .aw-drawer [data-reset] { min-height: 40px; font-size: 15px; color: var(--n-ink); background: var(--n-paper); border: 1.5px solid var(--n-line); }
+
+/* ══ 편집 서랍: 작품 설명 칸 ══ */
+.de-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-top: 6px; }
+.de-restore { min-height: 40px; font-size: 14px; }
+.de-grade { display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; border: 1px solid var(--n-line-soft); border-radius: 8px; }
+.de-grade > summary { min-height: 40px; display: flex; align-items: center; gap: 6px; font-weight: 800; cursor: pointer; }
+.de-grade[open] { gap: 10px; }
+.de-grade[open] > * + * { margin-top: 8px; }
+.de-list { display: flex; flex-direction: column; gap: 8px; }
+.de-qa, .de-term { display: grid; gap: 6px; padding: 8px; background: var(--n-bg); border-radius: 8px; }
+.de-qa { grid-template-columns: 1fr auto; }
+.de-qa .de-q { grid-column: 1 / 2; }
+.de-qa .de-a { grid-column: 1 / -1; }
+.de-qa .de-del { grid-row: 1; grid-column: 2; }
+.de-term { grid-template-columns: 7em 1fr auto; align-items: center; }
+.de-q, .de-a, .de-word, .de-meaning, .de-grade textarea {
+  min-height: 40px;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--n-ink);
+  background: var(--n-paper);
+  border: 1.5px solid var(--n-line);
+  border-radius: 8px;
+  width: 100%;
+}
+.de-a, .de-grade textarea { line-height: 1.5; resize: vertical; }
+.de-q:focus, .de-a:focus, .de-word:focus, .de-meaning:focus { border-color: var(--n-ink); outline: 3px solid var(--focus); outline-offset: 1px; }
+.de-del { min-height: 36px; padding: 2px 10px; font: inherit; font-size: 13px; color: var(--n-ink-2); background: var(--n-paper); border: 1.5px solid var(--n-line); border-radius: 8px; cursor: pointer; }
+.de-add { align-self: flex-start; min-height: 40px; font-size: 14px; }

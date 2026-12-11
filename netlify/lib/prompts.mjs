@@ -199,11 +199,11 @@ export const LUMI_SCHEMA = {
   required: ['reply', 'stage', 'response_type', 'ready_to_write', 'needs_teacher_attention'],
 };
 
-export function buildLumiSystem({ grade, phase, aiContext, pins, intro, turn, minTurns, maxTurns, lastLumi }) {
+export function buildLumiSystem({ grade, phase, aiContext, pins, turn, minTurns, maxTurns, lastLumi }) {
   const gradeGuide = grade >= 5 ? GRADE_GUIDE.high : GRADE_GUIDE.low;
   const phaseRule = phase === 'first'
     ? "지금은 첫 감상 전이라 학생이 물어도 작품 정보는 말하지 않아. '그건 나중에 소개 글에서 알 수 있어. 지금은 그림에서 단서를 찾아보자!'"
-    : `학생은 소개 글을 읽었어. 소개 글 내용을 새로 설명하지 말고, 학생이 알게 된 내용을 그림 속 어디에서 확인할 수 있는지 묻기. 소개 글: ${intro || '(없음)'}`;
+    : '학생은 작품 설명을 읽었어. 설명 내용을 새로 말하거나 정답처럼 알려 주지 말고, 학생이 알게 된 내용을 그림 속 어디에서 확인할 수 있는지 묻기. (설명 글은 너에게 주지 않아. 학생이 말한 것만 가지고 물어.)';
   let turnRule;
   if (turn < minTurns) turnRule = '아직 글쓰기로 넘어가자고 하지 마. 계속 질문해.';
   else if (turn < maxTurns) turnRule = "ready_to_write가 true면 reply 끝에 '이제 네 생각을 글로 써 볼까?'를 붙여.";
@@ -318,25 +318,99 @@ export function isSafeReply(reply, opts) {
   return unsafeReason(reply, opts) === null;
 }
 
-// ── 소개 글 초안 (교사 전용)
-export const INTRO_SYSTEM = `너는 초등학교 미술 교사를 돕는 조수야. 교사가 준 작품 정보만 바탕으로 학생용 작품 소개 글 초안을 써.
-- 3~4학년용(g34): 3~4문장. 쉬운 낱말. 누가, 언제, 무엇을 그렸는지와 그림 속에서 찾아볼 만한 곳 1가지.
-- 5~6학년용(g56): 5~6문장. 조형 요소·원리 1~2가지, 시대와 지역 배경, 그림 속 근거와 연결.
-- 해석이나 느낌을 정답처럼 쓰지 않아. ("슬픈 그림입니다" 금지 → "어떤 사람들은 ~라고 보기도 해요")
-- 존댓말(해요체)로 써.
-- 확실하지 않은 사실은 쓰지 말고, 꼭 필요하면 [확인 필요]라고 표시해.
-- 교사가 반드시 검수한다는 전제로, 사실 확인이 필요한 문장을 check_list에 적어.`;
+// ── 작품 설명 (학생이 소개 글 단계에서 보는 글) — scripts/build-descriptions.mjs, netlify/functions/intro-draft.mjs가 씀
+// 모양·정리는 src/lib/description.js (질문 6가지, [[낱말]] 풀이)
+const QUESTION_LIST = [
+  'why: 이 그림은 왜·어떻게 그려졌나요?',
+  'who: 그림 속 사람은 누구인가요?',
+  'title: 작품의 제목은 어떤 뜻인가요?',
+  'look: 작품의 어떤 부분을 자세히 볼까요?',
+  'owners: 어떤 사람들이 이 작품을 가지고 있었나요?',
+  'after: 이 작품은 그 뒤 어떻게 알려졌나요?',
+].join('\n');
 
-export const INTRO_SCHEMA = {
+const DESCRIBE_COMMON = `너는 초등학교 미술 수업에서 학생이 읽을 작품 설명을 쓰는 사람이야.
+3~4학년용(g34)과 5~6학년용(g56) 두 가지를 써.
+
+[모양]
+- lead: 3~4문장. 화가 소개 1~2문장 + 이 작품 한 줄 소개 + 마지막 문장은 그림을 다시 보게 하는 질문 1개.
+  예) "레오나르도 다빈치는 이탈리아의 화가이자 과학자예요. 이 그림은 다빈치가 오랫동안 고치고 또 고친 초상화예요. 그림 속 사람의 표정을 다시 보세요. 웃고 있나요?"
+- qa: 아래 질문 가운데 이 작품에 맞는 것만 골라 답을 써. key는 질문의 영어 이름. 답은 한 개당 2~4문장.
+${QUESTION_LIST}
+  (예: 사람이 없는 풍경화에는 who를 쓰지 않아.)
+- terms: 학생이 어려워할 낱말(예: 초상화, 원근법, 수묵화, 인상주의) 3~6개와 쉬운 뜻(한 문장, 40자 안팎).
+  글에서 그 낱말이 처음 나오는 곳을 [[초상화]]처럼 대괄호 두 겹으로 감싸. terms에는 글에 실제로 [[ ]]로 나온 낱말만.
+
+[말투]
+- 학생에게 말하듯 "~예요/~해요".
+- g34: 쉬운 낱말, 문장은 짧게(한 문장 40자 안팎). g56: 조금 더 자세히(시대·지역 배경, 색·선·구도 같은 말도 쉬운 설명과 함께).
+
+[지킬 것]
+- 작품을 평가하거나 "이렇게 느껴야 한다"고 정해 주지 않아. 감상은 학생 몫이야. ("아름다운 걸작이에요" 금지)
+- 무섭거나 잔인한 내용(전쟁, 죽음 등)은 초등학생에게 맞게 부드럽게.
+- 사람 이름은 한국어 표기로(필요하면 처음 한 번만 괄호 안에 원어).`;
+
+/** 교과서 명화: 위키백과 참고 자료가 있을 때 */
+export const DESCRIBE_SYSTEM_SOURCES = `${DESCRIBE_COMMON}
+
+[사실]
+- 아래 "참고 자료"에 있는 사실만 써. 자료에 없는 연도, 이름, 사건, 숫자는 만들지 마.
+- 자료로 답할 수 없는 질문은 qa에서 빼. 질문은 3~6개가 좋지만, 자료가 모자라면 3개보다 적어도 돼.
+- 선생님 메모(note)가 있으면 그 내용을 지켜.`;
+
+/** 교사가 직접 추가한 작품: 교사가 적은 정보와 "보이는 것 메모"만 */
+export const DESCRIBE_SYSTEM_TEACHER = `${DESCRIBE_COMMON}
+
+[사실]
+- 선생님이 적은 작품 정보(제목, 화가, 연도, 소장처)와 "보이는 것 메모"만 근거로 써. 너가 알고 있는 다른 사실은 쓰지 마.
+- 모르는 것은 쓰지 마. 근거로 답할 수 있는 질문만 qa에 넣어(1~6개). 보통은 look(자세히 볼 부분)부터.
+- 화가를 소개할 근거가 없으면 lead에서 화가는 이름만 말하고, 그림에 보이는 것으로 이어 가.`;
+
+const gradeSchema = (minQa) => ({
   type: 'object',
   additionalProperties: false,
   properties: {
-    g34: { type: 'string' },
-    g56: { type: 'string' },
-    check_list: { type: 'array', items: { type: 'string' } },
+    lead: { type: 'string' },
+    qa: {
+      type: 'array',
+      minItems: minQa,
+      maxItems: 6,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          key: { type: 'string', enum: ['why', 'who', 'title', 'look', 'owners', 'after'] },
+          a: { type: 'string' },
+        },
+        required: ['key', 'a'],
+      },
+    },
   },
-  required: ['g34', 'g56', 'check_list'],
-};
+  required: ['lead', 'qa'],
+});
+
+/** Structured Outputs(strict) 스키마. minQa: 교과서 명화 0(자료가 모자라면 적게), 교사 작품 1 */
+export function describeSchema(minQa = 0) {
+  return {
+    type: 'object',
+    additionalProperties: false,
+    properties: {
+      g34: gradeSchema(minQa),
+      g56: gradeSchema(minQa),
+      terms: {
+        type: 'array',
+        maxItems: 6,
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          properties: { word: { type: 'string' }, meaning: { type: 'string' } },
+          required: ['word', 'meaning'],
+        },
+      },
+    },
+    required: ['g34', 'g56', 'terms'],
+  };
+}
 
 // ── 마지막 대화에 쓰는 고정 문장
 export const CLOSING = '그림에서 찾은 것들을 떠올려 봐. 이제 네 생각을 글로 써 보자!';

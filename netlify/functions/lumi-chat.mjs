@@ -113,8 +113,7 @@ export default handler(async (req, body) => {
 
   const artwork = (await db.doc(`artworks/${s.artworkId}`).get()).data() || {};
   const grade = Number(s.gradeLevel || cls.gradeLevel || 4);
-  const introKey = grade >= 5 ? 'g56' : 'g34';
-  const intro = artwork.intro?.reviewed?.[introKey] ? artwork.intro?.[introKey] : '';
+  // 작품 설명(description)은 루미에게 넘기지 않음 — 루미는 정답이나 작품 정보를 말하지 않음
 
   // 예비 질문: 단계 순서대로, 이미 한 말은 빼고 (연습 모드, AI 실패 때)
   const fallbackStage = STAGE_ORDER[Math.min(turn - 1, STAGE_ORDER.length - 1)];
@@ -145,7 +144,7 @@ export default handler(async (req, body) => {
       .slice(-14)
       .map((m) => ({ role: m.role === 'lumi' ? 'assistant' : 'user', content: m.text }));
     const instructions = buildLumiSystem({
-      grade, phase, aiContext: artwork.aiContext, pins, intro, turn, minTurns, maxTurns, lastLumi: usedLumi.at(-1),
+      grade, phase, aiContext: artwork.aiContext, pins, turn, minTurns, maxTurns, lastLumi: usedLumi.at(-1),
     });
     try {
       result = await createStructured({

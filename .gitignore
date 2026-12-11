@@ -35,3 +35,4 @@ service-account.json
 *.sln
 *.sw?
 scripts/.textbook-cache.json
+scripts/.description-sources.json

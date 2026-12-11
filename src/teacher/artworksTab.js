@@ -12,10 +12,11 @@ import { esc } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { displayTitle } from '../lib/artwork.js'
 import { normalizeArtworkShow, RANDOM_MIN, RANDOM_MAX, MAX_CARDS } from '../lib/showArtworks.js'
-import { listArtworksByOwner, listArtworksByIds, createArtwork, updateArtworkShow } from '../lib/store.js'
+import { listArtworksByOwner, listArtworksByIds, createArtwork, updateArtwork, updateArtworkShow } from '../lib/store.js'
 import { confirmBox } from '../components/confirmBox.js'
 import { openArtworkDrawer } from './artworkDrawer.js'
-import { loadPresets, presetToArtwork } from './presets.js'
+import { loadPresets, loadDescriptions, presetToArtwork } from './presets.js'
+import { isEmptyDescription } from '../lib/description.js'
 
 const REGIONS = { 한국: ['한국'], 서양: ['유럽', '미국'], 일본: ['일본'] }
 const CHIPS = ['한국', '서양', '일본', '내 작품']
@@ -33,7 +34,7 @@ export async function render(panel, ctx) {
 
   const me = ctx.user.uid
   let show = normalizeArtworkShow(cls)
-  const [mineList, presets] = await Promise.all([listArtworksByOwner(me).catch(() => []), loadPresets()])
+  const [mineList, presets] = await Promise.all([listArtworksByOwner(me).catch(() => []), loadPresets(), loadDescriptions()])
   const byId = new Map(mineList.map((a) => [a.id, a]))
   for (const a of await listArtworksByIds(show.artworkIds.filter((id) => !byId.has(id))).catch(() => [])) byId.set(a.id, a)
   const byPreset = () => new Map([...byId.values()].filter((a) => a.presetId && a.ownerUid === me).map((a) => [a.presetId, a]))
@@ -48,6 +49,15 @@ export async function render(panel, ctx) {
       delete cls.artworkIds
     })
     return saving
+  }
+
+  // 이미 만들어진 교과서 작품 문서 중 설명이 비어 있는 것은 기본 설명으로 채움 (조용히, 한 번)
+  for (const a of mineList) {
+    if (!a.presetId || !isEmptyDescription(a.description)) continue
+    const filled = presetToArtwork({ presetId: a.presetId }).description
+    if (!filled) continue
+    a.description = filled
+    updateArtwork(a.id, { description: filled }).catch((err) => console.error(err))
   }
 
   // 예전 "전체" 방식 → 내 작품 전체를 선반에 넣고 고른 작품으로 (무작위-내 작품 전체도 같음)

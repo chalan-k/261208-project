@@ -9,6 +9,7 @@ import { askConfirm } from '../components/confirm.js'
 import { createLumiChat } from '../components/lumiChat.js'
 import { lumiStart } from '../lib/lumi.js'
 import { introFor } from './readIntro.js'
+import { descriptionHtml, bindDescription } from '../components/descriptionView.js'
 
 const MIN_ADDED = 5
 
@@ -29,10 +30,10 @@ export function mount(ctx) {
     <h2 tabindex="-1">⑥ 감상 더해 쓰기</h2>
     <p class="guide">💡 알게 된 내용을 그림의 어디에서 확인할 수 있을까?</p>
     ${
-      intro.reviewed
+      intro
         ? `<details class="recap">
-             <summary>📖 소개 글 다시 보기</summary>
-             <div class="recap__body">${paragraphs(intro.text)}</div>
+             <summary>📖 작품 설명 다시 보기</summary>
+             <div class="recap__body">${descriptionHtml(intro)}</div>
            </details>`
         : ''
     }
@@ -152,5 +153,6 @@ export function mount(ctx) {
     })
   })
 
+  if (intro) bindDescription(activity, intro)
   updateCount()
 }

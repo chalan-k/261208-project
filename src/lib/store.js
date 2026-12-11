@@ -85,7 +85,7 @@ export async function listStudents(classCode) {
 
 const ARTWORK_FIELDS = [
   'title', 'titleKo', 'titleOriginal', 'artist', 'year', 'collection', 'imageUrl', 'thumbUrl', 'license', 'sourceUrl', 'credit',
-  'cardCrop', 'aiContext', 'intro', 'presetId', 'tags', 'region', 'note',
+  'cardCrop', 'aiContext', 'intro', 'description', 'presetId', 'tags', 'region', 'note',
 ]
 
 function pickArtworkFields(data) {
