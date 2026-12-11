@@ -1,10 +1,11 @@
-// [반 설정] 안의 "지금 고른 반" 설정 (기능명세 5-2)
-// - 학생에게 보여 줄 작품(고르기·카드 순서·보여 주기 방식)은 [작품] 탭 > 우리 반에 보여 줄 작품으로 옮김 → 여기는 링크 한 줄
-// - 작품 고르기 화면(카드만 / 카드+전체 목록), 우리 반 갤러리, 루미 대화 횟수
-// - 저장은 아래쪽 저장 막대 (바꾸면 "저장하지 않은 변경이 있어요" → [저장])
+// [반 설정] 왼쪽 칸: 지금 고른 반의 설정 (기능명세 5-2)
+// ① 작품 고르기 화면(카드만 / 카드+전체 목록) ② 우리 반 갤러리(스위치, 켜면 올리기 방식·이름 표시) ③ 루미 대화 횟수
+// ④ 아래쪽 저장 막대 (바꾸면 "저장하지 않은 변경이 있어요" → [되돌리기] [설정 저장])
+// 상자마다 굵은 제목 + 회색 한 줄 설명, 긴 설명은 (?)를 누르면 펼쳐짐
+// 학생에게 보여 줄 작품은 [작품] 탭에서 (여기서는 다루지 않음)
 import { esc } from '../lib/dom.js'
 import { updateClassSettings } from '../lib/store.js'
-import { normalizeArtworkShow, MAX_CARDS } from '../lib/showArtworks.js'
+import { MAX_CARDS } from '../lib/showArtworks.js'
 import { createSaveBar } from '../components/saveBar.js'
 import { confirmBox } from '../components/confirmBox.js'
 
@@ -12,87 +13,85 @@ import { confirmBox } from '../components/confirmBox.js'
 const MIN_TURNS_FLOOR = 3
 const MAX_TURNS_CEIL = 10
 
-const radio = (name, value, checked, label) =>
-  `<label class="choice__item"><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span>${label}</span></label>`
+const seg = (name, value, checked, label) =>
+  `<label class="seg__item"><input type="radio" name="${name}" value="${value}" ${checked ? 'checked' : ''}><span>${label}</span></label>`
 
-const SHOW_LABEL = { selected: '고른 작품만', all: '내 작품 전체', random: '무작위' }
+/** 한 줄 설명 + (?)를 누르면 펼쳐지는 긴 설명 */
+const desc = (short, more) => `
+  <div class="cs-desc-row">
+    <p class="cs-desc">${short}</p>
+    ${more ? `<details class="more"><summary aria-label="자세한 설명">?</summary><p class="cs-desc">${more}</p></details>` : ''}
+  </div>`
 
 export async function renderClassSettings(host, ctx) {
   const cls = ctx.currentClass
   if (!cls) {
-    host.innerHTML = ''
+    host.innerHTML = '<p class="cs-desc">반을 만들면 여기에서 그 반의 설정을 바꿀 수 있어요.</p>'
     return
   }
 
-  const show = normalizeArtworkShow(cls)
-  const showNow =
-    show.mode === 'random'
-      ? `무작위 ${show.randomCount}점`
-      : show.mode === 'all'
-        ? SHOW_LABEL.all
-        : `${SHOW_LABEL.selected} ${show.artworkIds.length}점`
   const gallery = { open: true, postMode: 'student', nameDisplay: 'nickname', ...(cls.gallery ?? {}) }
   const lumi = { minTurns: 3, maxTurns: 7, connectTurns: 3, ...(cls.lumi ?? {}) }
 
   host.innerHTML = `
-    <section class="section">
-      <h3>「${esc(cls.name)}」 설정 <span class="sub mono">${esc(cls.classCode)} · ${esc(cls.gradeLevel)}학년</span></h3>
-      <form class="form form--wide" data-form novalidate>
+    <p class="cs-head">「${esc(cls.name)}」 설정 <span class="cs-desc mono">${esc(cls.classCode)} · ${esc(cls.gradeLevel)}학년</span></p>
+    <form class="cs-form" data-form novalidate>
 
-        <div class="field">
-          <span class="field__label">학생에게 보여 줄 작품</span>
-          <p class="to-artworks">
-            <button type="button" class="link-btn" data-to-artworks>학생에게 보여 줄 작품은 [작품] 탭에서 골라요 →</button>
-            <span class="sub">(지금: ${esc(showNow)})</span>
-          </p>
+      <fieldset class="cs-card">
+        <legend class="cs-card__title">작품 고르기 화면</legend>
+        ${desc(
+          '학생이 작품을 고르는 화면 모양이에요.',
+          `카드는 그림의 일부분만 보여 줘요(한 번에 ${MAX_CARDS}장). 보여 줄 작품이 ${MAX_CARDS}점보다 많으면 [다른 카드 ${MAX_CARDS}장 보기]와 [전체 목록에서 고르기]가 저절로 나와요.`,
+        )}
+        <div class="seg" role="radiogroup" aria-label="작품 고르기 화면">
+          ${seg('chooseMode', 'card', cls.chooseMode !== 'card_and_list', '카드만')}
+          ${seg('chooseMode', 'card_and_list', cls.chooseMode === 'card_and_list', '카드 + 전체 목록')}
         </div>
+      </fieldset>
 
-        <fieldset class="field">
-          <legend>작품 고르기 화면</legend>
-          <div class="choice">
-            ${radio('chooseMode', 'card', cls.chooseMode !== 'card_and_list', '카드만')}
-            ${radio('chooseMode', 'card_and_list', cls.chooseMode === 'card_and_list', '카드 + 전체 목록')}
+      <fieldset class="cs-card">
+        <legend class="cs-card__title">우리 반 갤러리</legend>
+        ${desc('완성한 감상을 반 친구들과 함께 봐요.', '갤러리를 닫으면 학생 화면의 [우리 반 갤러리]에 "선생님이 갤러리를 열면 볼 수 있어요"가 보여요. 올린 글은 [갤러리 관리] 탭에서 숨길 수 있어요.')}
+        <label class="switch">
+          <input type="checkbox" role="switch" name="galleryOpen" ${gallery.open ? 'checked' : ''}>
+          <span class="switch__track" aria-hidden="true"></span>
+          <span class="switch__label">갤러리 열기</span>
+        </label>
+        <div class="cs-sub" data-gallery-more>
+          <p class="cs-sub__title" id="cs-post-title">올리기 방식</p>
+          <div class="seg" role="radiogroup" aria-labelledby="cs-post-title">
+            ${seg('postMode', 'student', gallery.postMode !== 'auto', '학생이 올릴지 고르기')}
+            ${seg('postMode', 'auto', gallery.postMode === 'auto', '완성하면 바로 올리기')}
           </div>
-          <p class="help">카드는 그림의 일부분만 보여 줘요(한 번에 ${MAX_CARDS}장). 보여 줄 작품이 ${MAX_CARDS}점보다 많으면
-            [다른 카드 ${MAX_CARDS}장 보기]와 [전체 목록에서 고르기]가 저절로 나와요.</p>
-        </fieldset>
-
-        <fieldset class="field">
-          <legend>우리 반 갤러리</legend>
-          <label class="check"><input type="checkbox" name="galleryOpen" ${gallery.open ? 'checked' : ''}> 갤러리 열기</label>
-          <div class="sub-fields" data-gallery-more>
-            <p class="field__label">올리기 방식</p>
-            <div class="choice">
-              ${radio('postMode', 'student', gallery.postMode !== 'auto', '학생이 올릴지 고르기')}
-              ${radio('postMode', 'auto', gallery.postMode === 'auto', '완성하면 바로 올리기')}
-            </div>
-            <p class="field__label">이름 표시</p>
-            <div class="choice">
-              ${radio('nameDisplay', 'nickname', gallery.nameDisplay === 'nickname', '별명')}
-              ${radio('nameDisplay', 'number', gallery.nameDisplay === 'number', '번호')}
-              ${radio('nameDisplay', 'none', gallery.nameDisplay === 'none', '표시 안 함')}
-            </div>
+          <p class="cs-sub__title" id="cs-name-title">이름 표시</p>
+          <div class="seg" role="radiogroup" aria-labelledby="cs-name-title">
+            ${seg('nameDisplay', 'nickname', gallery.nameDisplay === 'nickname', '별명')}
+            ${seg('nameDisplay', 'number', gallery.nameDisplay === 'number', '번호')}
+            ${seg('nameDisplay', 'none', gallery.nameDisplay === 'none', '표시 안 함')}
           </div>
-        </fieldset>
+        </div>
+      </fieldset>
 
-        <fieldset class="field">
-          <legend>루미 대화 횟수 <span class="sub">(학생이 말하는 횟수)</span></legend>
-          <div class="row">
-            <label for="cs-min">최소</label>
-            <input id="cs-min" class="num-input" name="minTurns" type="number" inputmode="numeric" min="${MIN_TURNS_FLOOR}" max="${MAX_TURNS_CEIL}" value="${esc(lumi.minTurns)}" />
-            <span>번</span>
-            <label for="cs-max">최대</label>
-            <input id="cs-max" class="num-input" name="maxTurns" type="number" inputmode="numeric" min="${MIN_TURNS_FLOOR}" max="${MAX_TURNS_CEIL}" value="${esc(lumi.maxTurns)}" />
-            <span>번</span>
-          </div>
-          <p class="help">최소 횟수를 넘기면 "첫 감상 쓰러 가기" 버튼이 눌러지고, 최대 횟수가 되면 루미가 대화를 마무리해요.
-            최소는 ${MIN_TURNS_FLOOR}번 이상, 최대는 ${MAX_TURNS_CEIL}번까지예요.</p>
-        </fieldset>
+      <fieldset class="cs-card">
+        <legend class="cs-card__title">루미 대화 횟수</legend>
+        ${desc(
+          '학생이 루미에게 말하는 횟수예요.',
+          `최소 횟수를 넘기면 "첫 감상 쓰러 가기" 버튼이 눌러지고, 최대 횟수가 되면 루미가 대화를 마무리해요. 최소는 ${MIN_TURNS_FLOOR}번 이상, 최대는 ${MAX_TURNS_CEIL}번까지예요.`,
+        )}
+        <div class="cs-turns">
+          <label for="cs-min">최소</label>
+          <input id="cs-min" class="cs-input cs-input--num" name="minTurns" type="number" inputmode="numeric" min="${MIN_TURNS_FLOOR}" max="${MAX_TURNS_CEIL}" value="${esc(lumi.minTurns)}" />
+          <span>번</span>
+          <span class="cs-turns__dot" aria-hidden="true">·</span>
+          <label for="cs-max">최대</label>
+          <input id="cs-max" class="cs-input cs-input--num" name="maxTurns" type="number" inputmode="numeric" min="${MIN_TURNS_FLOOR}" max="${MAX_TURNS_CEIL}" value="${esc(lumi.maxTurns)}" />
+          <span>번</span>
+        </div>
+      </fieldset>
 
-        <p class="form-error" data-error role="alert" hidden></p>
-      </form>
-      <div data-savebar></div>
-    </section>`
+      <p class="form-error" data-error role="alert" hidden></p>
+    </form>
+    <div data-savebar></div>`
 
   const $ = (sel) => host.querySelector(sel)
   const form = $('[data-form]')
@@ -103,6 +102,7 @@ export async function renderClassSettings(host, ctx) {
     error.hidden = !msg
     field?.focus()
   }
+  const syncGallery = () => ($('[data-gallery-more]').hidden = !f.galleryOpen.checked)
 
   const bar = createSaveBar($('[data-savebar]'), {
     label: '설정 저장',
@@ -110,7 +110,7 @@ export async function renderClassSettings(host, ctx) {
     onReset: () => {
       form.reset() // 처음 그린 값(=저장된 값)으로
       showError('')
-      $('[data-gallery-more]').hidden = !f.galleryOpen.checked
+      syncGallery()
     },
   })
   ctx.setLeaveGuard?.(async () =>
@@ -126,10 +126,9 @@ export async function renderClassSettings(host, ctx) {
   form.addEventListener('input', () => bar.setDirty(true))
   form.addEventListener('change', () => {
     bar.setDirty(true)
-    $('[data-gallery-more]').hidden = !f.galleryOpen.checked
+    syncGallery()
   })
   form.addEventListener('submit', (e) => e.preventDefault()) // Enter로 저장되지 않게 (저장은 아래 막대)
-  $('[data-to-artworks]').addEventListener('click', () => ctx.openTab?.('tab-artworks'))
 
   async function save() {
     showError('')
@@ -165,5 +164,5 @@ export async function renderClassSettings(host, ctx) {
     return true
   }
 
-  $('[data-gallery-more]').hidden = !gallery.open
+  syncGallery()
 }
