@@ -30,7 +30,32 @@ export const RESPONSE_TYPES = {
   knowledge_only: '지식만 따로',
   over_guess: '지나친 짐작',
   evidence_linked: '근거와 연결',
+  unsure: '모르겠어',
+  nonsense: '뜻 없는 말',
   other: '그 밖',
+}
+// 예비 질문을 쓴 까닭 (lumi-chat이 chat 기록에 남기는 fallbackReason)
+const FALLBACK_REASONS = {
+  practice: '연습 모드: AI 키·모델이 설정되지 않음',
+  api_error: 'AI 호출 오류 (키·모델 이름·사용 한도 확인)',
+  parse_error: 'AI 답 형식 오류',
+  unsafe_reply: 'AI 답이 안전 검사에 걸림 (작품 정보·칭찬 말·반복 등)',
+  timeout: 'AI 답이 20초 안에 오지 않음',
+  nonsense: '뜻 없는 말이라 AI를 부르지 않음',
+}
+// 뜻 없는 말이 이보다 많으면 ⚠ (lumi-chat이 sessions.nonsenseCount에 셈)
+const NONSENSE_WARN = 3
+const manyNonsense = (s) => (s?.nonsenseCount ?? 0) > NONSENSE_WARN
+/** 예비 질문이었던 루미 말에 붙이는 작은 "예비" 표시 (까닭은 마우스를 올리거나 화면 읽기로) */
+function fallbackTag(m) {
+  const why = FALLBACK_REASONS[m.fallbackReason] ?? '예비 질문 (까닭 기록 없음)'
+  return `<span class="tag tag--muted tag--mini" title="${why}">예비<span class="visually-hidden">: ${why}</span></span>`
+}
+function warnMark(s) {
+  const why = [s?.flagged && '부적절한 입력이 있었어요', manyNonsense(s) && `뜻 없는 말을 ${s.nonsenseCount}번 보냈어요`].filter(Boolean)
+  if (!why.length) return ''
+  const text = why.join(' / ')
+  return `<span class="flag" title="${text}">⚠<span class="visually-hidden">${text}</span></span>`
 }
 const STAGE_LABELS = { description: '기술', analysis: '분석', interpretation: '해석', judgment: '판단' }
 
@@ -43,6 +68,7 @@ const NEXT_QUESTION = {
   curious: '궁금증을 가진 학생이 많아요 → 답을 주기보다 "그림 속에서 답의 단서를 찾아볼까요?"',
   knowledge_only: '알게 된 지식만 따로 쓰는 학생이 많아요 → "알게 된 내용을 그림의 어디에서 확인할 수 있을까요?"',
   over_guess: '정보로 지나치게 짐작하는 학생이 많아요 → "그림에서 보이는 걸까요, 짐작한 걸까요? 짐작이라면 \'~인 것 같다\'로"',
+  unsure: '"잘 모르겠어"가 많아요 → 핀 하나를 골라 "신나요? 평화로워요?"처럼 느낌 낱말을 고르게 하고 "○○가 보여서 △△ 느낌이 들어요" 문장 틀 주기',
 }
 
 // ── 시간
@@ -170,14 +196,14 @@ export async function render(panel, ctx) {
     const ev = s ? evidence(s) : { first: null, final: null }
     const turns = s ? (s.turnCount?.first ?? 0) + (s.turnCount?.connect ? ` (+${s.turnCount.connect})` : '') : '—'
     const time = s ? `${formatDuration(elapsed(s))}${s.status !== 'done' ? ' <span class="sub">진행 중</span>' : ''}` : '—'
-    return `<tr class="${s?.flagged ? 'is-flagged' : ''}">
+    return `<tr class="${s?.flagged || manyNonsense(s) ? 'is-flagged' : ''}">
       <td><button type="button" class="link-btn" data-student="${esc(st.uid)}">${st.number}번${st.nickname ? ` <span class="sub">${esc(st.nickname)}</span>` : ''}</button></td>
       <td><span class="stage stage--${idx}">${STEPS[idx].label}</span></td>
       <td class="num">${s ? memoPins(s).length : '—'}</td>
       <td class="num">${turns}</td>
       <td class="num">${ev.first ?? '—'} → ${ev.final ?? '—'}</td>
       <td>${time}</td>
-      <td class="num">${s?.flagged ? '<span class="flag" title="부적절한 입력이 있었어요">⚠</span>' : ''}</td>
+      <td class="num">${warnMark(s)}</td>
     </tr>`
   }
 
@@ -317,7 +343,7 @@ export async function render(panel, ctx) {
                     <span class="timeline__date">${formatDate(x.timing?.startedAt ?? x.updatedAt)}</span>
                     <span class="timeline__title">${a ? esc(a.title) : '그림'}</span>
                     <span class="stage stage--${stepIndex(x.status)}">${STEPS[stepIndex(x.status)].label}</span>
-                    ${x.flagged ? '<span class="flag">⚠</span>' : ''}
+                    ${warnMark(x)}
                   </button></li>`
                 })
                 .join('')}</ol>`
@@ -416,12 +442,13 @@ export async function render(panel, ctx) {
           <p>${esc(m.text)}</p>
           ${type ? `<span class="tag tag--${esc(type)}">${esc(RESPONSE_TYPES[type] ?? type)}</span>` : ''}
           ${m.flagged ? '<span class="tag tag--flag">⚠ 걸러짐</span>' : ''}
+          ${m.nonsense ? '<span class="tag tag--muted">뜻 없는 말 · 횟수에 안 셈</span>' : ''}
         </li>`)
       } else {
         items.push(`<li class="t-msg t-msg--lumi">
           <p>🦉 ${esc(m.text)}</p>
           ${m.stage ? `<span class="tag">${esc(STAGE_LABELS[m.stage] ?? m.stage)}</span>` : ''}
-          ${m.fallback ? '<span class="tag tag--muted">예비 질문</span>' : ''}
+          ${m.fallback ? fallbackTag(m) : ''}
         </li>`)
       }
     })

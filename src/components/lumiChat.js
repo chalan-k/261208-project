@@ -5,18 +5,36 @@
 import { esc, insertAtCursor } from '../lib/dom.js'
 import { lumiSend } from '../lib/lumi.js'
 
-// 오류 때 화면에만 보여 주는 예비 질문 (서버 prompts.mjs의 FALLBACK과 같은 결)
+// 오류 때 화면에만 보여 주는 예비 질문 (서버 prompts.mjs의 FALLBACK과 같은 결: 핀 메모를 넣어 만듦)
+// 핀은 이미 꽂았으므로 "무엇이 보여?"는 묻지 않음
 const LOCAL_FALLBACK = {
   first: [
-    '그림을 다시 천천히 볼까? 가장 먼저 눈에 들어온 것은 뭐야?',
-    '그림 구석구석을 보면 또 무엇이 보여?',
-    '그 부분은 어떤 색과 모양이야?',
-    '그림에서 가장 밝은 곳은 어디야?',
+    "'{pin}'을(를) 보면 어떤 느낌이 들어?",
+    "'{pin}'은(는) 어떤 색이야? 그 색 때문에 어떤 느낌이 들어?",
+    "'{pin}' 쪽에서는 무슨 일이 일어나고 있을 것 같아?",
+    "'{pin}'의 모양은 어때?",
   ],
   connect: [
+    "알고 다시 보니 '{pin}'이(가) 어떻게 달라 보여?",
     '알게 된 내용을 그림의 어디에서 확인할 수 있을까?',
-    '알고 다시 보니 그림에서 무엇이 달라 보여?',
   ],
+}
+const NO_PIN = '그림에서 가장 눈길이 가는 곳을 보면 어떤 느낌이 들어?'
+
+/** n번째 화면용 예비 질문 (핀을 돌아가며, 이미 보인 루미 말은 피함) */
+function localFallback(phase, pins, n, used) {
+  const list = LOCAL_FALLBACK[phase] ?? LOCAL_FALLBACK.first
+  const labels = (pins ?? [])
+    .map((p) => String(p.memo ?? '').replace(/['"‘’“”`]/g, '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .map((s) => (s.length > 12 ? `${s.slice(0, 12)}…` : s))
+  const candidates = []
+  for (let k = 0; k < list.length * Math.max(1, labels.length); k++) {
+    const t = list[(n + k) % list.length]
+    if (!t.includes('{pin}')) candidates.push(t)
+    else if (labels.length) candidates.push(t.replaceAll('{pin}', labels[(n + k) % labels.length]))
+  }
+  return candidates.find((t) => !used.includes(t)) ?? candidates[0] ?? NO_PIN
 }
 
 const lumiItem = (text, extra = '') =>
@@ -44,6 +62,7 @@ export function createLumiChat(host, ctx, { phase, maxTurns, quick = [], inserts
   let busy = false
   let local = [] // 오류 때 화면에만 보이는 말 (다음에 보내기가 성공하면 지움)
   let fallbackIndex = 0
+  const localUsed = [] // 화면용 예비 질문으로 이미 보여 준 말
 
   host.innerHTML = `
     <ol class="chat-log" aria-label="루미와 나눈 이야기"></ol>
@@ -112,8 +131,12 @@ export function createLumiChat(host, ctx, { phase, maxTurns, quick = [], inserts
     } catch (err) {
       console.error(err)
       // 오류 문구 대신 루미의 예비 질문 (학생 말은 기록되지 않았으므로 그대로 화면에만)
-      const list = LOCAL_FALLBACK[phase] ?? LOCAL_FALLBACK.first
-      reply = list[fallbackIndex++ % list.length]
+      const used = [
+        ...(ctx.session.chat ?? []).filter((m) => m.role === 'lumi' && m.phase === phase).map((m) => m.text),
+        ...localUsed,
+      ]
+      reply = localFallback(phase, ctx.session.pins, fallbackIndex++, used)
+      localUsed.push(reply)
       local.push(meItem(message), lumiItem(esc(reply)))
       input.value = ''
     }

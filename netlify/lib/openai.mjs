@@ -38,15 +38,41 @@ export async function createStructured({ instructions, input, name, schema, maxO
   );
 
   if (r.status === 'incomplete') {
-    throw new Error(`응답이 끝나지 않음: ${r.incomplete_details?.reason ?? 'unknown'}`);
+    throw aiError('parse_error', `응답이 끝나지 않음: ${r.incomplete_details?.reason ?? 'unknown'} (max_output_tokens를 늘리거나 추론이 적은 모델로)`);
   }
   for (const item of r.output ?? []) {
     if (item.type !== 'message') continue;
     for (const part of item.content ?? []) {
-      if (part.type === 'refusal') throw new Error(`모델이 거절함: ${part.refusal}`);
+      if (part.type === 'refusal') throw aiError('api_error', `모델이 거절함: ${part.refusal}`);
     }
   }
-  return JSON.parse(r.output_text);
+  try {
+    return JSON.parse(r.output_text);
+  } catch {
+    throw aiError('parse_error', `JSON이 아님: ${String(r.output_text).slice(0, 80)}`);
+  }
+}
+
+function aiError(kind, message) {
+  return Object.assign(new Error(message), { kind });
+}
+
+/**
+ * 실패 까닭 나누기 → "timeout" | "parse_error" | "api_error"
+ * (OpenAI SDK: 시간 초과는 APIConnectionTimeoutError, 키·모델 이름 오류는 401/404 APIError)
+ */
+export function failureKind(e) {
+  if (e?.kind) return e.kind;
+  if (e?.name === 'APIConnectionTimeoutError' || /timed? ?out/i.test(e?.message ?? '')) return 'timeout';
+  if (e instanceof SyntaxError) return 'parse_error';
+  return 'api_error';
+}
+
+/** 서버 로그용 짧은 설명 (상태 코드·오류 종류, 키는 넣지 않음) */
+export function failureDetail(e) {
+  const status = e?.status ? `HTTP ${e.status} ` : '';
+  const code = e?.code || e?.error?.code || e?.type || '';
+  return `${status}${code ? `${code}: ` : ''}${e?.message ?? e}`.slice(0, 300);
 }
 
 /** 입력 거르기 (Moderation, 무료). 실패하면 false (대화는 계속, 서버 로그에 남김) */

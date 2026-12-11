@@ -102,13 +102,14 @@ service cloud.firestore {
         && !('turnCount' in request.resource.data)      // 루미 대화 횟수는 서버만 (만들 때 넣어서 대화를 건너뛰지 못하게)
         && !('readyToWrite' in request.resource.data)
         && !('flagged' in request.resource.data)
+        && !('nonsenseCount' in request.resource.data) // 뜻 없는 말 횟수(교사 화면 ⚠)는 서버만
         && !('teacherNote' in request.resource.data);
 
       // 학생 수정
       allow update: if isStudent()
         && resource.data.studentUid == request.auth.uid
         // 루미 대화·서버 판단·교사 메모·소속은 못 바꿈
-        && unchanged(['chat', 'turnCount', 'readyToWrite', 'flagged', 'teacherNote',
+        && unchanged(['chat', 'turnCount', 'readyToWrite', 'flagged', 'nonsenseCount', 'teacherNote',
                       'studentUid', 'classCode', 'number', 'artworkId', 'gradeLevel'])
         // 첫 감상은 첫 감상 단계까지만 수정
         && (resource.data.status in ['looking', 'chatting', 'writingFirst'] || unchanged(['firstEssay']))
