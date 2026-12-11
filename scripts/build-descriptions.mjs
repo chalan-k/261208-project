@@ -96,38 +96,49 @@ async function searchTitle(lang, term, item) {
 }
 
 /** 작품 하나의 참고 자료 */
+/** 검색으로 문서 찾기: 한국 작품은 한국어 위키백과를 먼저, 나머지는 영어 먼저 */
+async function searchArticle(item) {
+  const base = item.titleKo?.replace(/\(.*\)/, '').trim()
+  const artistKo = cleanArtist(item.artistKo)
+  // "화가 + 제목"을 먼저 (예: "김홍도 씨름" → 운동 "씨름" 문서가 아니라 그림 문서)
+  const album = item.titleKo?.match(/\(([^)]+)\)/)?.[1] // "씨름(단원 풍속도첩)" → 화첩 문서
+  const koTerms = [...new Set([album, artistKo && `${artistKo} ${base}`, base, ...(item.search ?? []).filter((x) => /[가-힣]/.test(x))].filter(Boolean))]
+  const enTerms = [...new Set([item.title, ...(item.search ?? []).filter((s) => !/[가-힣]/.test(s))].filter(Boolean))]
+  const order = item.region === '한국' ? [['ko', koTerms], ['en', enTerms]] : [['en', enTerms], ['ko', koTerms]]
+  for (const [lang, terms] of order) {
+    for (const term of terms) {
+      const hit = await searchTitle(lang, term, item)
+      if (hit) return { lang, title: hit, how: `${lang === 'en' ? '영어' : '한국어'} 검색 "${term}" → ${hit}` }
+    }
+  }
+  return null
+}
+
 async function gatherSources(item) {
   const out = { en: null, ko: null, how: '' }
   let enTitle = item.wiki ?? null
   let koTitle = null
-  if (!enTitle) {
-    // 한국 작품은 한국어 위키백과를 먼저, 나머지는 영어 먼저
-    const base = item.titleKo?.replace(/\(.*\)/, '').trim()
-    const artistKo = cleanArtist(item.artistKo)
-    // "화가 + 제목"을 먼저 (예: "김홍도 씨름" → 운동 "씨름" 문서가 아니라 그림 문서)
-    const album = item.titleKo?.match(/\(([^)]+)\)/)?.[1] // "씨름(단원 풍속도첩)" → 화첩 문서
-    const koTerms = [...new Set([album, artistKo && `${artistKo} ${base}`, base, ...(item.search ?? []).filter((x) => /[가-힣]/.test(x))].filter(Boolean))]
-    const enTerms = (item.search ?? []).filter((s) => !/[가-힣]/.test(s))
-    const order = item.region === '한국' ? [['ko', koTerms], ['en', enTerms]] : [['en', enTerms], ['ko', koTerms]]
-    for (const [lang, terms] of order) {
-      for (const term of terms) {
-        const hit = await searchTitle(lang, term, item)
-        if (hit) {
-          if (lang === 'en') enTitle = hit
-          else koTitle = hit
-          out.how = `${lang === 'en' ? '영어' : '한국어'} 검색 "${term}" → ${hit}`
-          break
-        }
-      }
-      if (enTitle || koTitle) break
-    }
-  } else out.how = `wiki "${enTitle}"`
+  if (enTitle) out.how = `wiki "${enTitle}"`
 
   if (enTitle) {
     const [s, a] = [await summary('en', enTitle), await article('en', enTitle)]
     if (a) {
       out.en = { title: a.title, url: a.url, description: s?.description ?? '', summary: s?.extract ?? '', text: a.text }
       koTitle ??= a.ko
+    }
+  }
+  // wiki가 없거나 그 문서가 없으면(예: "Cheonmado") 검색
+  if (!out.en) {
+    const hit = await searchArticle(item)
+    if (hit) {
+      out.how = (out.how ? `${out.how} 없음 → ` : '') + hit.how
+      if (hit.lang === 'en') {
+        const [s, a] = [await summary('en', hit.title), await article('en', hit.title)]
+        if (a) {
+          out.en = { title: a.title, url: a.url, description: s?.description ?? '', summary: s?.extract ?? '', text: a.text }
+          koTitle ??= a.ko
+        }
+      } else koTitle = hit.title
     }
   }
   if (koTitle) {
