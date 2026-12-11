@@ -8,6 +8,7 @@ import '../styles/base.css'
 import '../styles/gallery.css'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { waitForUser, getStudentClaims } from '../lib/auth.js'
+import { initTopbar } from '../components/topbar.js'
 import * as store from '../lib/store.js'
 import { esc, insertAtCursor } from '../lib/dom.js'
 import { galleryCardHtml, displayName } from '../components/galleryCard.js'
@@ -324,6 +325,8 @@ $('#revise-form').addEventListener('submit', async (e) => {
 // ══ 시작 ══
 async function init() {
   if (!isFirebaseConfigured) return showMessage('Firebase 설정이 없어요.')
+  // 로고 → 학생은 홈, 교사는 교사 화면 첫 탭 / 오른쪽 위 "누구 | 끝내기·로그아웃"
+  initTopbar().catch((err) => console.error(err))
   const user = await waitForUser()
   const claims = await store.getCurrentStudent().catch(() => null)
 

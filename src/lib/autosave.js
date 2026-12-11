@@ -19,6 +19,21 @@ function readBackup(id) {
   }
 }
 
+/**
+ * 이 기기에 보관한 임시 저장 글을 모두 지움 (로그아웃·다른 사람으로 들어가기 때, 공용 크롬북)
+ * 서버에 이미 저장된 글은 그대로 남음
+ */
+export function clearLocalDrafts() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const key = localStorage.key(i)
+      if (key?.startsWith('gcn:')) localStorage.removeItem(key)
+    }
+  } catch {
+    // 저장소를 쓸 수 없는 환경: 지울 것도 없음
+  }
+}
+
 function writeBackup(id, patch) {
   try {
     if (Object.keys(patch).length) localStorage.setItem(PREFIX + id, JSON.stringify(patch))
@@ -128,5 +143,14 @@ export function createAutosave(write, { delay = 2000, onState = () => {} } = {})
     /** 아직 서버에 반영되지 않은 변경 (서버에서 온 최신 문서 위에 덮어 화면에 보여 줄 때) */
     unsaved: () => ({ ...inflight, ...pending }),
     hasUnsaved: () => Object.keys(pending).length + Object.keys(inflight).length > 0,
+    /** 그만 저장 (로그아웃할 때): 남은 변경을 버리고, 이 뒤로는 보내지도 보관하지도 않음 */
+    stop() {
+      // id가 없으면 queue·sendPending·backup이 모두 아무 일도 하지 않음
+      clearTimeout(timer)
+      clearTimeout(retryTimer)
+      pending = {}
+      inflight = {}
+      id = null
+    },
   }
 }

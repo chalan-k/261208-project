@@ -10,6 +10,7 @@ import { signInWithGoogle, signOutUser, waitForUser, getStudentClaims, authError
 import { callApi } from '../lib/api.js'
 import { esc } from '../lib/dom.js'
 import { getTeacher, listMyClasses } from '../lib/store.js'
+import { initTopbar } from '../components/topbar.js'
 import * as classTab from '../teacher/classTab.js'
 import * as studentsTab from '../teacher/studentsTab.js'
 import * as artworksTab from '../teacher/artworksTab.js'
@@ -62,9 +63,23 @@ function setMessage(el, message) {
   el.hidden = !message
 }
 
+// 위 막대: 로고 → 첫 탭(로그인 유지), 오른쪽 위 "○○ 선생님 | 로그아웃"
+const topbarReady = initTopbar({
+  who: null, // 로그인 확인(load) 뒤에 showUser가 채움
+  onLogo: (who) => {
+    if (!who) return (location.href = '/')
+    if (!$('#view-dashboard').hidden) {
+      selectTab(tabs[0].id)
+      window.scrollTo({ top: 0 })
+    }
+  },
+  beforeLogout: () => monitorTab.stop(),
+})
+
 function showUser(user) {
-  $('#who').textContent = user ? user.displayName || user.email || '' : ''
-  $('#logout').hidden = !user
+  topbarReady.then((bar) =>
+    bar.refresh(user ? { role: 'teacher', uid: user.uid, name: user.displayName || user.email || '' } : null),
+  )
 }
 
 function showError(text) {
@@ -144,12 +159,6 @@ $('#google-login').addEventListener('click', async (e) => {
   } finally {
     btn.disabled = false
   }
-})
-
-$('#logout').addEventListener('click', async () => {
-  sessionStorage.clear()
-  await signOutUser()
-  location.href = '/'
 })
 
 $('#retry').addEventListener('click', load)

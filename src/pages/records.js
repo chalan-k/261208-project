@@ -11,6 +11,7 @@ import { esc, paragraphs } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { computeMetrics } from '../lib/metrics.js'
 import { displayTitle } from '../lib/artwork.js'
+import { initTopbar } from '../components/topbar.js'
 
 const $ = (sel) => document.querySelector(sel)
 const STATUS_LABEL = { looking: '자세히 보는 중', chatting: '루미와 이야기 중', writingFirst: '첫 감상 쓰는 중', reading: '소개 글 읽는 중', writingFinal: '감상 더해 쓰는 중' }
@@ -263,6 +264,7 @@ async function init() {
   const student = await store.requireReadyStudent() // 아직 1234면 새 비밀번호 만들기로
   if (!student) return
   state.student = student
+  initTopbar({ who: { role: 'student', ...student } }) // 로고 → 홈, "3번 별명 | 끝내기"
   state.sessions = await store.listMySessions(student.uid)
   const ids = [...new Set(state.sessions.map((s) => s.artworkId))]
   const found = await Promise.all(ids.map((id) => store.getArtwork(id).catch(() => null)))

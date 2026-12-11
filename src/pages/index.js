@@ -9,7 +9,9 @@ import '../styles/home.css'
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { signInWithGoogle, signInStudent, signOutUser, authErrorMessage } from '../lib/auth.js'
 import { callApi } from '../lib/api.js'
-import { setNickname, getCurrentStudent } from '../lib/store.js'
+import { setNickname, getCurrentStudent, getClass } from '../lib/store.js'
+import { clearLocalDrafts } from '../lib/autosave.js'
+import { whoAmI, goHomeOf } from '../components/topbar.js'
 
 const $ = (sel) => document.querySelector(sel)
 const homeError = $('#home-error')
@@ -107,6 +109,7 @@ const padOf = { pin: loginPad, newpin: newPad }
 function showEntryView(view) {
   current = view
   $('#view-home').hidden = true
+  $('#view-resume').hidden = true
   $('#view-entry').hidden = false
   document.querySelectorAll('[data-view]').forEach((s) => (s.hidden = s.dataset.view !== view))
   // 단계 표시 (로그인한 뒤의 화면에서는 숨김)
@@ -124,6 +127,7 @@ function showEntryView(view) {
 
 function showHome() {
   $('#view-entry').hidden = true
+  $('#view-resume').hidden = true
   $('#view-home').hidden = false
   $('#student-start').focus()
 }
@@ -290,6 +294,50 @@ $('#nick-form').addEventListener('submit', async (e) => {
     if (btn) btn.disabled = false
   }
 })
+
+// ══ 이미 로그인한 상태로 들어왔을 때 (로고·주소창 등) ══
+// 로그인 첫 화면 대신 "○○반 ○번으로 들어와 있어요 [계속하기] [다른 사람으로 들어가기]"
+async function showResume() {
+  const who = await whoAmI()
+  if (!who) return
+  // 그 사이 학생이 입장 단계를 시작했으면 방해하지 않음
+  if (!$('#view-entry').hidden) return
+  let text
+  if (who.role === 'student') {
+    const cls = await getClass(who.classCode).catch(() => null)
+    const className = cls?.name ? cls.name : `${who.classCode}반`
+    text = `${className} ${who.number}번${who.nickname ? `(${who.nickname})` : ''}으로 들어와 있어요.`
+  } else {
+    text = `${who.name ? `${who.name} 선생님` : '선생님'}으로 로그인되어 있어요.`
+  }
+  $('#resume-who').textContent = text
+  $('#view-home').hidden = true
+  $('#view-resume').hidden = false
+  $('#resume-continue').focus()
+
+  $('#resume-continue').onclick = () => {
+    if (who.role === 'teacher') return goHomeOf(who)
+    // 학생: 아직 1234면 새 비밀번호, 별명이 없으면 별명부터 (student.html도 같은 검사를 함)
+    entry.uid = who.uid
+    entry.needsNickname = !who.nickname
+    if (who.pinChanged === false) return startNewPin()
+    afterPin()
+  }
+  const switchBtn = $('#resume-switch')
+  switchBtn.onclick = async () => {
+    switchBtn.disabled = true
+    // 앞사람 로그인을 정리하고 이 기기의 임시 저장 글도 지움 (공용 크롬북)
+    await signOutUser().catch(() => {})
+    clearLocalDrafts()
+    sessionStorage.clear()
+    switchBtn.disabled = false
+    showHome()
+  }
+}
+
+if (isFirebaseConfigured && !new URLSearchParams(location.search).has('pin')) {
+  showResume().catch((err) => console.error(err))
+}
 
 // 다른 화면이 "아직 비밀번호를 바꾸지 않은 학생"을 돌려보낸 경우 (/?pin=1)
 if (isFirebaseConfigured && new URLSearchParams(location.search).has('pin')) {

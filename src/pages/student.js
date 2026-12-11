@@ -8,13 +8,13 @@ import '../styles/base.css'
 import '../styles/student.css'
 
 import * as store from '../lib/store.js'
-import { isFirebaseConfigured } from '../lib/firebase.js'
-import { signOutUser } from '../lib/auth.js'
 import { applyPatch } from '../lib/patch.js'
 import { createAutosave } from '../lib/autosave.js'
 import { sizedImage } from '../lib/image.js'
 import { createZoomViewer } from '../components/zoomViewer.js'
 import { setStep } from '../components/stepper.js'
+import { initTopbar } from '../components/topbar.js'
+import { confirmBox } from '../components/confirmBox.js'
 
 import * as choose from '../student/choose.js'
 import * as look from '../student/look.js'
@@ -47,7 +47,6 @@ const el = {
   stepper: document.querySelector('.stepper'),
   saveStatus: document.querySelector('#save-status'),
   goHome: document.querySelector('#go-home'),
-  end: document.querySelector('#end'),
   toast: document.querySelector('#toast'),
 }
 
@@ -375,25 +374,55 @@ async function init() {
     onPinTap: null,
     onSessionUpdate: null,
   }
+  // 위 막대: 로고 → 홈(활동 중이면 저장 + 확인), 오른쪽 위 "3번 별명 | 끝내기"
+  initTopbar({ who: { role: 'student', ...student }, onLogo: leaveToHome, beforeLogout: saveBeforeLogout })
   await renderHome()
 }
 
-el.goHome.addEventListener('click', async () => {
-  await ctx?.goHome()
-})
-
-// 끝내기: 저장하고 로그아웃한 뒤 첫 화면으로 (공용 크롬북)
-el.end.addEventListener('click', async (e) => {
-  e.preventDefault()
-  if (autosave.hasUnsaved()) {
+// 로고·[처음 화면]: 감상 활동 중이면 쓰던 글을 먼저 저장하고 확인 상자 → 홈
+let leaving = false
+async function leaveToHome() {
+  if (!ctx || leaving) return
+  if (!el.home.hidden) return // 이미 홈
+  leaving = true
+  try {
     await autosave.flush()
-    if (autosave.hasUnsaved() && !confirm('아직 저장하지 못한 내용이 있어요(인터넷 끊김). 이 기기에 보관해 두고 끝낼까요?')) return
+    // ① 고르기(아직 감상을 시작하지 않음)는 바로 홈으로
+    if (ctx.session) {
+      const ok = await confirmBox({
+        title: '홈으로 갈까요?',
+        message: autosave.hasUnsaved()
+          ? '인터넷이 끊겨서 쓰던 감상 일부를 이 기기에 보관해 두었어요. 다시 연결되면 저장되고, [이어 하기]로 돌아올 수 있어요.'
+          : '쓰던 감상은 저장되어 있어서 [이어 하기]로 돌아올 수 있어요.',
+        ok: '홈으로',
+      })
+      if (!ok) return
+    }
+    await ctx.goHome()
+  } finally {
+    leaving = false
+  }
+}
+
+el.goHome.addEventListener('click', leaveToHome)
+
+// 끝내기 전: 쓰던 글 저장. 인터넷이 끊겨 저장하지 못했으면 한 번 더 묻기
+// (로그아웃하면 공용 크롬북이므로 이 기기의 임시 저장 글도 지움 → 서버에 저장된 것만 남음)
+async function saveBeforeLogout() {
+  await autosave.flush()
+  if (autosave.hasUnsaved()) {
+    const ok = await confirmBox({
+      title: '아직 저장하지 못한 글이 있어요',
+      message: '인터넷이 끊겨서 쓰던 글 일부가 저장되지 않았어요. 지금 끝내면 그 부분은 사라져요. 인터넷이 다시 연결된 뒤에 끝내는 게 좋아요.',
+      ok: '그래도 끝내기',
+      cancel: '기다리기',
+    })
+    if (!ok) return false
   }
   unwatch?.()
-  if (isFirebaseConfigured) await signOutUser().catch(() => {})
-  sessionStorage.clear()
-  location.href = el.end.href
-})
+  autosave.stop()
+  return true
+}
 
 // 창을 닫거나 다른 탭으로 가면 바로 저장 (못 하면 이 기기에 보관돼 있음)
 document.addEventListener('visibilitychange', () => {

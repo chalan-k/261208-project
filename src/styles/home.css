@@ -266,3 +266,17 @@
   font-weight: 700;
   color: var(--primary-strong);
 }
+
+/* ══ 이미 로그인한 상태로 첫 화면에 왔을 때 ══ */
+.resume__who {
+  margin: 8px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: #222;
+}
+.resume__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
