@@ -340,3 +340,17 @@ a { color: var(--primary-strong); }
 }
 .account__sep { color: #9e9e9e; }
 .account__out { min-height: 44px; padding: 4px 14px; font-size: 16px; }
+
+/* ══ 공통 무채색 변수 (흰색·검정·회색) — 교사 화면 새 요소는 이 변수를 씀 ══ */
+:root {
+  --n-paper: #fff;        /* 바탕 */
+  --n-ink: #222;          /* 글자·선택됨 */
+  --n-ink-2: #424242;     /* 보조 글자 */
+  --n-muted: #616161;     /* 설명 글자 */
+  --n-faint: #9e9e9e;     /* 흐린 글자 */
+  --n-line: #bdbdbd;      /* 버튼·입력 테두리 */
+  --n-line-soft: #e0e0e0; /* 카드·구분선 */
+  --n-bg: #f5f5f5;        /* 옅은 회색 바탕 */
+  --n-note-ink: #8a5d00;  /* "선생님 확인" 노란 글씨 */
+  --n-note-bg: #fff8db;
+}

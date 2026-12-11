@@ -30,7 +30,7 @@ const TAB_RENDERERS = {
   'tab-gallery': (ctx) => galleryTab.render($('#panel-gallery'), ctx),
   'tab-monitor': (ctx) => monitorTab.render($('#panel-monitor'), ctx),
   'tab-export': (ctx) => exportTab.render($('#panel-export'), ctx),
-  // 작품 탭: 반을 바꾸면 "우리 반에 보여 줄 작품"만 다시 그림 (작품 목록·수정 화면은 반과 상관없어서 그대로)
+  // 작품 탭: 반을 바꾸면 그 반 기준으로 다시 그림 (열린 편집 서랍은 먼저 닫음)
   'tab-artworks': (ctx, reason) => artworksTab.render($('#panel-artworks'), ctx, reason),
 }
 

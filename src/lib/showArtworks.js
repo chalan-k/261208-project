@@ -4,11 +4,12 @@
 //
 // artworkShow: {
 //   mode: "selected" | "all" | "random",
-//   artworkIds: [...],          // selected일 때 고른 작품 (카드 순서), 개수 제한 없음
+//   artworkIds: [...],          // selected일 때 고른 작품 (순서는 쓰지 않음), 개수 제한 없음
 //   randomCount: 8,             // random일 때 학생 한 명에게 보여 줄 개수 (4~12)
 //   randomPool: "all" | "selected"  // random일 때 어디서 뽑을지
 // }
 // "all" = 이 반 선생님이 [작품] 탭에서 추가한 작품 전체 (ownerUid == 반의 teacherUid)
+// 학생 카드 순서는 늘 무작위: 학생 ID + 오늘 날짜 시드로 섞음 → 같은 날에는 같은 순서 (예전의 order 칸이 있어도 읽지 않음)
 
 export const MAX_CARDS = 8
 export const RANDOM_MIN = 4
@@ -89,12 +90,12 @@ export function showArtworkIds(cls, studentUid, { ownerArtworkIds = [], date = n
 }
 
 /**
- * 카드 뒤집기 화면에 보여 줄 8장. 8점 이하면 그대로(순서 유지),
- * 더 많으면 같은 시드로 섞은 뒤 page번째 묶음 8장 ([다른 카드 8장 보기]마다 page + 1, 끝나면 처음부터)
+ * 카드 뒤집기 화면에 보여 줄 카드 (최대 8장). 순서는 늘 학생 ID + 오늘 날짜 시드로 섞음
+ * 8점이 넘으면 page번째 묶음 8장 ([다른 카드 8장 보기]마다 page + 1, 끝나면 처음부터), sampled = true
  */
 export function pickCards(ids, studentUid, page = 0, { date = new Date() } = {}) {
-  if (ids.length <= MAX_CARDS) return { cards: [...ids], pages: 1, sampled: false }
   const order = seededShuffle(ids, `${studentUid}|${todayKey(date)}|cards`)
+  if (ids.length <= MAX_CARDS) return { cards: order, pages: 1, sampled: false }
   const pages = Math.ceil(order.length / MAX_CARDS)
   const start = (((page % pages) + pages) % pages) * MAX_CARDS
   let cards = order.slice(start, start + MAX_CARDS)

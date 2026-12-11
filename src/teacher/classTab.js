@@ -3,7 +3,7 @@
 // - 오른쪽: 반 관리
 //   · 내 반: 지금 반은 이름·학년·반 코드(크게, 복사)·학생 수, 반이 여러 개면 목록 → 누르면 그 반 설정이 왼쪽에 열림
 //   · + 새 반 만들기: 접혀 있다가 누르면 펼쳐짐. 반을 만들면 자동으로 접히고 새 반이 선택됨
-// 학생에게 보여 줄 작품은 [작품] 탭 > 우리 반에 보여 줄 작품
+// 학생에게 보여 줄 작품은 [작품] 탭에서
 import { esc } from '../lib/dom.js'
 import { createClass } from '../lib/store.js'
 import { renderClassSettings } from './classSettings.js'

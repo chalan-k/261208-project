@@ -123,7 +123,22 @@ export function createCropPicker(container, { onChange } = {}) {
     empty.hidden = true
     draw()
   })
+  // 그림 서버(위키미디어)가 한꺼번에 많이 부르면 잠깐 거절할 수 있어 한 번 더 불러 봄
+  let retried = false
   img.addEventListener('error', () => {
+    const src = img.getAttribute('src')
+    if (src && !retried) {
+      retried = true
+      empty.hidden = false
+      empty.textContent = '그림을 불러오는 중이에요…'
+      setTimeout(() => {
+        if (img.getAttribute('src') === src) {
+          img.removeAttribute('src')
+          img.src = src
+        }
+      }, 1500)
+      return
+    }
     stage.hidden = true
     empty.hidden = false
     empty.textContent = '그림을 불러오지 못했어요. 이미지 URL이 그림 파일 주소인지 확인해 주세요.'
@@ -140,6 +155,7 @@ export function createCropPicker(container, { onChange } = {}) {
         cardImg.removeAttribute('src')
         return
       }
+      retried = false
       img.src = sizedImage(url, 960)
       cardImg.src = sizedImage(url, 960)
     },

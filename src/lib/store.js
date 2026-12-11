@@ -65,7 +65,7 @@ export async function updateClassSettings(classCode, { artworkShow, chooseMode, 
   await updateDoc(doc(db(), 'classes', classCode), data)
 }
 
-/** 학생에게 보여 줄 작품 저장 ([작품] 탭 > 우리 반에 보여 줄 작품). classes.artworkShow 형식은 그대로 */
+/** 학생에게 보여 줄 작품 저장 ([작품] 탭의 보여 주기 스위치·방식). classes.artworkShow 형식은 그대로 */
 export async function updateArtworkShow(classCode, artworkShow) {
   await updateDoc(doc(db(), 'classes', classCode), { ...showFields(artworkShow), updatedAt: serverTimestamp() })
 }
