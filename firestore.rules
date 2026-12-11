@@ -57,7 +57,8 @@ service cloud.firestore {
     }
 
     // ── 학생 기본 정보: 서버 함수가 만듦
-    //    pinChanged(처음 비밀번호 1234를 바꿨는지)는 서버 함수만 씀 → 아래 학생·교사 규칙의 changedOnly 목록에 넣지 않음
+    //    pinChanged(처음 비밀번호 1234를 바꿨는지), locked·lockedUntil(잠김 표시)은 서버 함수만 씀
+    //    → 아래 학생·교사 규칙의 changedOnly 목록에 넣지 않음 (학생·교사가 직접 바꾸면 거절)
     match /students/{studentUid} {
       allow read: if (isStudent() && request.auth.uid == studentUid)
         || ownsClass(resource.data.classCode);

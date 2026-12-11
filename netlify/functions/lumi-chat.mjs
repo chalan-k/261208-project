@@ -112,7 +112,7 @@ export default handler(async (req, body) => {
           maxOutputTokens: 1000, // 추론 모델은 생각하는 토큰도 여기에 포함됨
           timeout: 20_000,
         });
-        if (!isSafeReply(result.reply, { phase, title: artwork.title, artist: artwork.artist })) {
+        if (!isSafeReply(result.reply, { phase, title: artwork.title, titleKo: artwork.titleKo, titleOriginal: artwork.titleOriginal, artist: artwork.artist })) {
           result.reply = pickFallback(result.stage);
           result.fallback = true;
         }

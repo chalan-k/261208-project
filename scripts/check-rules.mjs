@@ -117,11 +117,13 @@ try {
   await expect('다른 교사: 남의 반 설정 바꾸기', false, () => updateDoc(doc(other.db, 'classes', CODE), { name: 'x' }))
 
   // 서버 함수(teacher createStudents)가 하는 일
-  await adminDb.doc(`students/${S_UID}`).set({ classCode: CODE, number: 1, nickname: '', active: true, pinChanged: false, createdAt: new Date() }); track(`students/${S_UID}`)
+  await adminDb.doc(`students/${S_UID}`).set({ classCode: CODE, number: 1, nickname: '', active: true, pinChanged: false, locked: false, lockedUntil: null, createdAt: new Date() }); track(`students/${S_UID}`)
   await adminDb.doc(`studentSecrets/${S_UID}`).set({ pinHash: 'x', pinSalt: 'x', failedCount: 0, lockedUntil: null }); track(`studentSecrets/${S_UID}`)
 
   await expect('교사: 반 학생 목록 쿼리 (listStudents)', true, () => getDocs(query(collection(t, 'students'), where('classCode', '==', CODE))))
-  await expect('교사: 학생 사용 중지 (setStudentActive)', true, () => updateDoc(doc(t, 'students', S_UID), { active: true }))
+  await expect('교사: 학생 사용 중지를 브라우저에서 직접 (지금은 서버 함수 bulk가 함)', true, () => updateDoc(doc(t, 'students', S_UID), { active: true }))
+  await expect('교사: 잠김 표시(locked) 직접 바꾸기', false, () => updateDoc(doc(t, 'students', S_UID), { locked: true }))
+  await expect('교사: 잠김 시각(lockedUntil) 직접 바꾸기', false, () => updateDoc(doc(t, 'students', S_UID), { lockedUntil: new Date() }))
   await expect('교사: 비밀번호 상태(pinChanged) 직접 바꾸기', false, () => updateDoc(doc(t, 'students', S_UID), { pinChanged: true }))
   await expect('다른 교사: 남의 반 학생 목록', false, () => getDocs(query(collection(other.db, 'students'), where('classCode', '==', CODE))))
   await expect('교사: studentSecrets 읽기', false, () => getDoc(doc(t, 'studentSecrets', S_UID)))
@@ -133,6 +135,7 @@ try {
   await expect('학생: 별명 정하기 (setNickname)', true, () => updateDoc(doc(s, 'students', S_UID), { nickname: '규칙점검' }))
   await expect('학생: 별명 1자', false, () => updateDoc(doc(s, 'students', S_UID), { nickname: '가' }))
   await expect('학생: 비밀번호 상태(pinChanged) 직접 바꾸기', false, () => updateDoc(doc(s, 'students', S_UID), { pinChanged: true }))
+  await expect('학생: 잠김 표시(locked) 직접 바꾸기', false, () => updateDoc(doc(s, 'students', S_UID), { locked: true, nickname: '규칙점검2' }))
   await expect('학생: 내 반 읽기 (getClass)', true, () => getDoc(doc(s, 'classes', CODE)))
   await expect('학생: 작품 읽기 (getArtwork)', true, () => getDoc(doc(s, 'artworks', artworkId)))
   await expect('학생: 선생님 작품 목록 쿼리 (listArtworksByOwner, 전체 공개·무작위)', true, () =>

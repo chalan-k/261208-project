@@ -6,6 +6,7 @@
 //
 // [참고 코드에서 고친 점]
 // - 틀린 횟수를 트랜잭션으로 셈: 여러 번 빠르게 보내면 횟수가 덜 세어져 5번 잠금을 피할 수 있었음
+// - 잠금·풀림을 students 문서에도 기록(locked, lockedUntil) → 교사 화면에 "잠김" 표시 (studentSecrets는 브라우저가 못 읽음)
 // - 저장된 해시가 망가져 있으면 timingSafeEqual이 오류를 내며 500이 났음 → 길이가 다르면 '틀림'으로 처리
 
 import { timingSafeEqual } from 'node:crypto';
@@ -48,17 +49,18 @@ export default handler(async (req, body) => {
 
     if (!pinMatches(pin, secret)) {
       const failed = (secret.failedCount || 0) + 1;
-      tx.update(
-        secretRef,
-        failed >= MAX_FAIL
-          ? { failedCount: 0, lockedUntil: Timestamp.fromMillis(now + LOCK_MINUTES * 60_000) }
-          : { failedCount: failed },
-      );
+      if (failed >= MAX_FAIL) {
+        const lockedUntil = Timestamp.fromMillis(now + LOCK_MINUTES * 60_000);
+        tx.update(secretRef, { failedCount: 0, lockedUntil });
+        tx.update(studentRef, { locked: true, lockedUntil });
+      } else {
+        tx.update(secretRef, { failedCount: failed });
+      }
       return { error: failed >= MAX_FAIL ? [429, LOCK_MSG] : [401, FAIL_MSG] };
     }
 
     tx.update(secretRef, { failedCount: 0, lockedUntil: null });
-    tx.update(studentRef, { lastLoginAt: FieldValue.serverTimestamp() });
+    tx.update(studentRef, { lastLoginAt: FieldValue.serverTimestamp(), locked: false, lockedUntil: null });
     return { nickname: studentSnap.get('nickname') || '', mustChangePin: secret.mustChangePin === true };
   });
 

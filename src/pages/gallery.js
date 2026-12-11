@@ -11,6 +11,7 @@ import { waitForUser, getStudentClaims } from '../lib/auth.js'
 import * as store from '../lib/store.js'
 import { esc, insertAtCursor } from '../lib/dom.js'
 import { galleryCardHtml, displayName } from '../components/galleryCard.js'
+import { displayTitle } from '../lib/artwork.js'
 
 const $ = (sel) => document.querySelector(sel)
 const PICKED_KEY = 'gcn:picked'
@@ -167,7 +168,7 @@ function renderFilter() {
     ids
       .map((id, n) => {
         const a = state.artworks.get(id)
-        const label = a && canSeeTitle(id) ? a.title : `그림 ${n + 1}`
+        const label = a && canSeeTitle(id) ? displayTitle(a) : `그림 ${n + 1}`
         return `<button type="button" class="chip" data-filter="${esc(id)}" aria-pressed="${state.filter === id}">${esc(label)}</button>`
       })
       .join('')
@@ -226,7 +227,7 @@ let reviseDirty = false
 function sessionLabel(s) {
   const a = state.artworks.get(s.artworkId)
   const d = s.timing?.doneAt?.toDate?.() ?? s.updatedAt?.toDate?.()
-  return `${a ? `「${a.title}」` : '그림'}${d ? ` · ${d.getMonth() + 1}월 ${d.getDate()}일` : ''}${s.revisions?.length ? ` · 고친 글 ${s.revisions.length}개` : ''}`
+  return `${a ? `「${displayTitle(a)}」` : '그림'}${d ? ` · ${d.getMonth() + 1}월 ${d.getDate()}일` : ''}${s.revisions?.length ? ` · 고친 글 ${s.revisions.length}개` : ''}`
 }
 
 function fillRevise(sessionId) {

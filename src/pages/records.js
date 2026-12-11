@@ -10,6 +10,7 @@ import * as store from '../lib/store.js'
 import { esc, paragraphs } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { computeMetrics } from '../lib/metrics.js'
+import { displayTitle } from '../lib/artwork.js'
 
 const $ = (sel) => document.querySelector(sel)
 const STATUS_LABEL = { looking: '자세히 보는 중', chatting: '루미와 이야기 중', writingFirst: '첫 감상 쓰는 중', reading: '소개 글 읽는 중', writingFinal: '감상 더해 쓰는 중' }
@@ -52,7 +53,7 @@ function renderList() {
             ${a ? `<img class="my-item__thumb" src="${esc(sizedImage(a.imageUrl, 250))}" alt="" loading="lazy">` : '<span class="my-item__thumb"></span>'}
             <div class="my-item__body">
               <p class="my-item__date">${dateLabel(s)}</p>
-              <p class="my-item__title">${done && a ? `「${esc(a.title)}」 <span class="sub">${esc(a.artist)}</span>` : '그림'}</p>
+              <p class="my-item__title">${done && a ? `「${esc(displayTitle(a))}」 <span class="sub">${esc(a.artist)}</span>` : '그림'}</p>
               ${
                 done
                   ? `<details class="my-item__essays">
@@ -237,8 +238,8 @@ function openPresent() {
   if (!s) return
   const a = state.artworks.get(s.artworkId)
   $('#present-img').src = a ? sizedImage(a.imageUrl, 1920) : ''
-  $('#present-img').alt = a ? `${a.title}, ${a.artist}` : ''
-  $('#present-caption').textContent = a ? `「${a.title}」 ${a.artist}${a.year ? ` · ${a.year}` : ''}` : ''
+  $('#present-img').alt = a ? `${displayTitle(a)}, ${a.artist}` : ''
+  $('#present-caption').textContent = a ? `「${displayTitle(a)}」 ${a.artist}${a.year ? ` · ${a.year}` : ''}` : ''
   $('#present-essay').innerHTML = paragraphs(store.latestEssay(s))
   $('#present-by').textContent = `— ${state.student.nickname || `${state.student.number}번`}`
   view.hidden = false

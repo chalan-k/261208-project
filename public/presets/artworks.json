@@ -1,0 +1,2318 @@
+[
+  {
+    "presetId": "tb-001",
+    "title": "Hunting scene, Muyongchong tomb mural",
+    "titleKo": "고구려 벽화 수렵도",
+    "artist": "작자 미상(고구려) (Unknown (Goguryeo))",
+    "year": "5세기경",
+    "collection": "중국 지안 무용총(모사도: 국립중앙박물관)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Muyongchong_Suryeopdo.jpg/960px-Muyongchong_Suryeopdo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Muyongchong_Suryeopdo.jpg/500px-Muyongchong_Suryeopdo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "KOGL Type 1",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muyongchong_Suryeopdo.jpg",
+    "credit": "작자 미상(고구려). 고구려 벽화 수렵도, 5세기경. 중국 지안 무용총(모사도: 국립중앙박물관). 이미지: Wikimedia Commons, KOGL Type 1",
+    "tags": {
+      "era": [
+        "삼국"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-003",
+    "title": "Heavenly Horse, Cheonmachong",
+    "titleKo": "천마도",
+    "artist": "작자 미상(신라) (Unknown (Silla))",
+    "year": "5~6세기",
+    "collection": "국립경주박물관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Korea-Silla-Cheonmado-02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Korea-Silla-Cheonmado-02.jpg/500px-Korea-Silla-Cheonmado-02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korea-Silla-Cheonmado-02.jpg",
+    "credit": "작자 미상(신라). 천마도, 5~6세기. 국립경주박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "삼국"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-005",
+    "title": "Dream Journey to the Peach Blossom Land",
+    "titleKo": "몽유도원도",
+    "artist": "안견 (An Gyeon)",
+    "year": "1447",
+    "collection": "일본 덴리대학 도서관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Dream_Journey_to_the_Peach_Blossom_Land.jpg/960px-Dream_Journey_to_the_Peach_Blossom_Land.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Dream_Journey_to_the_Peach_Blossom_Land.jpg/500px-Dream_Journey_to_the_Peach_Blossom_Land.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dream_Journey_to_the_Peach_Blossom_Land.jpg",
+    "credit": "안견. 몽유도원도, 1447. 일본 덴리대학 도서관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-006",
+    "title": "Grass and Insects (Watermelon and Field Mice)",
+    "titleKo": "초충도(수박과 들쥐)",
+    "artist": "신사임당(전칭) (Shin Saimdang (attr.))",
+    "year": "16세기",
+    "collection": "국립중앙박물관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Shin.Saimdang-Chochungdo-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Shin.Saimdang-Chochungdo-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Shin.Saimdang-Chochungdo-03.jpg",
+    "credit": "신사임당(전칭). 초충도(수박과 들쥐), 16세기. 국립중앙박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-007",
+    "title": "Self-portrait",
+    "titleKo": "자화상",
+    "artist": "윤두서 (Yun Du-seo)",
+    "year": "18세기 초",
+    "collection": "해남 녹우당",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Yun_Du-seo.jpg/960px-Yun_Du-seo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Yun_Du-seo.jpg/500px-Yun_Du-seo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Yun_Du-seo.jpg",
+    "credit": "윤두서. 자화상, 18세기 초. 해남 녹우당. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-008",
+    "title": "Clearing after Rain on Mount Inwang",
+    "titleKo": "인왕제색도",
+    "artist": "정선 (Jeong Seon)",
+    "year": "1751",
+    "collection": "리움미술관(국보)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Inwangjesaekdo.jpg/960px-Inwangjesaekdo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Inwangjesaekdo.jpg/500px-Inwangjesaekdo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Inwangjesaekdo.jpg",
+    "credit": "정선. 인왕제색도, 1751. 리움미술관(국보). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-009",
+    "title": "General View of Mount Geumgang",
+    "titleKo": "금강전도",
+    "artist": "정선 (Jeong Seon)",
+    "year": "1734",
+    "collection": "리움미술관(국보)",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Jeong_Seon-Geumgangjeondo-pungsu_interpretation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Jeong_Seon-Geumgangjeondo-pungsu_interpretation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jeong_Seon-Geumgangjeondo-pungsu_interpretation.png",
+    "credit": "정선. 금강전도, 1734. 리움미술관(국보). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-010",
+    "title": "Taejongdae, Album of Travel to Songdo",
+    "titleKo": "태종대(송도기행첩)",
+    "artist": "강세황 (Kang Se-hwang)",
+    "year": "1757경",
+    "collection": "국립중앙박물관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fd/Korea-Kang_Sehwang-Yeongtong_donggudo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Korea-Kang_Sehwang-Yeongtong_donggudo.jpg/500px-Korea-Kang_Sehwang-Yeongtong_donggudo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korea-Kang_Sehwang-Yeongtong_donggudo.jpg",
+    "credit": "강세황. 태종대(송도기행첩), 1757경. 국립중앙박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-011",
+    "title": "Cat and Sparrows",
+    "titleKo": "묘작도(고양이와 참새)",
+    "artist": "변상벽 (Byeon Sang-byeok)",
+    "year": "18세기",
+    "collection": "국립중앙박물관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Korean_art-Byeon_Sangbyeok-Myojakdo-Painting_of_Cats_and_Sparrows-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/4/43/Korean_art-Byeon_Sangbyeok-Myojakdo-Painting_of_Cats_and_Sparrows-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korean_art-Byeon_Sangbyeok-Myojakdo-Painting_of_Cats_and_Sparrows-01.jpg",
+    "credit": "변상벽. 묘작도(고양이와 참새), 18세기. 국립중앙박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-012",
+    "title": "Cat Stealing a Chick",
+    "titleKo": "파적도(야묘도추)",
+    "artist": "김득신 (Kim Deuk-sin)",
+    "year": "18세기 말",
+    "collection": "간송미술관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/84/Kim_Deuksin_-_Pajeokdo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Kim_Deuksin_-_Pajeokdo.jpg/500px-Kim_Deuksin_-_Pajeokdo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kim_Deuksin_-_Pajeokdo.jpg",
+    "credit": "김득신. 파적도(야묘도추), 18세기 말. 간송미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-013",
+    "title": "Ssireum (Wrestling)",
+    "titleKo": "씨름(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Danwon_Ssireum.jpg/960px-Danwon_Ssireum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Danwon_Ssireum.jpg/500px-Danwon_Ssireum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danwon_Ssireum.jpg",
+    "credit": "김홍도. 씨름(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-014",
+    "title": "Village School",
+    "titleKo": "서당(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/4/40/Danwon-Seodang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Danwon-Seodang.jpg/500px-Danwon-Seodang.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danwon-Seodang.jpg",
+    "credit": "김홍도. 서당(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-015",
+    "title": "Dancing Boy",
+    "titleKo": "무동(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/f/fb/Danwon-Mudong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Danwon-Mudong.jpg/500px-Danwon-Mudong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danwon-Mudong.jpg",
+    "credit": "김홍도. 무동(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-016",
+    "title": "Smithy",
+    "titleKo": "대장간(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Danwon_Daejanggan.jpg/960px-Danwon_Daejanggan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Danwon_Daejanggan.jpg/500px-Danwon_Daejanggan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danwon_Daejanggan.jpg",
+    "credit": "김홍도. 대장간(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-018",
+    "title": "Playing Gonu",
+    "titleKo": "고누놀이(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Danwon_Gonunori.jpg/960px-Danwon_Gonunori.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Danwon_Gonunori.jpg/500px-Danwon_Gonunori.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danwon_Gonunori.jpg",
+    "credit": "김홍도. 고누놀이(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-019",
+    "title": "Archery",
+    "titleKo": "활쏘기(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/c/cd/Danwon-Hwal.ssogi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Danwon-Hwal.ssogi.jpg/500px-Danwon-Hwal.ssogi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danwon-Hwal.ssogi.jpg",
+    "credit": "김홍도. 활쏘기(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-020",
+    "title": "Laundry Place",
+    "titleKo": "빨래터(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/%EB%B9%A8%EB%9E%98%ED%84%B0.jpg/960px-%EB%B9%A8%EB%9E%98%ED%84%B0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/%EB%B9%A8%EB%9E%98%ED%84%B0.jpg/500px-%EB%B9%A8%EB%9E%98%ED%84%B0.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EB%B9%A8%EB%9E%98%ED%84%B0.jpg",
+    "credit": "김홍도. 빨래터(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-021",
+    "title": "Threshing",
+    "titleKo": "벼타작(단원 풍속도첩)",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "18세기 후반",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Danwon_Byeotajak.jpg/960px-Danwon_Byeotajak.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Danwon_Byeotajak.jpg/500px-Danwon_Byeotajak.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Danwon_Byeotajak.jpg",
+    "credit": "김홍도. 벼타작(단원 풍속도첩), 18세기 후반. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-022",
+    "title": "Immortals",
+    "titleKo": "군선도",
+    "artist": "김홍도 (Kim Hong-do)",
+    "year": "1776",
+    "collection": "리움미술관(국보)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Gunseondo.jpg/960px-Gunseondo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Gunseondo.jpg/500px-Gunseondo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gunseondo.jpg",
+    "credit": "김홍도. 군선도, 1776. 리움미술관(국보). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-023",
+    "title": "Portrait of Seo Jik-su",
+    "titleKo": "서직수 초상",
+    "artist": "이명기·김홍도 (Yi Myeong-gi & Kim Hong-do)",
+    "year": "1796",
+    "collection": "국립중앙박물관(보물)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/%EC%84%9C%EC%A7%81%EC%88%98_%EC%B4%88%EC%83%81.jpg/960px-%EC%84%9C%EC%A7%81%EC%88%98_%EC%B4%88%EC%83%81.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/%EC%84%9C%EC%A7%81%EC%88%98_%EC%B4%88%EC%83%81.jpg/500px-%EC%84%9C%EC%A7%81%EC%88%98_%EC%B4%88%EC%83%81.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%84%9C%EC%A7%81%EC%88%98_%EC%B4%88%EC%83%81.jpg",
+    "credit": "이명기·김홍도. 서직수 초상, 1796. 국립중앙박물관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-024",
+    "title": "Dano Festival",
+    "titleKo": "단오풍정(혜원 전신첩)",
+    "artist": "신윤복 (Shin Yun-bok)",
+    "year": "18세기 말~19세기 초",
+    "collection": "간송미술관(국보)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Hyewon-Danopungjeong.jpg/960px-Hyewon-Danopungjeong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Hyewon-Danopungjeong.jpg/500px-Hyewon-Danopungjeong.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyewon-Danopungjeong.jpg",
+    "credit": "신윤복. 단오풍정(혜원 전신첩), 18세기 말~19세기 초. 간송미술관(국보). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국",
+    "note": "목욕 장면 일부 노출 있음: 학년에 맞게 교사 판단"
+  },
+  {
+    "presetId": "tb-025",
+    "title": "Lovers under the Moon",
+    "titleKo": "월하정인(혜원 전신첩)",
+    "artist": "신윤복 (Shin Yun-bok)",
+    "year": "18세기 말~19세기 초",
+    "collection": "간송미술관(국보)",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Korean_headgear-Sseugae_chima-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Korean_headgear-Sseugae_chima-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korean_headgear-Sseugae_chima-01.jpg",
+    "credit": "신윤복. 월하정인(혜원 전신첩), 18세기 말~19세기 초. 간송미술관(국보). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-026",
+    "title": "Portrait of a Beauty",
+    "titleKo": "미인도",
+    "artist": "신윤복 (Shin Yun-bok)",
+    "year": "19세기 초",
+    "collection": "간송미술관(보물)",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Hyewon-Miindo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/6/69/Hyewon-Miindo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hyewon-Miindo.jpg",
+    "credit": "신윤복. 미인도, 19세기 초. 간송미술관(보물). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-027",
+    "title": "Winter Scene",
+    "titleKo": "세한도",
+    "artist": "김정희 (Kim Jeong-hui)",
+    "year": "1844",
+    "collection": "국립중앙박물관(국보)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Sehando_-_detail.jpg/960px-Sehando_-_detail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Sehando_-_detail.jpg/500px-Sehando_-_detail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sehando_-_detail.jpg",
+    "credit": "김정희. 세한도, 1844. 국립중앙박물관(국보). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-029",
+    "title": "Chaekgeori (Books and Scholar's Things)",
+    "titleKo": "책거리(책가도)",
+    "artist": "작자 미상 (Unknown)",
+    "year": "19세기",
+    "collection": "국립중앙박물관 등",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg/960px-Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg/500px-Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chaekgeori,_1864-1872,_Lee_EungRok.jpg",
+    "credit": "작자 미상. 책거리(책가도), 19세기. 국립중앙박물관 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-030",
+    "title": "Ten Symbols of Longevity",
+    "titleKo": "십장생도",
+    "artist": "작자 미상 (Unknown)",
+    "year": "19세기",
+    "collection": "국립고궁박물관 등",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%EC%B0%BD%EB%8D%956447_%EC%8B%AD%EC%9E%A5%EC%83%9D%EB%8F%84_%EB%B3%91%ED%92%8D.jpg/960px-%EC%B0%BD%EB%8D%956447_%EC%8B%AD%EC%9E%A5%EC%83%9D%EB%8F%84_%EB%B3%91%ED%92%8D.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/%EC%B0%BD%EB%8D%956447_%EC%8B%AD%EC%9E%A5%EC%83%9D%EB%8F%84_%EB%B3%91%ED%92%8D.jpg/500px-%EC%B0%BD%EB%8D%956447_%EC%8B%AD%EC%9E%A5%EC%83%9D%EB%8F%84_%EB%B3%91%ED%92%8D.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%EC%B0%BD%EB%8D%956447_%EC%8B%AD%EC%9E%A5%EC%83%9D%EB%8F%84_%EB%B3%91%ED%92%8D.jpg",
+    "credit": "작자 미상. 십장생도, 19세기. 국립고궁박물관 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-031",
+    "title": "Peonies",
+    "titleKo": "모란도",
+    "artist": "작자 미상 (Unknown)",
+    "year": "19세기",
+    "collection": "국립고궁박물관 등",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Minhwa-Morando-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Minhwa-Morando-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Minhwa-Morando-01.jpg",
+    "credit": "작자 미상. 모란도, 19세기. 국립고궁박물관 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "조선"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-032",
+    "title": "Portrait of Choe Ik-hyeon",
+    "titleKo": "최익현 초상",
+    "artist": "채용신 (Chae Yong-sin)",
+    "year": "1905",
+    "collection": "국립현대미술관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Portraits_for_Choe_Ik-Hyeon_by_Chae_Yong-sin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Portraits_for_Choe_Ik-Hyeon_by_Chae_Yong-sin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Portraits_for_Choe_Ik-Hyeon_by_Chae_Yong-sin.jpg",
+    "credit": "채용신. 최익현 초상, 1905. 국립현대미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "근대"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-033",
+    "title": "Dawn of Spring at Mount Baegak",
+    "titleKo": "백악춘효",
+    "artist": "안중식 (An Jung-sik)",
+    "year": "1915",
+    "collection": "국립중앙박물관(등록문화재)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/An_Jung-sik_Baek-agchunhyo_%28Summer%29.jpg/960px-An_Jung-sik_Baek-agchunhyo_%28Summer%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/An_Jung-sik_Baek-agchunhyo_%28Summer%29.jpg/500px-An_Jung-sik_Baek-agchunhyo_%28Summer%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:An_Jung-sik_Baek-agchunhyo_(Summer).jpg",
+    "credit": "안중식. 백악춘효, 1915. 국립중앙박물관(등록문화재). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "근대"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국"
+  },
+  {
+    "presetId": "tb-034",
+    "title": "Self-portrait",
+    "titleKo": "자화상",
+    "artist": "나혜석 (Na Hye-sok)",
+    "year": "1928경",
+    "collection": "수원시립미술관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Self-Portrait_by_Na_Hye-sok%2C_c._1928.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/9/9b/Self-Portrait_by_Na_Hye-sok%2C_c._1928.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Self-Portrait_by_Na_Hye-sok,_c._1928.jpg",
+    "credit": "나혜석. 자화상, 1928경. 수원시립미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "근대"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "한국",
+    "note": "위키미디어에 없을 수 있음: 미술관 이미지 이용 조건 확인"
+  },
+  {
+    "presetId": "tb-036",
+    "title": "Mona Lisa",
+    "titleKo": "모나리자",
+    "artist": "레오나르도 다빈치 (Leonardo da Vinci)",
+    "year": "1503~1519",
+    "collection": "루브르 박물관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/960px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg/500px-Mona_Lisa%2C_by_Leonardo_da_Vinci%2C_from_C2RMF_retouched.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mona_Lisa,_by_Leonardo_da_Vinci,_from_C2RMF_retouched.jpg",
+    "credit": "레오나르도 다빈치. 모나리자, 1503~1519. 루브르 박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-037",
+    "title": "The Last Supper",
+    "titleKo": "최후의 만찬",
+    "artist": "레오나르도 다빈치 (Leonardo da Vinci)",
+    "year": "1495~1498",
+    "collection": "밀라노 산타 마리아 델레 그라치에 성당",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg/960px-The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg/500px-The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
+    "credit": "레오나르도 다빈치. 최후의 만찬, 1495~1498. 밀라노 산타 마리아 델레 그라치에 성당. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-038",
+    "title": "The Creation of Adam",
+    "titleKo": "아담의 창조",
+    "artist": "미켈란젤로 (Michelangelo)",
+    "year": "1508~1512",
+    "collection": "바티칸 시스티나 성당",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/960px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg/500px-Michelangelo_-_Creation_of_Adam_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Michelangelo_-_Creation_of_Adam_(cropped).jpg",
+    "credit": "미켈란젤로. 아담의 창조, 1508~1512. 바티칸 시스티나 성당. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽",
+    "note": "인물 나체 표현 있음: 교사 판단"
+  },
+  {
+    "presetId": "tb-039",
+    "title": "The School of Athens",
+    "titleKo": "아테네 학당",
+    "artist": "라파엘로 (Raphael)",
+    "year": "1509~1511",
+    "collection": "바티칸 사도 궁전",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg/960px-%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg/500px-%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%22The_School_of_Athens%22_by_Raffaello_Sanzio_da_Urbino.jpg",
+    "credit": "라파엘로. 아테네 학당, 1509~1511. 바티칸 사도 궁전. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-040",
+    "title": "Arnolfini Portrait",
+    "titleKo": "아르놀피니 부부의 초상",
+    "artist": "얀 반 에이크 (Jan van Eyck)",
+    "year": "1434",
+    "collection": "런던 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/The_Arnolfini_portrait_%281434%29.jpg/960px-The_Arnolfini_portrait_%281434%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/The_Arnolfini_portrait_%281434%29.jpg/500px-The_Arnolfini_portrait_%281434%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Arnolfini_portrait_(1434).jpg",
+    "credit": "얀 반 에이크. 아르놀피니 부부의 초상, 1434. 런던 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-041",
+    "title": "Young Hare",
+    "titleKo": "어린 토끼",
+    "artist": "알브레히트 뒤러 (Albrecht Dürer)",
+    "year": "1502",
+    "collection": "빈 알베르티나",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Albrecht_D%C3%BCrer_-_Hare%2C_1502_-_Google_Art_Project.jpg/960px-Albrecht_D%C3%BCrer_-_Hare%2C_1502_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Albrecht_D%C3%BCrer_-_Hare%2C_1502_-_Google_Art_Project.jpg/500px-Albrecht_D%C3%BCrer_-_Hare%2C_1502_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Hare,_1502_-_Google_Art_Project.jpg",
+    "credit": "알브레히트 뒤러. 어린 토끼, 1502. 빈 알베르티나. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-042",
+    "title": "Children's Games",
+    "titleKo": "아이들의 놀이",
+    "artist": "피터르 브뤼헐 (Pieter Bruegel the Elder)",
+    "year": "1560",
+    "collection": "빈 미술사 박물관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg/960px-Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg/500px-Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg",
+    "credit": "피터르 브뤼헐. 아이들의 놀이, 1560. 빈 미술사 박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-043",
+    "title": "The Hunters in the Snow",
+    "titleKo": "눈 속의 사냥꾼",
+    "artist": "피터르 브뤼헐 (Pieter Bruegel the Elder)",
+    "year": "1565",
+    "collection": "빈 미술사 박물관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_%28Winter%29_-_Google_Art_Project.jpg/960px-Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_%28Winter%29_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_%28Winter%29_-_Google_Art_Project.jpg/500px-Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_%28Winter%29_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_Hunters_in_the_Snow_(Winter)_-_Google_Art_Project.jpg",
+    "credit": "피터르 브뤼헐. 눈 속의 사냥꾼, 1565. 빈 미술사 박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-044",
+    "title": "The Tower of Babel",
+    "titleKo": "바벨탑",
+    "artist": "피터르 브뤼헐 (Pieter Bruegel the Elder)",
+    "year": "1563",
+    "collection": "빈 미술사 박물관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg/960px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg/500px-Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_%28Vienna%29_-_Google_Art_Project_-_edited.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pieter_Bruegel_the_Elder_-_The_Tower_of_Babel_(Vienna)_-_Google_Art_Project_-_edited.jpg",
+    "credit": "피터르 브뤼헐. 바벨탑, 1563. 빈 미술사 박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-045",
+    "title": "Spring",
+    "titleKo": "봄",
+    "artist": "주세페 아르침볼도 (Giuseppe Arcimboldo)",
+    "year": "1573",
+    "collection": "루브르 박물관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Arcimboldo_-_Les_saisons_-_Le_printemps_-_Sans_cadre.jpg/960px-Arcimboldo_-_Les_saisons_-_Le_printemps_-_Sans_cadre.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Arcimboldo_-_Les_saisons_-_Le_printemps_-_Sans_cadre.jpg/500px-Arcimboldo_-_Les_saisons_-_Le_printemps_-_Sans_cadre.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Arcimboldo_-_Les_saisons_-_Le_printemps_-_Sans_cadre.jpg",
+    "credit": "주세페 아르침볼도. 봄, 1573. 루브르 박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-046",
+    "title": "Vertumnus",
+    "titleKo": "베르툼누스",
+    "artist": "주세페 아르침볼도 (Giuseppe Arcimboldo)",
+    "year": "1591",
+    "collection": "스웨덴 스코클로스테르 성",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.jpg/960px-Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.jpg/500px-Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vertumnus_%C3%A5rstidernas_gud_m%C3%A5lad_av_Giuseppe_Arcimboldo_1591_-_Skoklosters_slott_-_91503.jpg",
+    "credit": "주세페 아르침볼도. 베르툼누스, 1591. 스웨덴 스코클로스테르 성. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-047",
+    "title": "View of Toledo",
+    "titleKo": "톨레도 풍경",
+    "artist": "엘 그레코 (El Greco)",
+    "year": "1596~1600",
+    "collection": "뉴욕 메트로폴리탄 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/El_Greco_View_of_Toledo.jpg/960px-El_Greco_View_of_Toledo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/El_Greco_View_of_Toledo.jpg/500px-El_Greco_View_of_Toledo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:El_Greco_View_of_Toledo.jpg",
+    "credit": "엘 그레코. 톨레도 풍경, 1596~1600. 뉴욕 메트로폴리탄 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "르네상스"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-048",
+    "title": "The Night Watch",
+    "titleKo": "야간 순찰",
+    "artist": "렘브란트 (Rembrandt)",
+    "year": "1642",
+    "collection": "암스테르담 국립미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg/960px-La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg/500px-La_ronda_de_noche%2C_por_Rembrandt_van_Rijn.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_ronda_de_noche,_por_Rembrandt_van_Rijn.jpg",
+    "credit": "렘브란트. 야간 순찰, 1642. 암스테르담 국립미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "바로크"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-049",
+    "title": "Las Meninas",
+    "titleKo": "시녀들",
+    "artist": "디에고 벨라스케스 (Diego Velázquez)",
+    "year": "1656",
+    "collection": "프라도 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg/960px-Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg/500px-Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Las_Meninas,_by_Diego_Vel%C3%A1zquez,_from_Prado_in_Google_Earth.jpg",
+    "credit": "디에고 벨라스케스. 시녀들, 1656. 프라도 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "바로크"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-050",
+    "title": "Girl with a Pearl Earring",
+    "titleKo": "진주 귀걸이를 한 소녀",
+    "artist": "요하네스 페르메이르 (Johannes Vermeer)",
+    "year": "1665경",
+    "collection": "헤이그 마우리츠하위스",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/960px-1665_Girl_with_a_Pearl_Earring.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/1665_Girl_with_a_Pearl_Earring.jpg/500px-1665_Girl_with_a_Pearl_Earring.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:1665_Girl_with_a_Pearl_Earring.jpg",
+    "credit": "요하네스 페르메이르. 진주 귀걸이를 한 소녀, 1665경. 헤이그 마우리츠하위스. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "바로크"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-051",
+    "title": "The Milkmaid",
+    "titleKo": "우유를 따르는 여인",
+    "artist": "요하네스 페르메이르 (Johannes Vermeer)",
+    "year": "1658경",
+    "collection": "암스테르담 국립미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png/960px-Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png/500px-Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Johannes_Vermeer_-_Het_melkmeisje_-_Google_Art_Project.png",
+    "credit": "요하네스 페르메이르. 우유를 따르는 여인, 1658경. 암스테르담 국립미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "바로크"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-052",
+    "title": "The Avenue at Middelharnis",
+    "titleKo": "미델하르니스의 가로수길",
+    "artist": "메인데르트 호베마 (Meindert Hobbema)",
+    "year": "1689",
+    "collection": "런던 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Meindert_Hobbema_001.jpg/960px-Meindert_Hobbema_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Meindert_Hobbema_001.jpg/500px-Meindert_Hobbema_001.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Meindert_Hobbema_001.jpg",
+    "credit": "메인데르트 호베마. 미델하르니스의 가로수길, 1689. 런던 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "바로크"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-053",
+    "title": "Portrait of Louis XIV",
+    "titleKo": "루이 14세의 초상",
+    "artist": "이아생트 리고 (Hyacinthe Rigaud)",
+    "year": "1701",
+    "collection": "루브르 박물관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Louis_XIV_of_France.jpg/960px-Louis_XIV_of_France.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Louis_XIV_of_France.jpg/500px-Louis_XIV_of_France.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Louis_XIV_of_France.jpg",
+    "credit": "이아생트 리고. 루이 14세의 초상, 1701. 루브르 박물관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "바로크"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-054",
+    "title": "Napoleon Crossing the Alps",
+    "titleKo": "알프스를 넘는 나폴레옹",
+    "artist": "자크 루이 다비드 (Jacques-Louis David)",
+    "year": "1801",
+    "collection": "프랑스 말메종 성",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg/960px-David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg/500px-David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:David_-_Napoleon_crossing_the_Alps_-_Malmaison1.jpg",
+    "credit": "자크 루이 다비드. 알프스를 넘는 나폴레옹, 1801. 프랑스 말메종 성. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "신고전주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-055",
+    "title": "The Hay Wain",
+    "titleKo": "건초 마차",
+    "artist": "존 컨스터블 (John Constable)",
+    "year": "1821",
+    "collection": "런던 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/John_Constable_-_The_Hay_Wain_%281821%29.jpg/960px-John_Constable_-_The_Hay_Wain_%281821%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/John_Constable_-_The_Hay_Wain_%281821%29.jpg/500px-John_Constable_-_The_Hay_Wain_%281821%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:John_Constable_-_The_Hay_Wain_(1821).jpg",
+    "credit": "존 컨스터블. 건초 마차, 1821. 런던 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "낭만주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-056",
+    "title": "Rain, Steam and Speed",
+    "titleKo": "비, 증기, 속도",
+    "artist": "윌리엄 터너 (J. M. W. Turner)",
+    "year": "1844",
+    "collection": "런던 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Rain_Steam_and_Speed_the_Great_Western_Railway.jpg/960px-Rain_Steam_and_Speed_the_Great_Western_Railway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Rain_Steam_and_Speed_the_Great_Western_Railway.jpg/500px-Rain_Steam_and_Speed_the_Great_Western_Railway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rain_Steam_and_Speed_the_Great_Western_Railway.jpg",
+    "credit": "윌리엄 터너. 비, 증기, 속도, 1844. 런던 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "낭만주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-057",
+    "title": "The Gleaners",
+    "titleKo": "이삭 줍기",
+    "artist": "장 프랑수아 밀레 (Jean-François Millet)",
+    "year": "1857",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg/960px-Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg/500px-Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_Gleaners_-_Google_Art_Project_2.jpg",
+    "credit": "장 프랑수아 밀레. 이삭 줍기, 1857. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "사실주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-058",
+    "title": "The Angelus",
+    "titleKo": "만종",
+    "artist": "장 프랑수아 밀레 (Jean-François Millet)",
+    "year": "1857~1859",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_%28Museo_de_Orsay%2C_1857-1859._%C3%93leo_sobre_lienzo%2C_55.5_x_66_cm%29.jpg/960px-JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_%28Museo_de_Orsay%2C_1857-1859._%C3%93leo_sobre_lienzo%2C_55.5_x_66_cm%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_%28Museo_de_Orsay%2C_1857-1859._%C3%93leo_sobre_lienzo%2C_55.5_x_66_cm%29.jpg/500px-JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_%28Museo_de_Orsay%2C_1857-1859._%C3%93leo_sobre_lienzo%2C_55.5_x_66_cm%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:JEAN-FRAN%C3%87OIS_MILLET_-_El_%C3%81ngelus_(Museo_de_Orsay,_1857-1859._%C3%93leo_sobre_lienzo,_55.5_x_66_cm).jpg",
+    "credit": "장 프랑수아 밀레. 만종, 1857~1859. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "사실주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-059",
+    "title": "The Sower",
+    "titleKo": "씨 뿌리는 사람",
+    "artist": "장 프랑수아 밀레 (Jean-François Millet)",
+    "year": "1850",
+    "collection": "보스턴 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Jean-Fran%C3%A7ois_Millet_-_The_Sower_-_Google_Art_Project.jpg/960px-Jean-Fran%C3%A7ois_Millet_-_The_Sower_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Jean-Fran%C3%A7ois_Millet_-_The_Sower_-_Google_Art_Project.jpg/500px-Jean-Fran%C3%A7ois_Millet_-_The_Sower_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jean-Fran%C3%A7ois_Millet_-_The_Sower_-_Google_Art_Project.jpg",
+    "credit": "장 프랑수아 밀레. 씨 뿌리는 사람, 1850. 보스턴 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "사실주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-060",
+    "title": "The Stone Breakers",
+    "titleKo": "돌 깨는 사람들",
+    "artist": "귀스타브 쿠르베 (Gustave Courbet)",
+    "year": "1849",
+    "collection": "(1945년 소실)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Gustave_Courbet_018.jpg/960px-Gustave_Courbet_018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Gustave_Courbet_018.jpg/500px-Gustave_Courbet_018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gustave_Courbet_018.jpg",
+    "credit": "귀스타브 쿠르베. 돌 깨는 사람들, 1849. (1945년 소실). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "사실주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-061",
+    "title": "The Meeting (Bonjour, Monsieur Courbet)",
+    "titleKo": "안녕하세요, 쿠르베 씨",
+    "artist": "귀스타브 쿠르베 (Gustave Courbet)",
+    "year": "1854",
+    "collection": "몽펠리에 파브르 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Gustave_Courbet_-_Bonjour_Monsieur_Courbet_-_Mus%C3%A9e_Fabre.jpg/960px-Gustave_Courbet_-_Bonjour_Monsieur_Courbet_-_Mus%C3%A9e_Fabre.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Gustave_Courbet_-_Bonjour_Monsieur_Courbet_-_Mus%C3%A9e_Fabre.jpg/500px-Gustave_Courbet_-_Bonjour_Monsieur_Courbet_-_Mus%C3%A9e_Fabre.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gustave_Courbet_-_Bonjour_Monsieur_Courbet_-_Mus%C3%A9e_Fabre.jpg",
+    "credit": "귀스타브 쿠르베. 안녕하세요, 쿠르베 씨, 1854. 몽펠리에 파브르 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "사실주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-062",
+    "title": "Snap the Whip",
+    "titleKo": "채찍 놀이",
+    "artist": "윈슬로 호머 (Winslow Homer)",
+    "year": "1872",
+    "collection": "오하이오 버틀러 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Winslow_Homer_-_Snap_the_Whip_%28Butler_Institute_of_American_Art%29.jpg/960px-Winslow_Homer_-_Snap_the_Whip_%28Butler_Institute_of_American_Art%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Winslow_Homer_-_Snap_the_Whip_%28Butler_Institute_of_American_Art%29.jpg/500px-Winslow_Homer_-_Snap_the_Whip_%28Butler_Institute_of_American_Art%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Winslow_Homer_-_Snap_the_Whip_(Butler_Institute_of_American_Art).jpg",
+    "credit": "윈슬로 호머. 채찍 놀이, 1872. 오하이오 버틀러 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "사실주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "미국"
+  },
+  {
+    "presetId": "tb-063",
+    "title": "Among the Sierra Nevada, California",
+    "titleKo": "시에라네바다 산맥에서",
+    "artist": "앨버트 비어슈타트 (Albert Bierstadt)",
+    "year": "1868",
+    "collection": "스미스소니언 미국 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Bierstadt_-_Among_the_Sierra_Nevada_Mountains_-_1868.jpg/960px-Bierstadt_-_Among_the_Sierra_Nevada_Mountains_-_1868.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Bierstadt_-_Among_the_Sierra_Nevada_Mountains_-_1868.jpg/500px-Bierstadt_-_Among_the_Sierra_Nevada_Mountains_-_1868.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bierstadt_-_Among_the_Sierra_Nevada_Mountains_-_1868.jpg",
+    "credit": "앨버트 비어슈타트. 시에라네바다 산맥에서, 1868. 스미스소니언 미국 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "낭만주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "미국"
+  },
+  {
+    "presetId": "tb-064",
+    "title": "The Fifer",
+    "titleKo": "피리 부는 소년",
+    "artist": "에두아르 마네 (Édouard Manet)",
+    "year": "1866",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Manet%2C_Edouard_-_Young_Flautist%2C_or_The_Fifer%2C_1866_%282%29.jpg/960px-Manet%2C_Edouard_-_Young_Flautist%2C_or_The_Fifer%2C_1866_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Manet%2C_Edouard_-_Young_Flautist%2C_or_The_Fifer%2C_1866_%282%29.jpg/500px-Manet%2C_Edouard_-_Young_Flautist%2C_or_The_Fifer%2C_1866_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Manet,_Edouard_-_Young_Flautist,_or_The_Fifer,_1866_(2).jpg",
+    "credit": "에두아르 마네. 피리 부는 소년, 1866. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-065",
+    "title": "Impression, Sunrise",
+    "titleKo": "인상, 해돋이",
+    "artist": "클로드 모네 (Claude Monet)",
+    "year": "1872",
+    "collection": "파리 마르모탕 모네 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/960px-Monet_-_Impression%2C_Sunrise.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Monet_-_Impression%2C_Sunrise.jpg/500px-Monet_-_Impression%2C_Sunrise.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monet_-_Impression,_Sunrise.jpg",
+    "credit": "클로드 모네. 인상, 해돋이, 1872. 파리 마르모탕 모네 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-066",
+    "title": "La Grenouillère",
+    "titleKo": "라 그르누예르",
+    "artist": "클로드 모네 (Claude Monet)",
+    "year": "1869",
+    "collection": "뉴욕 메트로폴리탄 미술관",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/La_grenouillere_1869_monet.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/La_grenouillere_1869_monet.png/500px-La_grenouillere_1869_monet.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_grenouillere_1869_monet.png",
+    "credit": "클로드 모네. 라 그르누예르, 1869. 뉴욕 메트로폴리탄 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-067",
+    "title": "Woman with a Parasol",
+    "titleKo": "양산을 든 여인",
+    "artist": "클로드 모네 (Claude Monet)",
+    "year": "1875",
+    "collection": "워싱턴 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg/960px-Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg/500px-Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Woman_with_a_Parasol_-_Madame_Monet_and_Her_Son_-_Google_Art_Project.jpg",
+    "credit": "클로드 모네. 양산을 든 여인, 1875. 워싱턴 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-068",
+    "title": "Poppy Field",
+    "titleKo": "개양귀비 들판",
+    "artist": "클로드 모네 (Claude Monet)",
+    "year": "1873",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Poppy_Fields_near_Argenteuil_MET_DT1034.jpg/960px-Poppy_Fields_near_Argenteuil_MET_DT1034.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Poppy_Fields_near_Argenteuil_MET_DT1034.jpg/500px-Poppy_Fields_near_Argenteuil_MET_DT1034.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Poppy_Fields_near_Argenteuil_MET_DT1034.jpg",
+    "credit": "클로드 모네. 개양귀비 들판, 1873. 오르세 미술관. 이미지: Wikimedia Commons, CC0",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-069",
+    "title": "The Gare Saint-Lazare",
+    "titleKo": "생라자르 역",
+    "artist": "클로드 모네 (Claude Monet)",
+    "year": "1877",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Claude_Monet_-_The_Saint-Lazare_Station_-_Google_Art_Project.jpg/960px-Claude_Monet_-_The_Saint-Lazare_Station_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Claude_Monet_-_The_Saint-Lazare_Station_-_Google_Art_Project.jpg/500px-Claude_Monet_-_The_Saint-Lazare_Station_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_The_Saint-Lazare_Station_-_Google_Art_Project.jpg",
+    "credit": "클로드 모네. 생라자르 역, 1877. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-070",
+    "title": "Haystacks",
+    "titleKo": "건초더미",
+    "artist": "클로드 모네 (Claude Monet)",
+    "year": "1890~1891",
+    "collection": "시카고 미술관 등",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg/960px-Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg/500px-Claude_Monet_-_Stacks_of_Wheat_%28End_of_Summer%29_-_1985.1103_-_Art_Institute_of_Chicago.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Stacks_of_Wheat_(End_of_Summer)_-_1985.1103_-_Art_Institute_of_Chicago.jpg",
+    "credit": "클로드 모네. 건초더미, 1890~1891. 시카고 미술관 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-071",
+    "title": "Water Lilies",
+    "titleKo": "수련",
+    "artist": "클로드 모네 (Claude Monet)",
+    "year": "1906",
+    "collection": "시카고 미술관 등",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg/960px-Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg/500px-Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg",
+    "credit": "클로드 모네. 수련, 1906. 시카고 미술관 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-072",
+    "title": "Bal du moulin de la Galette",
+    "titleKo": "물랭 드 라 갈레트의 무도회",
+    "artist": "피에르 오귀스트 르누아르 (Pierre-Auguste Renoir)",
+    "year": "1876",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Renoir%2C_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette%2C_1876.jpg/960px-Renoir%2C_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette%2C_1876.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Renoir%2C_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette%2C_1876.jpg/500px-Renoir%2C_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette%2C_1876.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Renoir,_Pierre-Auguste_-_Dance_at_Le_Moulin_de_la_Galette,_1876.jpg",
+    "credit": "피에르 오귀스트 르누아르. 물랭 드 라 갈레트의 무도회, 1876. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-073",
+    "title": "Luncheon of the Boating Party",
+    "titleKo": "뱃놀이 일행의 점심",
+    "artist": "피에르 오귀스트 르누아르 (Pierre-Auguste Renoir)",
+    "year": "1881",
+    "collection": "워싱턴 필립스 컬렉션",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg/960px-Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg/500px-Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pierre-Auguste_Renoir_-_Luncheon_of_the_Boating_Party_-_Google_Art_Project.jpg",
+    "credit": "피에르 오귀스트 르누아르. 뱃놀이 일행의 점심, 1881. 워싱턴 필립스 컬렉션. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-074",
+    "title": "Young Girls at the Piano",
+    "titleKo": "피아노 치는 소녀들",
+    "artist": "피에르 오귀스트 르누아르 (Pierre-Auguste Renoir)",
+    "year": "1892",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Auguste_Renoir_-_Young_Girls_at_the_Piano_-_Google_Art_Project.jpg/960px-Auguste_Renoir_-_Young_Girls_at_the_Piano_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Auguste_Renoir_-_Young_Girls_at_the_Piano_-_Google_Art_Project.jpg/500px-Auguste_Renoir_-_Young_Girls_at_the_Piano_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Auguste_Renoir_-_Young_Girls_at_the_Piano_-_Google_Art_Project.jpg",
+    "credit": "피에르 오귀스트 르누아르. 피아노 치는 소녀들, 1892. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-075",
+    "title": "Two Sisters (On the Terrace)",
+    "titleKo": "두 자매(테라스에서)",
+    "artist": "피에르 오귀스트 르누아르 (Pierre-Auguste Renoir)",
+    "year": "1881",
+    "collection": "시카고 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Two_Sisters_%28On_the_Terrace%29.jpg/960px-Two_Sisters_%28On_the_Terrace%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Two_Sisters_%28On_the_Terrace%29.jpg/500px-Two_Sisters_%28On_the_Terrace%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Two_Sisters_(On_the_Terrace).jpg",
+    "credit": "피에르 오귀스트 르누아르. 두 자매(테라스에서), 1881. 시카고 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-076",
+    "title": "Paris Street; Rainy Day",
+    "titleKo": "파리의 거리, 비 오는 날",
+    "artist": "귀스타브 카유보트 (Gustave Caillebotte)",
+    "year": "1877",
+    "collection": "시카고 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Gustave_Caillebotte_-_Paris_Street%3B_Rainy_Day_-_Google_Art_Project.jpg/960px-Gustave_Caillebotte_-_Paris_Street%3B_Rainy_Day_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Gustave_Caillebotte_-_Paris_Street%3B_Rainy_Day_-_Google_Art_Project.jpg/500px-Gustave_Caillebotte_-_Paris_Street%3B_Rainy_Day_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gustave_Caillebotte_-_Paris_Street;_Rainy_Day_-_Google_Art_Project.jpg",
+    "credit": "귀스타브 카유보트. 파리의 거리, 비 오는 날, 1877. 시카고 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-077",
+    "title": "Boulevard Montmartre, Winter Morning",
+    "titleKo": "몽마르트르 대로, 겨울 아침",
+    "artist": "카미유 피사로 (Camille Pissarro)",
+    "year": "1897",
+    "collection": "뉴욕 메트로폴리탄 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/The_Boulevard_Montmartre_on_a_Winter_Morning.JPG/960px-The_Boulevard_Montmartre_on_a_Winter_Morning.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/The_Boulevard_Montmartre_on_a_Winter_Morning.JPG/500px-The_Boulevard_Montmartre_on_a_Winter_Morning.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Boulevard_Montmartre_on_a_Winter_Morning.JPG",
+    "credit": "카미유 피사로. 몽마르트르 대로, 겨울 아침, 1897. 뉴욕 메트로폴리탄 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-078",
+    "title": "The Ballet Class",
+    "titleKo": "발레 수업",
+    "artist": "에드가 드가 (Edgar Degas)",
+    "year": "1871~1874",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Edgar_Degas_-_La_Classe_de_danse.jpg/960px-Edgar_Degas_-_La_Classe_de_danse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Edgar_Degas_-_La_Classe_de_danse.jpg/500px-Edgar_Degas_-_La_Classe_de_danse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_La_Classe_de_danse.jpg",
+    "credit": "에드가 드가. 발레 수업, 1871~1874. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-079",
+    "title": "The Star (Dancer on Stage)",
+    "titleKo": "무대 위의 무용수(에투알)",
+    "artist": "에드가 드가 (Edgar Degas)",
+    "year": "1878경",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Edgar_Degas_-_Ballet_%28L%27%C3%89toile%29.jpg/960px-Edgar_Degas_-_Ballet_%28L%27%C3%89toile%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Edgar_Degas_-_Ballet_%28L%27%C3%89toile%29.jpg/500px-Edgar_Degas_-_Ballet_%28L%27%C3%89toile%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edgar_Degas_-_Ballet_(L%27%C3%89toile).jpg",
+    "credit": "에드가 드가. 무대 위의 무용수(에투알), 1878경. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-080",
+    "title": "The Child's Bath",
+    "titleKo": "아이의 목욕",
+    "artist": "메리 커샛 (Mary Cassatt)",
+    "year": "1893",
+    "collection": "시카고 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Mary_Cassatt_-_The_Child%27s_Bath_-_Google_Art_Project.jpg/960px-Mary_Cassatt_-_The_Child%27s_Bath_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Mary_Cassatt_-_The_Child%27s_Bath_-_Google_Art_Project.jpg/500px-Mary_Cassatt_-_The_Child%27s_Bath_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mary_Cassatt_-_The_Child%27s_Bath_-_Google_Art_Project.jpg",
+    "credit": "메리 커샛. 아이의 목욕, 1893. 시카고 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "미국"
+  },
+  {
+    "presetId": "tb-081",
+    "title": "A Sunday Afternoon on the Island of La Grande Jatte",
+    "titleKo": "그랑드 자트 섬의 일요일 오후",
+    "artist": "조르주 쇠라 (Georges Seurat)",
+    "year": "1884~1886",
+    "collection": "시카고 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg/960px-A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg/500px-A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Sunday_on_La_Grande_Jatte,_Georges_Seurat,_1884.jpg",
+    "credit": "조르주 쇠라. 그랑드 자트 섬의 일요일 오후, 1884~1886. 시카고 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-082",
+    "title": "Bathers at Asnières",
+    "titleKo": "아니에르에서의 물놀이",
+    "artist": "조르주 쇠라 (Georges Seurat)",
+    "year": "1884",
+    "collection": "런던 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Baigneurs_a_Asnieres.jpg/960px-Baigneurs_a_Asnieres.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Baigneurs_a_Asnieres.jpg/500px-Baigneurs_a_Asnieres.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Baigneurs_a_Asnieres.jpg",
+    "credit": "조르주 쇠라. 아니에르에서의 물놀이, 1884. 런던 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-083",
+    "title": "The Basket of Apples",
+    "titleKo": "사과 바구니",
+    "artist": "폴 세잔 (Paul Cézanne)",
+    "year": "1893경",
+    "collection": "시카고 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg/960px-Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg/500px-Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_C%C3%A9zanne_-_The_Basket_of_Apples_-_1926.252_-_Art_Institute_of_Chicago.jpg",
+    "credit": "폴 세잔. 사과 바구니, 1893경. 시카고 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-084",
+    "title": "Mont Sainte-Victoire",
+    "titleKo": "생트빅투아르산",
+    "artist": "폴 세잔 (Paul Cézanne)",
+    "year": "1904경",
+    "collection": "필라델피아 미술관 등",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Paul_Cezanne_-_Mont_Sainte-Victoire_and_Ch%C3%A2teau_Noir_-_Google_Art_Project.jpg/960px-Paul_Cezanne_-_Mont_Sainte-Victoire_and_Ch%C3%A2teau_Noir_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Paul_Cezanne_-_Mont_Sainte-Victoire_and_Ch%C3%A2teau_Noir_-_Google_Art_Project.jpg/500px-Paul_Cezanne_-_Mont_Sainte-Victoire_and_Ch%C3%A2teau_Noir_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Cezanne_-_Mont_Sainte-Victoire_and_Ch%C3%A2teau_Noir_-_Google_Art_Project.jpg",
+    "credit": "폴 세잔. 생트빅투아르산, 1904경. 필라델피아 미술관 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-085",
+    "title": "The Card Players",
+    "titleKo": "카드 놀이하는 사람들",
+    "artist": "폴 세잔 (Paul Cézanne)",
+    "year": "1890~1895",
+    "collection": "오르세 미술관 등",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Les_Joueurs_de_cartes%2C_par_Paul_C%C3%A9zanne.jpg/960px-Les_Joueurs_de_cartes%2C_par_Paul_C%C3%A9zanne.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Les_Joueurs_de_cartes%2C_par_Paul_C%C3%A9zanne.jpg/500px-Les_Joueurs_de_cartes%2C_par_Paul_C%C3%A9zanne.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Les_Joueurs_de_cartes,_par_Paul_C%C3%A9zanne.jpg",
+    "credit": "폴 세잔. 카드 놀이하는 사람들, 1890~1895. 오르세 미술관 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-086",
+    "title": "Sunflowers",
+    "titleKo": "해바라기",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1888",
+    "collection": "런던 내셔널 갤러리 등",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_Willem_van_Gogh_127.jpg/960px-Vincent_Willem_van_Gogh_127.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Vincent_Willem_van_Gogh_127.jpg/500px-Vincent_Willem_van_Gogh_127.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vincent_Willem_van_Gogh_127.jpg",
+    "credit": "빈센트 반 고흐. 해바라기, 1888. 런던 내셔널 갤러리 등. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-087",
+    "title": "The Starry Night",
+    "titleKo": "별이 빛나는 밤",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1889",
+    "collection": "뉴욕 현대미술관(MoMA)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Vincent_van_Gogh_Starry_Night.jpg/960px-Vincent_van_Gogh_Starry_Night.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Vincent_van_Gogh_Starry_Night.jpg/500px-Vincent_van_Gogh_Starry_Night.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_Starry_Night.jpg",
+    "credit": "빈센트 반 고흐. 별이 빛나는 밤, 1889. 뉴욕 현대미술관(MoMA). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-088",
+    "title": "Café Terrace at Night",
+    "titleKo": "밤의 카페 테라스",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1888",
+    "collection": "오테를로 크뢸러뮐러 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg/960px-Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg/500px-Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_%28Place_du_Forum%29_1888.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Terrace_of_a_Caf%C3%A9_at_Night_(Place_du_Forum)_1888.jpg",
+    "credit": "빈센트 반 고흐. 밤의 카페 테라스, 1888. 오테를로 크뢸러뮐러 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-089",
+    "title": "The Night Café",
+    "titleKo": "밤의 카페",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1888",
+    "collection": "예일대 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Vincent_van_Gogh_-_The_yellow_house_%28%27The_street%27%29.jpg/960px-Vincent_van_Gogh_-_The_yellow_house_%28%27The_street%27%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Vincent_van_Gogh_-_The_yellow_house_%28%27The_street%27%29.jpg/500px-Vincent_van_Gogh_-_The_yellow_house_%28%27The_street%27%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_The_yellow_house_(%27The_street%27).jpg",
+    "credit": "빈센트 반 고흐. 밤의 카페, 1888. 예일대 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-090",
+    "title": "Bedroom in Arles",
+    "titleKo": "아를의 침실",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1888",
+    "collection": "암스테르담 반 고흐 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg/960px-Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg/500px-Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_De_slaapkamer_-_Google_Art_Project.jpg",
+    "credit": "빈센트 반 고흐. 아를의 침실, 1888. 암스테르담 반 고흐 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-091",
+    "title": "The Potato Eaters",
+    "titleKo": "감자 먹는 사람들",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1885",
+    "collection": "암스테르담 반 고흐 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/De_aardappeleters_-_s0005V1962_-_Van_Gogh_Museum.jpg/960px-De_aardappeleters_-_s0005V1962_-_Van_Gogh_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/De_aardappeleters_-_s0005V1962_-_Van_Gogh_Museum.jpg/500px-De_aardappeleters_-_s0005V1962_-_Van_Gogh_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:De_aardappeleters_-_s0005V1962_-_Van_Gogh_Museum.jpg",
+    "credit": "빈센트 반 고흐. 감자 먹는 사람들, 1885. 암스테르담 반 고흐 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-092",
+    "title": "Irises",
+    "titleKo": "붓꽃",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1889",
+    "collection": "로스앤젤레스 게티 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Irises-Vincent_van_Gogh.jpg/960px-Irises-Vincent_van_Gogh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Irises-Vincent_van_Gogh.jpg/500px-Irises-Vincent_van_Gogh.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Irises-Vincent_van_Gogh.jpg",
+    "credit": "빈센트 반 고흐. 붓꽃, 1889. 로스앤젤레스 게티 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-093",
+    "title": "Almond Blossoms",
+    "titleKo": "꽃 피는 아몬드 나무",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1890",
+    "collection": "암스테르담 반 고흐 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Amandelbloesem_-_s0176V1962_-_Van_Gogh_Museum.jpg/960px-Amandelbloesem_-_s0176V1962_-_Van_Gogh_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Amandelbloesem_-_s0176V1962_-_Van_Gogh_Museum.jpg/500px-Amandelbloesem_-_s0176V1962_-_Van_Gogh_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Amandelbloesem_-_s0176V1962_-_Van_Gogh_Museum.jpg",
+    "credit": "빈센트 반 고흐. 꽃 피는 아몬드 나무, 1890. 암스테르담 반 고흐 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-094",
+    "title": "Wheatfield with Crows",
+    "titleKo": "까마귀가 나는 밀밭",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1890",
+    "collection": "암스테르담 반 고흐 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg/960px-Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg/500px-Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Korenveld_met_kraaien_-_s0149V1962_-_Van_Gogh_Museum.jpg",
+    "credit": "빈센트 반 고흐. 까마귀가 나는 밀밭, 1890. 암스테르담 반 고흐 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-095",
+    "title": "Self-Portrait",
+    "titleKo": "자화상",
+    "artist": "빈센트 반 고흐 (Vincent van Gogh)",
+    "year": "1889",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project.jpg/960px-Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project.jpg/500px-Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_Self-Portrait_-_Google_Art_Project.jpg",
+    "credit": "빈센트 반 고흐. 자화상, 1889. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-096",
+    "title": "Tahitian Women on the Beach",
+    "titleKo": "타히티의 여인들",
+    "artist": "폴 고갱 (Paul Gauguin)",
+    "year": "1891",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Paul_Gauguin_056.jpg/960px-Paul_Gauguin_056.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Paul_Gauguin_056.jpg/500px-Paul_Gauguin_056.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Gauguin_056.jpg",
+    "credit": "폴 고갱. 타히티의 여인들, 1891. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "후기 인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-097",
+    "title": "Bazille's Studio",
+    "titleKo": "미술가의 작업실",
+    "artist": "프레데리크 바지유 (Frédéric Bazille)",
+    "year": "1870",
+    "collection": "오르세 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Fr%C3%A9d%C3%A9ric_Bazille_-_Bazille%27s_Studio_-_Google_Art_Project.jpg/960px-Fr%C3%A9d%C3%A9ric_Bazille_-_Bazille%27s_Studio_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Fr%C3%A9d%C3%A9ric_Bazille_-_Bazille%27s_Studio_-_Google_Art_Project.jpg/500px-Fr%C3%A9d%C3%A9ric_Bazille_-_Bazille%27s_Studio_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fr%C3%A9d%C3%A9ric_Bazille_-_Bazille%27s_Studio_-_Google_Art_Project.jpg",
+    "credit": "프레데리크 바지유. 미술가의 작업실, 1870. 오르세 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "인상주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-098",
+    "title": "The Thinker",
+    "titleKo": "생각하는 사람",
+    "artist": "오귀스트 로댕 (Auguste Rodin)",
+    "year": "1904(청동)",
+    "collection": "파리 로댕 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Le_Penseur_by_Rodin_%28Kunsthalle_Bielefeld%29_2014-04-10.JPG/960px-Le_Penseur_by_Rodin_%28Kunsthalle_Bielefeld%29_2014-04-10.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Le_Penseur_by_Rodin_%28Kunsthalle_Bielefeld%29_2014-04-10.JPG/500px-Le_Penseur_by_Rodin_%28Kunsthalle_Bielefeld%29_2014-04-10.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_Penseur_by_Rodin_(Kunsthalle_Bielefeld)_2014-04-10.JPG",
+    "credit": "오귀스트 로댕. 생각하는 사람, 1904(청동). 파리 로댕 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "근대 조각"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-099",
+    "title": "The Scream",
+    "titleKo": "절규",
+    "artist": "에드바르 뭉크 (Edvard Munch)",
+    "year": "1893",
+    "collection": "오슬로 국립미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg/960px-Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg/500px-Edvard_Munch%2C_1893%2C_The_Scream%2C_oil%2C_tempera_and_pastel_on_cardboard%2C_91_x_73_cm%2C_National_Gallery_of_Norway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Edvard_Munch,_1893,_The_Scream,_oil,_tempera_and_pastel_on_cardboard,_91_x_73_cm,_National_Gallery_of_Norway.jpg",
+    "credit": "에드바르 뭉크. 절규, 1893. 오슬로 국립미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "표현주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-100",
+    "title": "The Kiss",
+    "titleKo": "키스",
+    "artist": "구스타프 클림트 (Gustav Klimt)",
+    "year": "1907~1908",
+    "collection": "빈 벨베데레 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/960px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg/500px-The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Kiss_-_Gustav_Klimt_-_Google_Cultural_Institute.jpg",
+    "credit": "구스타프 클림트. 키스, 1907~1908. 빈 벨베데레 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "아르누보"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-101",
+    "title": "The Sleeping Gypsy",
+    "titleKo": "잠자는 집시",
+    "artist": "앙리 루소 (Henri Rousseau)",
+    "year": "1897",
+    "collection": "뉴욕 현대미술관(MoMA)",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/La_Boh%C3%A9mienne_endormie.jpg/960px-La_Boh%C3%A9mienne_endormie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/La_Boh%C3%A9mienne_endormie.jpg/500px-La_Boh%C3%A9mienne_endormie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_Boh%C3%A9mienne_endormie.jpg",
+    "credit": "앙리 루소. 잠자는 집시, 1897. 뉴욕 현대미술관(MoMA). 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "소박파"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-102",
+    "title": "Surprised! (Tiger in a Tropical Storm)",
+    "titleKo": "놀람!(열대 폭풍 속의 호랑이)",
+    "artist": "앙리 루소 (Henri Rousseau)",
+    "year": "1891",
+    "collection": "런던 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Surprised-Rousseau.jpg/960px-Surprised-Rousseau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Surprised-Rousseau.jpg/500px-Surprised-Rousseau.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Surprised-Rousseau.jpg",
+    "credit": "앙리 루소. 놀람!(열대 폭풍 속의 호랑이), 1891. 런던 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "소박파"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-103",
+    "title": "Woman with a Hat",
+    "titleKo": "모자를 쓴 여인",
+    "artist": "앙리 마티스 (Henri Matisse)",
+    "year": "1905",
+    "collection": "샌프란시스코 현대미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Matisse-Woman-with-a-Hat.jpg/960px-Matisse-Woman-with-a-Hat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Matisse-Woman-with-a-Hat.jpg/500px-Matisse-Woman-with-a-Hat.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Matisse-Woman-with-a-Hat.jpg",
+    "credit": "앙리 마티스. 모자를 쓴 여인, 1905. 샌프란시스코 현대미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "야수주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽",
+    "note": "마티스(1954년 사망): 한국 기준 2025년 만료. 1930년 이전 작품만 사용"
+  },
+  {
+    "presetId": "tb-104",
+    "title": "Dance",
+    "titleKo": "춤",
+    "artist": "앙리 마티스 (Henri Matisse)",
+    "year": "1910",
+    "collection": "상트페테르부르크 에르미타주",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Henri_Matisse_-_Dance_II_%28Hermitage_Museum%29.jpg/960px-Henri_Matisse_-_Dance_II_%28Hermitage_Museum%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Henri_Matisse_-_Dance_II_%28Hermitage_Museum%29.jpg/500px-Henri_Matisse_-_Dance_II_%28Hermitage_Museum%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Henri_Matisse_-_Dance_II_(Hermitage_Museum).jpg",
+    "credit": "앙리 마티스. 춤, 1910. 상트페테르부르크 에르미타주. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "야수주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽",
+    "note": "나체 인물(단순화된 형태): 교사 판단"
+  },
+  {
+    "presetId": "tb-105",
+    "title": "Charing Cross Bridge",
+    "titleKo": "채링크로스 다리",
+    "artist": "앙드레 드랭 (André Derain)",
+    "year": "1906",
+    "collection": "워싱턴 내셔널 갤러리",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Derain_CharingCrossBridge.png/960px-Derain_CharingCrossBridge.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Derain_CharingCrossBridge.png/500px-Derain_CharingCrossBridge.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Derain_CharingCrossBridge.png",
+    "credit": "앙드레 드랭. 채링크로스 다리, 1906. 워싱턴 내셔널 갤러리. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "야수주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽",
+    "note": "드랭(1954년 사망): 한국 기준 2025년 만료"
+  },
+  {
+    "presetId": "tb-106",
+    "title": "The Large Blue Horses",
+    "titleKo": "커다란 푸른 말들",
+    "artist": "프란츠 마르크 (Franz Marc)",
+    "year": "1911",
+    "collection": "미니애폴리스 워커 아트 센터",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Large_Blue_Horses.jpg/960px-Large_Blue_Horses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Large_Blue_Horses.jpg/500px-Large_Blue_Horses.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Large_Blue_Horses.jpg",
+    "credit": "프란츠 마르크. 커다란 푸른 말들, 1911. 미니애폴리스 워커 아트 센터. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "표현주의"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-107",
+    "title": "Composition VII",
+    "titleKo": "구성 VII",
+    "artist": "바실리 칸딘스키 (Wassily Kandinsky)",
+    "year": "1913",
+    "collection": "모스크바 트레티야코프 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Composition_VII_-_Wassily_Kandinsky%2C_GAC.jpg/960px-Composition_VII_-_Wassily_Kandinsky%2C_GAC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Composition_VII_-_Wassily_Kandinsky%2C_GAC.jpg/500px-Composition_VII_-_Wassily_Kandinsky%2C_GAC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Composition_VII_-_Wassily_Kandinsky,_GAC.jpg",
+    "credit": "바실리 칸딘스키. 구성 VII, 1913. 모스크바 트레티야코프 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "추상"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-108",
+    "title": "Yellow-Red-Blue",
+    "titleKo": "노랑, 빨강, 파랑",
+    "artist": "바실리 칸딘스키 (Wassily Kandinsky)",
+    "year": "1925",
+    "collection": "파리 퐁피두 센터",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Kandinsky_-_Jaune_Rouge_Bleu.jpg/960px-Kandinsky_-_Jaune_Rouge_Bleu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Kandinsky_-_Jaune_Rouge_Bleu.jpg/500px-Kandinsky_-_Jaune_Rouge_Bleu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kandinsky_-_Jaune_Rouge_Bleu.jpg",
+    "credit": "바실리 칸딘스키. 노랑, 빨강, 파랑, 1925. 파리 퐁피두 센터. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "추상"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-109",
+    "title": "Several Circles",
+    "titleKo": "몇 개의 원",
+    "artist": "바실리 칸딘스키 (Wassily Kandinsky)",
+    "year": "1926",
+    "collection": "뉴욕 구겐하임 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Vassily_Kandinsky%2C_1926_-_Several_Circles%2C_Gugg_0910_25.jpg/960px-Vassily_Kandinsky%2C_1926_-_Several_Circles%2C_Gugg_0910_25.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Vassily_Kandinsky%2C_1926_-_Several_Circles%2C_Gugg_0910_25.jpg/500px-Vassily_Kandinsky%2C_1926_-_Several_Circles%2C_Gugg_0910_25.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vassily_Kandinsky,_1926_-_Several_Circles,_Gugg_0910_25.jpg",
+    "credit": "바실리 칸딘스키. 몇 개의 원, 1926. 뉴욕 구겐하임 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "추상"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-110",
+    "title": "Senecio",
+    "titleKo": "세네치오",
+    "artist": "파울 클레 (Paul Klee)",
+    "year": "1922",
+    "collection": "바젤 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Paul_Klee%2C_1922%2C_Senecio%2C_oil_on_gauze%2C_40.3_%C3%97_37.4_cm%2C_Kunstmuseum_Basel.jpg/960px-Paul_Klee%2C_1922%2C_Senecio%2C_oil_on_gauze%2C_40.3_%C3%97_37.4_cm%2C_Kunstmuseum_Basel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Paul_Klee%2C_1922%2C_Senecio%2C_oil_on_gauze%2C_40.3_%C3%97_37.4_cm%2C_Kunstmuseum_Basel.jpg/500px-Paul_Klee%2C_1922%2C_Senecio%2C_oil_on_gauze%2C_40.3_%C3%97_37.4_cm%2C_Kunstmuseum_Basel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Klee,_1922,_Senecio,_oil_on_gauze,_40.3_%C3%97_37.4_cm,_Kunstmuseum_Basel.jpg",
+    "credit": "파울 클레. 세네치오, 1922. 바젤 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "추상"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-111",
+    "title": "Castle and Sun",
+    "titleKo": "성과 태양",
+    "artist": "파울 클레 (Paul Klee)",
+    "year": "1928",
+    "collection": "개인 소장",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Burg_und_Sonne_-_Klee.jpg/960px-Burg_und_Sonne_-_Klee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Burg_und_Sonne_-_Klee.jpg/500px-Burg_und_Sonne_-_Klee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Burg_und_Sonne_-_Klee.jpg",
+    "credit": "파울 클레. 성과 태양, 1928. 개인 소장. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "추상"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-112",
+    "title": "Composition with Red, Blue and Yellow",
+    "titleKo": "빨강, 파랑, 노랑의 구성",
+    "artist": "피트 몬드리안 (Piet Mondrian)",
+    "year": "1930",
+    "collection": "취리히 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg/960px-Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg/500px-Piet_Mondriaan%2C_1930_-_Mondrian_Composition_II_in_Red%2C_Blue%2C_and_Yellow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Piet_Mondriaan,_1930_-_Mondrian_Composition_II_in_Red,_Blue,_and_Yellow.jpg",
+    "credit": "피트 몬드리안. 빨강, 파랑, 노랑의 구성, 1930. 취리히 미술관. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "추상"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "유럽"
+  },
+  {
+    "presetId": "tb-113",
+    "title": "The Great Wave off Kanagawa",
+    "titleKo": "가나가와 해변의 높은 파도 아래",
+    "artist": "가쓰시카 호쿠사이 (Katsushika Hokusai)",
+    "year": "1831경",
+    "collection": "여러 미술관 소장",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/960px-Tsunami_by_hokusai_19th_century.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/500px-Tsunami_by_hokusai_19th_century.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tsunami_by_hokusai_19th_century.jpg",
+    "credit": "가쓰시카 호쿠사이. 가나가와 해변의 높은 파도 아래, 1831경. 여러 미술관 소장. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "에도"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "일본"
+  },
+  {
+    "presetId": "tb-114",
+    "title": "Fine Wind, Clear Morning",
+    "titleKo": "붉은 후지(개풍쾌청)",
+    "artist": "가쓰시카 호쿠사이 (Katsushika Hokusai)",
+    "year": "1831경",
+    "collection": "여러 미술관 소장",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/%E3%80%8C%E5%AF%8C%E5%B6%BD%E4%B8%89%E5%8D%81%E5%85%AD%E6%99%AF_%E5%87%B1%E9%A2%A8%E5%BF%AB%E6%99%B4%E3%80%8D-South_Wind%2C_Clear_Sky_%28Gaif%C5%AB_kaisei%29%2C_also_known_as_Red_Fuji%2C_from_the_series_Thirty-six_Views_of_Mount_Fuji_%28Fugaku_sanj%C5%ABrokkei%29_MET_DP141062.jpg/960px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/%E3%80%8C%E5%AF%8C%E5%B6%BD%E4%B8%89%E5%8D%81%E5%85%AD%E6%99%AF_%E5%87%B1%E9%A2%A8%E5%BF%AB%E6%99%B4%E3%80%8D-South_Wind%2C_Clear_Sky_%28Gaif%C5%AB_kaisei%29%2C_also_known_as_Red_Fuji%2C_from_the_series_Thirty-six_Views_of_Mount_Fuji_%28Fugaku_sanj%C5%ABrokkei%29_MET_DP141062.jpg/500px-thumbnail.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC0",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:%E3%80%8C%E5%AF%8C%E5%B6%BD%E4%B8%89%E5%8D%81%E5%85%AD%E6%99%AF_%E5%87%B1%E9%A2%A8%E5%BF%AB%E6%99%B4%E3%80%8D-South_Wind,_Clear_Sky_(Gaif%C5%AB_kaisei),_also_known_as_Red_Fuji,_from_the_series_Thirty-six_Views_of_Mount_Fuji_(Fugaku_sanj%C5%ABrokkei)_MET_DP141062.jpg",
+    "credit": "가쓰시카 호쿠사이. 붉은 후지(개풍쾌청), 1831경. 여러 미술관 소장. 이미지: Wikimedia Commons, CC0",
+    "tags": {
+      "era": [
+        "에도"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "일본"
+  },
+  {
+    "presetId": "tb-115",
+    "title": "Sudden Shower over Shin-Ōhashi Bridge",
+    "titleKo": "오하시 다리의 소나기",
+    "artist": "우타가와 히로시게 (Utagawa Hiroshige)",
+    "year": "1857",
+    "collection": "여러 미술관 소장",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Utagawa_Hiroshige_-_Evening_Shower_at_Atake_and_the_Great_Bridge.jpg/960px-Utagawa_Hiroshige_-_Evening_Shower_at_Atake_and_the_Great_Bridge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Utagawa_Hiroshige_-_Evening_Shower_at_Atake_and_the_Great_Bridge.jpg/500px-Utagawa_Hiroshige_-_Evening_Shower_at_Atake_and_the_Great_Bridge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Utagawa_Hiroshige_-_Evening_Shower_at_Atake_and_the_Great_Bridge.jpg",
+    "credit": "우타가와 히로시게. 오하시 다리의 소나기, 1857. 여러 미술관 소장. 이미지: Wikimedia Commons, Public domain",
+    "tags": {
+      "era": [
+        "에도"
+      ],
+      "style": [],
+      "material": []
+    },
+    "region": "일본"
+  }
+]

@@ -8,7 +8,8 @@ import { normalizeCrop } from '../lib/crop.js'
 import { listArtworks, createArtwork, updateArtwork, deleteArtwork } from '../lib/store.js'
 import { callApi } from '../lib/api.js'
 import { createCropPicker } from './cropPicker.js'
-import { SAMPLE_ARTWORKS } from './sampleArtworks.js'
+import { renderPresetLibrary } from './presetLibrary.js'
+import { displayTitle } from '../lib/artwork.js'
 
 const THUMB = 500
 
@@ -23,13 +24,50 @@ export async function render(panel, ctx) {
   let artworks = []
   let filter = { text: '', mineOnly: false }
   let cropPicker = null
+  let view = 'mine' // 'mine'(내 작품 목록) | 'presets'(교과서 명화)
+
+  const viewSwitch = () => `
+    <div class="segmented view-switch" role="group" aria-label="보기">
+      <button type="button" class="btn" data-view-switch="mine" aria-pressed="${view === 'mine'}">내 작품 목록</button>
+      <button type="button" class="btn" data-view-switch="presets" aria-pressed="${view === 'presets'}">교과서 명화</button>
+    </div>`
+
+  function bindViewSwitch() {
+    panel.querySelectorAll('[data-view-switch]').forEach((b) =>
+      b.addEventListener('click', () => {
+        if (b.dataset.viewSwitch === view) return
+        view = b.dataset.viewSwitch
+        view === 'presets' ? showPresets() : showList()
+      }),
+    )
+  }
+
+  // ══ 교과서 명화 ══
+  async function showPresets() {
+    cropPicker?.destroy()
+    cropPicker = null
+    view = 'presets'
+    panel.innerHTML = `<h2>작품</h2>${viewSwitch()}<div data-presets></div>`
+    bindViewSwitch()
+    if (!artworks.length) artworks = await listArtworks().catch(() => [])
+    await renderPresetLibrary(panel.querySelector('[data-presets]'), ctx, {
+      myArtworks: artworks.filter((a) => a.ownerUid === ctx.user.uid),
+      onAdded: (artwork) => {
+        if (!artworks.some((a) => a.id === artwork.id)) artworks.unshift(artwork)
+        view = 'mine'
+        showEditor(artwork)
+      },
+    })
+  }
 
   // ══ 목록 ══
   async function showList() {
     cropPicker?.destroy()
     cropPicker = null
+    view = 'mine'
     panel.innerHTML = `
       <h2>작품</h2>
+      ${viewSwitch()}
       <p class="help">모든 선생님이 함께 보는 작품 라이브러리예요. 작품은 만든 선생님만 고칠 수 있어요.
         저작권이 끝났거나 공개 이용이 허락된 그림만 넣어 주세요 (국립중앙박물관 e뮤지엄, 메트로폴리탄·시카고 미술관 Open Access, 위키미디어 커먼즈).</p>
       <div class="toolbar">
@@ -37,7 +75,6 @@ export async function render(panel, ctx) {
         <input id="aw-search" type="search" placeholder="제목·작가·소장처로 찾기" value="${esc(filter.text)}" />
         <label class="check"><input type="checkbox" data-mine ${filter.mineOnly ? 'checked' : ''}> 내 작품만</label>
         <span class="toolbar__spacer"></span>
-        <button type="button" class="btn btn--ghost" data-samples>예시 작품 8점 넣기</button>
         <button type="button" class="btn btn--primary" data-new>+ 새 작품</button>
       </div>
       <div data-grid><p class="placeholder-text">불러오는 중이에요…</p></div>`
@@ -52,7 +89,7 @@ export async function render(panel, ctx) {
       drawGrid()
     })
     panel.querySelector('[data-new]').addEventListener('click', () => showEditor(null))
-    panel.querySelector('[data-samples]').addEventListener('click', addSamples)
+    bindViewSwitch()
     grid.addEventListener('click', (e) => {
       const tile = e.target.closest('[data-id]')
       if (tile) showEditor(artworks.find((a) => a.id === tile.dataset.id))
@@ -103,26 +140,6 @@ export async function render(panel, ctx) {
     }
   }
 
-  async function addSamples() {
-    const have = new Set(artworks.map((a) => a.imageUrl))
-    const todo = SAMPLE_ARTWORKS.filter((s) => !have.has(s.imageUrl))
-    if (!todo.length) return ctx.notify('예시 작품이 이미 모두 들어 있어요.')
-    if (!confirm(`예시 작품 ${todo.length}점을 내 작품으로 넣을까요?\n소개 글은 "검수 전"으로 들어가요. 원문과 대조한 뒤 검수 완료를 눌러 주세요.`)) return
-    try {
-      for (const { id, ...sample } of todo) {
-        await createArtwork(
-          { ...sample, intro: { ...sample.intro, reviewed: { g34: false, g56: false } } },
-          ctx.user.uid,
-        )
-      }
-      ctx.notify(`예시 작품 ${todo.length}점을 넣었어요.`)
-    } catch (err) {
-      console.error(err)
-      ctx.notify('작품을 넣지 못했어요. 교사 가입과 보안 규칙을 확인해 주세요.')
-    }
-    await showList()
-  }
-
   // ══ 추가 / 수정 / 보기 ══
   function showEditor(artwork) {
     const isNew = !artwork
@@ -138,6 +155,8 @@ export async function render(panel, ctx) {
         <h2>${isNew ? '새 작품' : mine ? '작품 고치기' : '작품 보기'}</h2>
       </div>
       ${mine ? '' : '<p class="notice">다른 선생님이 만든 작품이라 볼 수만 있어요. 반 설정에서 공개 작품으로 고를 수는 있어요.</p>'}
+      ${a.note ? `<p class="teacher-check">선생님 확인: ${esc(a.note)}</p>` : ''}
+      ${a.presetId ? `<p class="help">교과서 명화(${esc(a.presetId)})에서 가져온 작품이에요. 카드 영역, 루미 참고 메모, 소개 글을 채워 주세요.</p>` : ''}
 
       <form class="art-form" novalidate>
         <fieldset class="art-form__grid" ${mine ? '' : 'disabled'}>
@@ -155,8 +174,8 @@ export async function render(panel, ctx) {
 
           <div class="art-form__col">
             <div class="field-row">
-              <div class="field"><label for="aw-title">제목 <span class="req">*</span></label>
-                <input id="aw-title" name="title" type="text" maxlength="60" value="${esc(a.title ?? '')}" /></div>
+              <div class="field"><label for="aw-title">제목 <span class="req">*</span> <span class="sub">(한글, 학생에게 보여요)</span></label>
+                <input id="aw-title" name="title" type="text" maxlength="60" value="${esc(a.titleKo || a.title || '')}" /></div>
               <div class="field"><label for="aw-artist">작가 <span class="req">*</span></label>
                 <input id="aw-artist" name="artist" type="text" maxlength="40" value="${esc(a.artist ?? '')}" /></div>
             </div>
@@ -171,6 +190,12 @@ export async function render(panel, ctx) {
                 <input id="aw-license" name="license" type="text" maxlength="60" placeholder="예: Public Domain, CC0, 공공누리 제1유형" value="${esc(a.license ?? '')}" /></div>
               <div class="field"><label for="aw-source">출처 링크</label>
                 <input id="aw-source" name="sourceUrl" type="url" inputmode="url" placeholder="소장처·커먼즈 작품 페이지" value="${esc(a.sourceUrl ?? '')}" /></div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label for="aw-orig">원제목 <span class="sub">(선택)</span></label>
+                <input id="aw-orig" name="titleOriginal" type="text" maxlength="120" placeholder="예: The Starry Night" value="${esc(a.titleOriginal ?? '')}" /></div>
+              <div class="field"><label for="aw-credit">출처 표기 <span class="sub">(소개 글 단계에서 학생에게 보여요)</span></label>
+                <input id="aw-credit" name="credit" type="text" maxlength="300" placeholder="비우면 작가·제목·연도·소장처·라이선스로 만들어요" value="${esc(a.credit ?? '')}" /></div>
             </div>
 
             <div class="field">
@@ -304,6 +329,9 @@ export async function render(panel, ctx) {
       const v = (name) => f[name].value.trim()
       const data = {
         title: v('title'),
+        titleKo: v('title'), // 학생에게 보이는 한글 제목
+        titleOriginal: v('titleOriginal'),
+        credit: v('credit'),
         artist: v('artist'),
         year: v('year'),
         collection: v('collection'),

@@ -104,12 +104,31 @@ ${turnRule}
 }
 
 // 루미 답 검사: 문제가 있으면 false
-export function isSafeReply(reply, { phase, title, artist }) {
+// 첫 감상 전에 말하면 안 되는 낱말: 제목(한글·원제목), 작가 이름의 각 부분
+// 예) 작가 "김홍도 (Kim Hong-do)" → "김홍도", "Kim Hong-do"  /  제목 "씨름(단원 풍속도첩)" → "씨름(단원 풍속도첩)", "씨름"
+// ※ 작품 제목이 흔한 낱말(예: "봄", "춤")이면 2글자 미만은 건너뜀
+export function forbiddenNames({ title, titleKo, titleOriginal, artist }) {
+  const out = new Set();
+  for (const t of [title, titleKo, titleOriginal]) {
+    const s = String(t ?? '').trim();
+    if (!s) continue;
+    out.add(s);
+    const base = s.replace(/\s*\(.*\)\s*$/, '').trim(); // 괄호 앞부분
+    if (base) out.add(base);
+  }
+  for (const part of String(artist ?? '').split(/[()·,&/]|\band\b/)) {
+    const s = part.trim().replace(/\s*(전칭|attr\.?)$/i, '').trim();
+    if (s && !/^(작자 미상|unknown)/i.test(s)) out.add(s);
+  }
+  return [...out].filter((s) => s.length >= 2);
+}
+
+export function isSafeReply(reply, { phase, ...artwork }) {
   if (!reply || reply.length > 150) return false;
   if (/정답|틀렸|잘했|훌륭|점수/.test(reply)) return false;
   if (phase === 'first') {
-    if (title && title.length >= 2 && reply.includes(title)) return false;
-    if (artist && artist.length >= 2 && reply.includes(artist)) return false;
+    const lower = reply.toLowerCase();
+    if (forbiddenNames(artwork).some((name) => lower.includes(name.toLowerCase()))) return false;
   }
   return true;
 }

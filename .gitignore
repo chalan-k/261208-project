@@ -34,3 +34,4 @@ service-account.json
 *.njsproj
 *.sln
 *.sw?
+scripts/.textbook-cache.json

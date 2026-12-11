@@ -922,3 +922,14 @@ button.pin {
   .card-grid { min-height: 0; }
   .essay { min-height: 110px; }
 }
+
+/* ⑤ 출처 표기 (늘 보임) */
+.credit-line {
+  padding: 8px 12px;
+  font-size: 15px;
+  color: var(--text-muted);
+  background: var(--bg);
+  border-left: 3px solid var(--line);
+  border-radius: 4px;
+  word-break: break-all;
+}

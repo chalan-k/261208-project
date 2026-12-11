@@ -1,8 +1,11 @@
 // ⑤ 작품 소개 글 읽기
 // - 반 학년 수준(3~4 / 5~6)의 소개 글 + 제목·작가·연도·소장처·라이선스·출처
 // - 교사가 검수한 소개 글만 보여 줌
+// - 출처 표기(credit)와 출처 링크는 소개 글 검수 여부와 상관없이 늘 보여 줌 (저작권·이용 조건 표시)
+// - 제목은 한글 제목(titleKo)
 // - 끝까지 내려야 다음 버튼이 눌러짐, 읽은 시간(introReadMs) 기록 (다른 탭에 있던 시간은 빼고)
 import { esc, paragraphs } from '../lib/dom.js'
+import { displayTitle, creditLine } from '../lib/artwork.js'
 
 export function introFor(artwork, gradeLevel) {
   const key = gradeLevel >= 5 ? 'g56' : 'g34'
@@ -20,18 +23,21 @@ export function mount(ctx) {
   activity.innerHTML = `
     <div class="read-scroll" tabindex="0" aria-label="작품 소개 글">
       <h2 tabindex="-1">⑤ 작품 소개 글</h2>
-      <p class="art-title">「${esc(artwork.title)}」</p>
+      <p class="art-title">「${esc(displayTitle(artwork))}」</p>
       <dl class="art-meta">
         <div><dt>작가</dt><dd>${esc(artwork.artist)}</dd></div>
         ${
           intro.reviewed
             ? `<div><dt>연도</dt><dd>${esc(artwork.year)}</dd></div>
                <div><dt>소장처</dt><dd>${esc(artwork.collection)}</dd></div>
-               <div><dt>라이선스</dt><dd>${esc(artwork.license)}</dd></div>
-               <div><dt>출처</dt><dd><a href="${esc(artwork.sourceUrl)}" target="_blank" rel="noopener noreferrer">원본 보기 ↗</a></dd></div>`
+               <div><dt>라이선스</dt><dd>${esc(artwork.license)}</dd></div>`
             : ''
         }
+        <div><dt>출처</dt><dd>${
+          artwork.sourceUrl ? `<a href="${esc(artwork.sourceUrl)}" target="_blank" rel="noopener noreferrer">원본 보기 ↗</a>` : '—'
+        }</dd></div>
       </dl>
+      <p class="credit-line"><span class="visually-hidden">출처 표기: </span>${esc(creditLine(artwork))}</p>
       ${
         intro.reviewed
           ? `<div class="intro-text">${paragraphs(intro.text)}</div>`

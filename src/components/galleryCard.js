@@ -2,6 +2,7 @@
 import { esc } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { splitSentences } from '../lib/metrics.js'
+import { displayTitle } from '../lib/artwork.js'
 
 /** 반 설정(nameDisplay)에 따른 이름: 별명 / 번호 / 표시 안 함 */
 export function displayName(item, nameDisplay) {
@@ -40,7 +41,7 @@ function sentencesHtml(text, pickable) {
  * @param opts.actions 카드 아래에 넣을 버튼 HTML
  */
 export function galleryCardHtml(item, { artwork, name, showTitle, mine, pickable, actions = '' }) {
-  const title = artwork && showTitle ? `「${esc(artwork.title)}」 ${esc(artwork.artist)}` : '그림'
+  const title = artwork && showTitle ? `「${esc(displayTitle(artwork))}」 ${esc(artwork.artist)}` : '그림'
   return `
     <article class="g-card ${item.hidden ? 'is-hidden' : ''} ${mine ? 'is-mine' : ''}" data-id="${esc(item.id)}" data-artwork="${esc(item.artworkId)}">
       ${artwork ? `<img class="g-card__img" src="${esc(sizedImage(artwork.imageUrl, 500))}" alt="${esc(title)}" loading="lazy">` : ''}

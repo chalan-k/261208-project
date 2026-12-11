@@ -4,6 +4,7 @@
 import { esc, paragraphs } from '../lib/dom.js'
 import * as store from '../lib/store.js'
 import { addedPart } from './writeFinal.js'
+import { displayTitle } from '../lib/artwork.js'
 
 export function mount(ctx) {
   const { activity, session, artwork, cls, student } = ctx
@@ -13,7 +14,7 @@ export function mount(ctx) {
   activity.innerHTML = `
     <h2 tabindex="-1">⑦ 감상문 완성!</h2>
     <p class="activity__lead">🎉 그림 속 근거를 찾아 쓴 나만의 감상문이에요.</p>
-    <p class="art-title art-title--small">「${esc(artwork.title)}」 ${esc(artwork.artist)}</p>
+    <p class="art-title art-title--small">「${esc(displayTitle(artwork))}」 ${esc(artwork.artist)}</p>
     <article class="final-essay" aria-label="완성한 감상문">
       <div class="final-essay__first">${paragraphs(first)}</div>
       ${added ? `<div class="final-essay__added">${paragraphs(added)}</div>` : ''}

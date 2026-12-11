@@ -72,14 +72,12 @@ export async function listStudents(classCode) {
   return snap.docs.map((d) => ({ uid: d.id, ...d.data() })).sort((a, b) => a.number - b.number)
 }
 
-/** 교사: 학생 사용 중지 / 다시 사용 */
-export async function setStudentActive(studentUid, active) {
-  await updateDoc(doc(db(), 'students', studentUid), { active })
-}
-
 // ══ 작품 라이브러리 (모든 교사가 함께 봄, 만든 교사만 수정) ══
 
-const ARTWORK_FIELDS = ['title', 'artist', 'year', 'collection', 'imageUrl', 'license', 'sourceUrl', 'cardCrop', 'aiContext', 'intro']
+const ARTWORK_FIELDS = [
+  'title', 'titleKo', 'titleOriginal', 'artist', 'year', 'collection', 'imageUrl', 'thumbUrl', 'license', 'sourceUrl', 'credit',
+  'cardCrop', 'aiContext', 'intro', 'presetId', 'tags', 'region', 'note',
+]
 
 function pickArtworkFields(data) {
   return Object.fromEntries(ARTWORK_FIELDS.filter((k) => k in data).map((k) => [k, data[k]]))

@@ -4,6 +4,10 @@
 //   action: "createStudents" { classCode, count }          → 번호 1~count 학생 만들기 (이미 있는 번호는 건너뜀)
 //   action: "resetPin"       { classCode, number }         → 비밀번호를 1234로 되돌리기
 //   action: "unlock"         { classCode, number }         → 잠금 풀기
+//   action: "bulk"           { classCode, numbers: [1, 2, 5…], op } → 여러 학생 한꺼번에 (최대 40명, batch 한 번에 저장)
+//        op: "resetPin"(1234로 되돌리기) | "unlock"(잠금 풀기) | "disable"(사용 중지) | "enable"(사용 다시 허용)
+//        응답: { done: 처리한 인원, skipped: [없는 번호] }
+// 잠김 표시: studentSecrets는 브라우저가 못 읽으므로 students 문서에 locked / lockedUntil을 함께 기록 (서버만 씀)
 // 처음 비밀번호는 모두 1234(DEFAULT_PIN) + mustChangePin: true → 학생이 처음 들어올 때 새로 만듦(/api/student-pin)
 // students 문서의 pinChanged(false/true)로 교사 화면에 "아직 1234 / 비밀번호 바꿈"을 보여 줌 (서버만 씀)
 // 필요한 환경 변수: TEACHER_INVITE_CODE
@@ -41,6 +45,26 @@ function studentNumber(value) {
   const n = Number(value);
   if (!Number.isInteger(n) || n < 1 || n > 40) throw new HttpError(400, '번호를 확인해 주세요.');
   return n;
+}
+
+// ── 학생 한 명에 대한 작업을 batch에 담기 (한 명 작업과 일괄 작업이 같은 코드를 씀)
+const BULK_OPS = ['resetPin', 'unlock', 'disable', 'enable'];
+const UNLOCKED = { locked: false, lockedUntil: null };
+
+function addStudentOp(batch, op, studentRef) {
+  const secretRef = db.doc(`studentSecrets/${studentRef.id}`);
+  if (op === 'resetPin') {
+    // 비밀번호 1234로 되돌리기 → 다음에 들어올 때 새 비밀번호를 다시 만듦 (잠금도 풀림)
+    batch.set(secretRef, secretFor(newPin(), { mustChangePin: true }));
+    batch.update(studentRef, { pinChanged: false, ...UNLOCKED });
+  } else if (op === 'unlock') {
+    batch.set(secretRef, { failedCount: 0, lockedUntil: null }, { merge: true });
+    batch.update(studentRef, UNLOCKED);
+  } else if (op === 'disable') {
+    batch.update(studentRef, { active: false });
+  } else if (op === 'enable') {
+    batch.update(studentRef, { active: true });
+  }
 }
 
 export default handler(async (req, body) => {
@@ -94,24 +118,38 @@ export default handler(async (req, body) => {
     return { classCode, created }; // 이미 있던 번호는 created에 없음
   }
 
+  if (action === 'bulk') {
+    const op = String(body.op || '');
+    if (!BULK_OPS.includes(op)) throw new HttpError(400, '알 수 없는 작업이에요.');
+    if (!Array.isArray(body.numbers) || !body.numbers.length) throw new HttpError(400, '학생을 골라 주세요.');
+    const numbers = [...new Set(body.numbers.map(studentNumber))].sort((a, b) => a - b);
+    if (numbers.length > 40) throw new HttpError(400, '한 번에 40명까지 할 수 있어요.');
+
+    // 번호로 문서 ID를 만들기 때문에 다른 반 학생은 애초에 고를 수 없음 + classCode도 한 번 더 확인
+    const refs = numbers.map((n) => db.doc(`students/${studentUid(classCode, n)}`));
+    const snaps = await db.getAll(...refs);
+    const batch = db.batch();
+    const skipped = [];
+    let done = 0;
+    snaps.forEach((snap, i) => {
+      if (!snap.exists || snap.get('classCode') !== classCode) return skipped.push(numbers[i]);
+      addStudentOp(batch, op, snap.ref);
+      done++;
+    });
+    if (done) await batch.commit(); // 최대 40명 × 2건 = 80건 (batch 한도 500건 안)
+    return { done, skipped };
+  }
+
   const number = studentNumber(body.number);
   const uid = studentUid(classCode, number);
   const studentSnap = await db.doc(`students/${uid}`).get();
   if (!studentSnap.exists) throw new HttpError(404, '그 번호의 학생이 없어요.');
 
-  if (action === 'resetPin') {
-    // 비밀번호 1234로 되돌리기 → 다음에 들어올 때 새 비밀번호를 다시 만듦 (잠금도 풀림)
-    const pin = newPin();
+  if (action === 'resetPin' || action === 'unlock') {
     const batch = db.batch();
-    batch.set(db.doc(`studentSecrets/${uid}`), secretFor(pin, { mustChangePin: true }));
-    batch.update(studentSnap.ref, { pinChanged: false });
+    addStudentOp(batch, action, studentSnap.ref);
     await batch.commit();
-    return { classCode, number, pin };
-  }
-
-  if (action === 'unlock') {
-    await db.doc(`studentSecrets/${uid}`).set({ failedCount: 0, lockedUntil: null }, { merge: true });
-    return { ok: true };
+    return action === 'resetPin' ? { classCode, number, pin: newPin() } : { ok: true };
   }
 
   throw new HttpError(400, '알 수 없는 작업이에요.');
