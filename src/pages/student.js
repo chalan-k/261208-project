@@ -2,7 +2,7 @@
 // - 홈: 이어 하기 / 새 감상 시작 / 우리 반 갤러리 / 나의 감상 돌아보기
 // - 감상 활동(① 고르기 ~ ⑦ 갤러리): 세션 status에 따라 단계 화면을 바꿔 끼움. 각 단계는 src/student/*.js의 mount(ctx)
 // - 세션은 Firestore sessions/{id} (docs/데이터구조.md)
-//   · 학생 입력(핀·확대 횟수·첫 감상·완성 감상 등)은 2초 뒤 자동 저장 (끊기면 이 기기에 보관했다가 다시 저장)
+//   · 학생 입력(표시·확대 횟수·첫 감상·완성 감상 등)은 2초 뒤 자동 저장 (끊기면 이 기기에 보관했다가 다시 저장)
 //   · 루미 대화(chat, turnCount, readyToWrite, flagged)는 서버 함수만 씀 → 여기서는 onSnapshot으로 읽기만
 import '../styles/base.css'
 import '../styles/student.css'
@@ -11,6 +11,7 @@ import * as store from '../lib/store.js'
 import { applyPatch } from '../lib/patch.js'
 import { createAutosave } from '../lib/autosave.js'
 import { sizedImage } from '../lib/image.js'
+import { sessionMarks } from '../lib/marks.js'
 import { createZoomViewer } from '../components/zoomViewer.js'
 import { setStep } from '../components/stepper.js'
 import { initTopbar } from '../components/topbar.js'
@@ -156,7 +157,7 @@ async function startSession(artworkId, chooseMethod) {
       artworkId,
       chooseMethod,
       status: 'looking',
-      pins: [],
+      marks: [],
       zoomCount: 0,
       firstEssay: '',
       finalEssay: '',
@@ -200,8 +201,8 @@ async function ensureViewer() {
     fallbackSrc: sizedImage(ctx.artwork.imageUrl, 1280),
     alt: '내가 고른 그림', // 첫 감상 전에는 제목을 알리지 않음
     onZoomIn: () => save({ zoomCount: (ctx.session.zoomCount ?? 0) + 1 }),
-    onPlace: (ratio) => ctx.onPlace?.(ratio),
-    onPinTap: (id) => ctx.onPinTap?.(id),
+    onDraw: (points) => ctx.onDraw?.(points),
+    onMarkTap: (id) => ctx.onMarkTap?.(id),
   })
   viewerArtworkId = ctx.session.artworkId
 }
@@ -209,8 +210,8 @@ async function ensureViewer() {
 function clearStep() {
   cleanup?.()
   cleanup = null
-  ctx.onPlace = null
-  ctx.onPinTap = null
+  ctx.onDraw = null
+  ctx.onMarkTap = null
   ctx.onSessionUpdate = null
 }
 
@@ -235,8 +236,8 @@ async function doRenderActivity() {
   } else {
     el.art.classList.remove('panel--cards')
     await ensureViewer()
-    viewer.setPins(ctx.session.pins ?? [])
-    viewer.setPinsEditable(false)
+    viewer.setMarksEditable(false)
+    viewer.setMarks(sessionMarks(ctx.session, viewer.aspect()))
   }
   ctx.viewer = viewer
 
@@ -370,8 +371,8 @@ async function init() {
       await renderHome()
     },
     notify,
-    onPlace: null,
-    onPinTap: null,
+    onDraw: null,
+    onMarkTap: null,
     onSessionUpdate: null,
   }
   // 위 막대: 로고 → 홈(활동 중이면 저장 + 확인), 오른쪽 위 "3번 별명 | 끝내기"

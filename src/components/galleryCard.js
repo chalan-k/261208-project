@@ -3,6 +3,7 @@ import { esc } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { splitSentences } from '../lib/metrics.js'
 import { displayTitle } from '../lib/artwork.js'
+import { markedImageHtml } from './markLayer.js'
 
 /** 반 설정(nameDisplay)에 따른 이름: 별명 / 번호 / 표시 안 함 */
 export function displayName(item, nameDisplay) {
@@ -32,7 +33,8 @@ function sentencesHtml(text, pickable) {
 }
 
 /**
- * @param item gallery 문서 ({ id, number, nickname, artworkId, finalEssay, hidden, revisedAt })
+ * @param item gallery 문서 ({ id, number, nickname, artworkId, finalEssay, marks, hidden, revisedAt })
+ * 그림 위 표시는 그린 뒤 bindMarkedImages(목록)로 위치를 맞춤
  * @param opts.artwork 작품 문서 (없으면 그림 없이)
  * @param opts.name 보여 줄 이름
  * @param opts.showTitle 작품 제목을 보여 줄지 (학생: 자기가 감상한 작품만)
@@ -44,7 +46,7 @@ export function galleryCardHtml(item, { artwork, name, showTitle, mine, pickable
   const title = artwork && showTitle ? `「${esc(displayTitle(artwork))}」 ${esc(artwork.artist)}` : '그림'
   return `
     <article class="g-card ${item.hidden ? 'is-hidden' : ''} ${mine ? 'is-mine' : ''}" data-id="${esc(item.id)}" data-artwork="${esc(item.artworkId)}">
-      ${artwork ? `<img class="g-card__img" src="${esc(sizedImage(artwork.imageUrl, 500))}" alt="${esc(title)}" loading="lazy">` : ''}
+      ${artwork ? markedImageHtml({ src: sizedImage(artwork.imageUrl, 500), alt: title, marks: item.marks, className: 'g-card__img' }) : ''}
       <div class="g-card__body">
         <p class="g-card__meta">
           <span class="g-card__name">${esc(name)}${mine ? ' (나)' : ''}</span>

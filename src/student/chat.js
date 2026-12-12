@@ -1,16 +1,17 @@
 // ③ 루미와 이야기
-// - 대화는 /api/lumi-chat (phase "first"). 대화 시작은 ② 자세히 보기에서 핀 3개 이상일 때 함
+// - 대화는 /api/lumi-chat (phase "first"). 대화 시작은 ② 자세히 보기에서 메모를 적은 표시가 3개 이상일 때 함
 // - 학생 말이 minTurns(기본 3) 이상이면 "첫 감상 쓰러 가기" 버튼이 눌러짐, 루미가 준비됨(readyToWrite)이라 하면 반짝임
 // - maxTurns(기본 7)가 되면(done) 루미가 마무리하고 입력을 닫은 뒤 첫 감상으로 안내
-// - 자주 쓰는 말 버튼은 바로 보내고, 핀 메모 버튼은 입력창 커서 위치에 넣음
+// - 자주 쓰는 말 버튼은 바로 보내고, 표시 메모 버튼은 입력창 커서 위치에 넣음
 import { createLumiChat, renderChatItems } from '../components/lumiChat.js'
+import { sessionMarks, noteMarks } from '../lib/marks.js'
 
 export { renderChatItems }
 
 export function mount(ctx) {
   const { activity, cls } = ctx
   const { minTurns, maxTurns } = { minTurns: 3, maxTurns: 7, ...cls.lumi }
-  const memoPins = (ctx.session.pins ?? []).filter((p) => p.memo)
+  const marked = noteMarks(sessionMarks(ctx.session))
 
   activity.classList.add('activity--chat')
   activity.innerHTML = `
@@ -36,7 +37,7 @@ export function mount(ctx) {
       { say: '잘 모르겠어', icon: '🤔' },
       { say: '다시 볼게', icon: '👀' },
     ],
-    inserts: memoPins.map((p) => ({ text: p.memo, label: `📍 ${p.memo}` })),
+    inserts: marked.map((m) => ({ text: m.note, label: `✏️ ${m.note}` })),
     onChange: ({ turn, ended, busy }) => {
       count.textContent = `나눈 말 ${turn} / ${maxTurns}`
       goBtn.disabled = busy || turn < minTurns

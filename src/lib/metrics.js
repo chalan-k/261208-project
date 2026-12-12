@@ -30,24 +30,34 @@ export function findArtTerms(text = '') {
   return ART_TERMS.filter(t => clean.includes(t))
 }
 
-// 근거 문장: 이유 연결 표현이 있고, 그림 속을 가리키는 말(미술 용어·위치·핀 메모 낱말)이 함께 있는 문장
-export function countEvidenceSentences(text = '', pins = []) {
-  const pinWords = pins.flatMap(p => (p.memo || '').split(/\s+/)).filter(w => w.length >= 2)
+// 표시(sessions.marks)의 메모. 예전 기록의 핀(pins, memo)도 그대로 받음
+const noteOf = m => String(m?.note ?? m?.memo ?? '').trim()
+
+// 근거 문장: 이유 연결 표현이 있고, 그림 속을 가리키는 말(미술 용어·위치·표시 메모 낱말)이 함께 있는 문장
+// marks: 표시 배열 (src/lib/marks.js의 sessionMarks(session) — 예전 세션은 pins를 표시로 바꾼 것)
+export function countEvidenceSentences(text = '', marks = []) {
+  const markWords = marks.flatMap(m => noteOf(m).split(/\s+/)).filter(w => w.length >= 2)
   return splitSentences(text).filter(s => {
     const hasReason = REASON_MARKERS.some(m => s.includes(m))
-    const pointsAtPicture = findArtTerms(s).length > 0 || pinWords.some(w => s.includes(w))
+    const pointsAtPicture = findArtTerms(s).length > 0 || markWords.some(w => s.includes(w))
     return hasReason && pointsAtPicture
   }).length
 }
 
-export function computeMetrics(text, pins = []) {
+// markCount = 메모를 적은 표시 수 (예전 이름 pinCount → 예전 기록은 metricMarkCount로 읽음)
+export function computeMetrics(text, marks = []) {
   const artTerms = findArtTerms(text)
   return {
-    pinCount: pins.filter(p => p.memo).length,
-    evidenceSentences: countEvidenceSentences(text, pins),
+    markCount: marks.filter(m => noteOf(m)).length,
+    evidenceSentences: countEvidenceSentences(text, marks),
     artTerms,
     artTermCount: artTerms.length,
   }
+}
+
+/** 저장된 지표의 표시 수 (예전 기록은 pinCount) */
+export function metricMarkCount(m) {
+  return m?.markCount ?? m?.pinCount ?? 0
 }
 
 // 완성 감상에서 첫 감상에 없던 문장

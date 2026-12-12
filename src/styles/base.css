@@ -354,3 +354,127 @@ a { color: var(--primary-strong); }
   --n-note-ink: #8a5d00;  /* "선생님 확인" 노란 글씨 */
   --n-note-bg: #fff8db;
 }
+
+/* ══ 그림 위 표시 (src/components/markLayer.js) ══
+   학생이 둘러 그린 구역: 안쪽 검정 15%, 테두리 2px(+ 흰 테두리로 어떤 그림 위에서도 보이게), 번호 동그라미 */
+.marked {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+/* 고정 비율 칸 + contain: 칸 안의 실제 그림 자리는 markLayer.js가 계산 */
+.marked:not(.marked--natural) .marked__img {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: inherit;
+  object-fit: contain;
+}
+/* 그림 크기에 딱 맞는 틀 (교사 학생 기록 보기) */
+.marked--natural {
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+}
+.marked--natural .marked__img {
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+  width: auto;
+  height: auto;
+}
+.mark-layer {
+  position: absolute;
+  pointer-events: none;
+}
+.mark-layer[hidden] { display: none; }
+.marks-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.mark-halo {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.mark-shape {
+  fill: rgba(0, 0, 0, 0.15);
+  stroke: var(--primary);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+}
+.mark-halo.is-selected { stroke-width: 6px; }
+.mark-shape.is-selected {
+  fill: rgba(0, 0, 0, 0.3);
+  stroke: var(--focus);
+  stroke-width: 3px;
+}
+.marks-svg--thin .mark-halo { stroke-width: 3px; }
+.marks-svg--thin .mark-shape {
+  fill: rgba(0, 0, 0, 0.08);
+  stroke-width: 1.5px;
+}
+.mark-live {
+  fill: none;
+  stroke: var(--primary);
+  stroke-width: 3px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.mark-num {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+  background: var(--primary);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+button.mark-num {
+  width: 34px;
+  height: 34px;
+  font-size: 17px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누르기 쉬운 크기 */
+.mark-num.is-empty {
+  color: var(--primary-strong);
+  background: #fff;
+  border-color: var(--primary);
+  border-style: dashed;
+}
+.mark-num.is-selected {
+  width: 40px;
+  height: 40px;
+  background: var(--focus);
+  border-style: solid;
+  border-color: #fff;
+  color: #fff;
+}
+/* 작은 그림(카드·목록) 위 번호 */
+.mark-layer .mark-num {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  border-width: 1.5px;
+}

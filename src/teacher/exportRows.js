@@ -4,6 +4,7 @@
 // - 단계별 소요 시간은 초 단위로 각 열
 // - 마지막에 평가(상/중/하) 빈 열
 import { computeMetrics } from '../lib/metrics.js'
+import { sessionMarks, noteMarks } from '../lib/marks.js'
 
 const ms = (ts) => ts?.toMillis?.() ?? (typeof ts === 'number' ? ts : null)
 const seconds = (from, to) => {
@@ -31,7 +32,7 @@ const STEP_COLUMNS = [
 export function exportHeader({ withNickname }) {
   return [
     '세션ID', '반코드', '학년수준', '번호', ...(withNickname ? ['별명'] : []), '날짜', '작품ID', '작품제목', '선택방식',
-    '핀수', '핀메모', '확대횟수', '대화턴수', '대화전체(JSON)', '학생반응유형들',
+    '표시수', '표시메모', '확대횟수', '대화턴수', '대화전체(JSON)', '학생반응유형들',
     '첫감상', '완성감상', '추가된문장',
     '첫감상_근거문장수', '완성_근거문장수', '첫감상_미술용어', '완성_미술용어',
     '고쳐쓰기횟수', '최종고친글',
@@ -42,10 +43,11 @@ export function exportHeader({ withNickname }) {
 
 /** @param s 세션 문서, @param opts { artworkTitle, nickname, withNickname } */
 export function exportRow(s, { artworkTitle = '', nickname = '', withNickname = false } = {}) {
-  const pins = s.pins ?? []
-  const memoPins = pins.filter((p) => p.memo)
-  const m1 = s.metrics?.first ?? (s.firstEssay ? computeMetrics(s.firstEssay, pins) : null)
-  const m2 = s.metrics?.final ?? (s.status === 'done' && s.finalEssay ? computeMetrics(s.finalEssay, pins) : null)
+  // 표시 (예전 세션의 핀도 표시로 바꿔 읽음). 표시메모는 "메모(위치)"
+  const marks = sessionMarks(s)
+  const noted = noteMarks(marks)
+  const m1 = s.metrics?.first ?? (s.firstEssay ? computeMetrics(s.firstEssay, marks) : null)
+  const m2 = s.metrics?.final ?? (s.status === 'done' && s.finalEssay ? computeMetrics(s.finalEssay, marks) : null)
   const chat = (s.chat ?? []).map((c) => ({
     role: c.role, phase: c.phase, text: c.text,
     ...(c.stage ? { stage: c.stage } : {}),
@@ -62,7 +64,7 @@ export function exportRow(s, { artworkTitle = '', nickname = '', withNickname = 
   return [
     s.id, s.classCode, s.gradeLevel ?? '', s.number ?? '', ...(withNickname ? [nickname] : []),
     dateText(t.startedAt ?? s.updatedAt), s.artworkId ?? '', artworkTitle, s.chooseMethod ?? '',
-    memoPins.length, memoPins.map((p) => p.memo).join(' | '), s.zoomCount ?? 0,
+    noted.length, noted.map((m) => `${m.note.trim()}(${m.place})`).join(' | '), s.zoomCount ?? 0,
     (s.turnCount?.first ?? 0) + (s.turnCount?.connect ?? 0), chat, responseTypes.join('|'),
     s.firstEssay ?? '', s.status === 'done' ? (s.finalEssay ?? '') : '', (s.addedSentences ?? []).join(' | '),
     m1?.evidenceSentences ?? '', m2?.evidenceSentences ?? '', (m1?.artTerms ?? []).join(', '), (m2?.artTerms ?? []).join(', '),

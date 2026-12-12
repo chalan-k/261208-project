@@ -4,37 +4,39 @@
 // - 인터넷·서버 오류가 나도 오류 문구 대신 루미의 예비 질문을 보여 줌 (기록되지 않는 화면용 말)
 import { esc, insertAtCursor } from '../lib/dom.js'
 import { lumiSend } from '../lib/lumi.js'
+import { sessionMarks } from '../lib/marks.js'
+import { fixJosa } from '../lib/josa.js'
 
-// 오류 때 화면에만 보여 주는 예비 질문 (서버 prompts.mjs의 FALLBACK과 같은 결: 핀 메모를 넣어 만듦)
-// 핀은 이미 꽂았으므로 "무엇이 보여?"는 묻지 않음
+// 오류 때 화면에만 보여 주는 예비 질문 (서버 prompts.mjs의 FALLBACK과 같은 결: 표시 메모를 넣어 만듦)
+// 학생이 이미 표시하고 메모했으므로 "무엇이 보여?"는 묻지 않음
 const LOCAL_FALLBACK = {
   first: [
-    "'{pin}'을(를) 보면 어떤 느낌이 들어?",
-    "'{pin}'은(는) 어떤 색이야? 그 색 때문에 어떤 느낌이 들어?",
-    "'{pin}' 쪽에서는 무슨 일이 일어나고 있을 것 같아?",
-    "'{pin}'의 모양은 어때?",
+    "'{mark}'을(를) 보면 어떤 느낌이 들어?",
+    "'{mark}'을(를) 보고 그렇게 느낀 까닭은 뭐야? 어떤 색이나 모양 때문이야?",
+    "'{mark}' 쪽에서는 무슨 일이 일어나고 있을 것 같아?",
+    "'{mark}'의 모양은 어때?",
   ],
   connect: [
-    "알고 다시 보니 '{pin}'이(가) 어떻게 달라 보여?",
+    "알고 다시 보니 '{mark}'이(가) 어떻게 달라 보여?",
     '알게 된 내용을 그림의 어디에서 확인할 수 있을까?',
   ],
 }
-const NO_PIN = '그림에서 가장 눈길이 가는 곳을 보면 어떤 느낌이 들어?'
+const NO_MARK = '그림에서 가장 눈길이 가는 곳을 보면 어떤 느낌이 들어?'
 
-/** n번째 화면용 예비 질문 (핀을 돌아가며, 이미 보인 루미 말은 피함) */
-function localFallback(phase, pins, n, used) {
+/** n번째 화면용 예비 질문 (표시를 돌아가며, 이미 보인 루미 말은 피함) */
+function localFallback(phase, marks, n, used) {
   const list = LOCAL_FALLBACK[phase] ?? LOCAL_FALLBACK.first
-  const labels = (pins ?? [])
-    .map((p) => String(p.memo ?? '').replace(/['"‘’“”`]/g, '').replace(/\s+/g, ' ').trim())
+  const labels = (marks ?? [])
+    .map((m) => String(m.note ?? '').replace(/['"‘’“”`]/g, '').replace(/\s+/g, ' ').trim())
     .filter(Boolean)
     .map((s) => (s.length > 12 ? `${s.slice(0, 12)}…` : s))
   const candidates = []
   for (let k = 0; k < list.length * Math.max(1, labels.length); k++) {
     const t = list[(n + k) % list.length]
-    if (!t.includes('{pin}')) candidates.push(t)
-    else if (labels.length) candidates.push(t.replaceAll('{pin}', labels[(n + k) % labels.length]))
+    if (!t.includes('{mark}')) candidates.push(t)
+    else if (labels.length) candidates.push(fixJosa(t.replaceAll('{mark}', labels[(n + k) % labels.length])))
   }
-  return candidates.find((t) => !used.includes(t)) ?? candidates[0] ?? NO_PIN
+  return candidates.find((t) => !used.includes(t)) ?? candidates[0] ?? NO_MARK
 }
 
 const lumiItem = (text, extra = '') =>
@@ -55,7 +57,7 @@ export function renderChatItems(chat, phase) {
  * @param opts.phase 'first' | 'connect'
  * @param opts.maxTurns 학생이 말할 수 있는 최대 횟수
  * @param opts.quick 바로 보내는 말 [{ say, icon }]
- * @param opts.inserts 입력창에 넣는 말 [{ text, label }] (핀 메모)
+ * @param opts.inserts 입력창에 넣는 말 [{ text, label }] (표시 메모)
  * @param opts.onChange ({ turn, ended, busy }) 상태가 바뀔 때
  */
 export function createLumiChat(host, ctx, { phase, maxTurns, quick = [], inserts = [], placeholder, opening, onChange }) {
@@ -71,7 +73,7 @@ export function createLumiChat(host, ctx, { phase, maxTurns, quick = [], inserts
       quick.length || inserts.length
         ? `<div class="chips" role="group" aria-label="눌러서 말하기">
             ${quick.map((q) => `<button type="button" class="chip" data-say="${esc(q.say)}">${q.icon ?? ''} ${esc(q.say)}</button>`).join('')}
-            ${inserts.map((p) => `<button type="button" class="chip chip--pin" data-insert="${esc(p.text)}" aria-label="입력창에 넣기: ${esc(p.text)}">${esc(p.label)}</button>`).join('')}
+            ${inserts.map((p) => `<button type="button" class="chip chip--mark" data-insert="${esc(p.text)}" aria-label="입력창에 넣기: ${esc(p.text)}">${esc(p.label)}</button>`).join('')}
           </div>`
         : ''
     }
@@ -135,7 +137,7 @@ export function createLumiChat(host, ctx, { phase, maxTurns, quick = [], inserts
         ...(ctx.session.chat ?? []).filter((m) => m.role === 'lumi' && m.phase === phase).map((m) => m.text),
         ...localUsed,
       ]
-      reply = localFallback(phase, ctx.session.pins, fallbackIndex++, used)
+      reply = localFallback(phase, sessionMarks(ctx.session), fallbackIndex++, used)
       localUsed.push(reply)
       local.push(meItem(message), lumiItem(esc(reply)))
       input.value = ''

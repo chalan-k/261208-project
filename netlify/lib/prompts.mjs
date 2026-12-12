@@ -1,15 +1,19 @@
 // netlify/lib/prompts.mjs
 // 루미 프롬프트 (docs/루미_프롬프트.md와 같은 내용). 루미 말투를 고칠 때는 여기를 고치세요.
 //
-// v2 (2026-12-11) 대화를 핀에서 시작
-// - 학생은 이미 핀을 3개 이상 꽂고 메모했으므로 "무엇이 보여?"는 다시 묻지 않음 (핀 = 기술 단계는 끝남)
-// - 첫 말은 AI 없이 서버가 핀 메모로 만듦: "'웃는 아이'에 핀을 꽂았구나. 그걸 보니 어떤 느낌이나 생각이 들어?"
-// - 대화 순서: 해석(느낌·생각) → 분석(그 느낌의 근거: 색·모양·위치) → 다른 핀 / 핀끼리 잇기 → 판단
-// - "잘 모르겠어"(unsure)는 핀 하나 + 느낌 고르기 + 문장 틀, 뜻 없는 말(nonsense)은 서버가 먼저 거름
-// - 예비 질문도 핀 메모를 넣어 만들고, 이번 세션에서 루미가 이미 한 말은 다시 쓰지 않음
+// v2 (2026-12-11) 대화를 학생이 표시한 곳에서 시작
+// - 학생은 이미 표시를 3개 이상 하고 메모했으므로 "무엇이 보여?"는 다시 묻지 않음 (표시 = 기술 단계는 끝남)
+// - 첫 말은 AI 없이 서버가 표시 메모와 위치로 만듦: "왼쪽 위에 '어두운 하늘'을 표시했네. 그걸 보니 어떤 느낌이 들어?"
+// - 대화 순서: 해석(느낌·생각) → 분석(그 느낌의 근거: 색·모양·위치) → 다른 표시 / 표시끼리 잇기 → 판단
+// - "잘 모르겠어"(unsure)는 표시 하나 + 느낌 고르기 + 문장 틀, 뜻 없는 말(nonsense)은 서버가 먼저 거름
+// - 예비 질문도 표시 메모를 넣어 만들고, 이번 세션에서 루미가 이미 한 말은 다시 쓰지 않음
+// v4 (2026-12-12) 핀 → 표시(둘러 그린 구역). 루미가 받는 것은 표시의 메모(note)와 위치 말(place)뿐, 좌표 숫자는 넘기지 않음
+//   marks = [{ note: '어두운 하늘', place: '왼쪽 위' }, …]  (src/lib/marks.js의 marksForLumi)
+
+import { fixJosa } from '../../src/lib/josa.js';
 
 export const CONNECT_OPENING = '소개 글을 읽어 봤구나! 알게 된 내용을 그림의 어디에서 확인할 수 있을까?';
-export const MODERATION_REPLY = '그림 이야기로 돌아가 볼까? 핀을 꽂은 곳 가운데 하나를 다시 보자. 어떤 느낌이 들어?';
+export const MODERATION_REPLY = '그림 이야기로 돌아가 볼까? 네가 표시한 곳 가운데 하나를 다시 보자. 어떤 느낌이 들어?';
 
 // 고르기 질문에 쓰는 느낌 낱말 [꾸미는 꼴, 묻는 꼴]
 export const FEELINGS = [
@@ -24,51 +28,53 @@ export const FEELINGS = [
   ['조용한', '조용해'],
 ];
 
-// ── 핀 메모 다루기
-/** 따옴표 안에 넣을 핀 이름 (따옴표·줄바꿈 빼고, 너무 길면 줄임) */
-export function pinLabel(memo) {
-  const s = String(memo ?? '').replace(/['"‘’“”`]/g, '').replace(/\s+/g, ' ').trim();
+// ── 표시 메모 다루기
+/** 따옴표 안에 넣을 표시 이름 (따옴표·줄바꿈 빼고, 너무 길면 줄임) */
+export function markLabel(note) {
+  const s = String(note ?? '').replace(/['"‘’“”`]/g, '').replace(/\s+/g, ' ').trim();
   return s.length > 12 ? `${s.slice(0, 12)}…` : s;
 }
 
-export function memoPins(pins) {
-  return (pins || []).filter((p) => p && String(p.memo ?? '').trim());
+/** 메모가 있는 표시만 */
+export function noteMarks(marks) {
+  return (marks || []).filter((m) => m && String(m.note ?? '').trim());
 }
 
-/** 대화를 시작할 핀: 별표(가장 먼저 눈길) 핀, 없으면 첫 번째 핀 */
-export function mainPin(pins) {
-  const list = memoPins(pins);
-  return list.find((p) => p.star === true || p.first === true) ?? list[0] ?? null;
+/** 대화를 시작할 표시: 첫 번째 표시 (학생이 가장 먼저 눈길이 간 곳) */
+export function mainMark(marks) {
+  return noteMarks(marks)[0] ?? null;
 }
 
-/** start번째부터 돌아가며 고른 핀 이름 목록 (같은 핀만 계속 묻지 않게) */
-function rotatedLabels(pins, start = 0) {
-  const labels = [...new Set(memoPins(pins).map((p) => pinLabel(p.memo)).filter(Boolean))];
+/** start번째부터 돌아가며 고른 표시 이름 목록 (같은 표시만 계속 묻지 않게) */
+function rotatedLabels(marks, start = 0) {
+  const labels = [...new Set(noteMarks(marks).map((m) => markLabel(m.note)).filter(Boolean))];
   if (!labels.length) return [];
   const k = ((start % labels.length) + labels.length) % labels.length;
   return [...labels.slice(k), ...labels.slice(0, k)];
 }
 
-/** 첫 말 (AI 없이 서버가 만듦) */
-export function buildOpening(pins) {
-  const pin = mainPin(pins);
-  if (!pin) return '안녕, 나는 루미야! 그림에서 가장 먼저 눈길이 간 곳을 보면 어떤 느낌이 들어?';
-  return `안녕, 나는 루미야! '${pinLabel(pin.memo)}'에 핀을 꽂았구나. 그걸 보니 어떤 느낌이나 생각이 들어?`;
+/** 첫 말 (AI 없이 서버가 만듦): 표시한 곳(위치 + 메모)을 짚고 느낌·생각부터 물음 */
+export function buildOpening(marks) {
+  const mark = mainMark(marks);
+  if (!mark) return '안녕, 나는 루미야! 그림에서 가장 먼저 눈길이 간 곳을 보면 어떤 느낌이 들어?';
+  const where = mark.place ? `${mark.place}에 ` : '';
+  return fixJosa(`안녕, 나는 루미야! ${where}'${markLabel(mark.note)}'을(를) 표시했네. 그걸 보니 어떤 느낌이 들어?`);
 }
 
-// ── 예비 질문 (AI가 없거나 실패했을 때). {pin} 자리에 핀 메모가 들어감 (조사는 따옴표 덕분에 "을(를)"도 괜찮음)
+// ── 예비 질문 (AI가 없거나 실패했을 때). {mark} 자리에 표시 메모가 들어감 (조사는 fixJosa가 고름)
+// 해석(느낌) 다음 차례에 분석(근거)을 물음 → 분석 질문은 "그렇게 느낀 까닭"을 색·모양에서 찾게
 export const FALLBACK = {
-  interpretation: ["'{pin}'을(를) 보면 어떤 느낌이 들어?", "'{pin}' 쪽에서는 무슨 일이 일어나고 있을 것 같아?"],
-  analysis: ["'{pin}'은(는) 어떤 색이야? 그 색 때문에 어떤 느낌이 들어?", "'{pin}'의 모양은 어때?"],
+  interpretation: ["'{mark}'을(를) 보면 어떤 느낌이 들어?", "'{mark}' 쪽에서는 무슨 일이 일어나고 있을 것 같아?"],
+  analysis: ["'{mark}'을(를) 보고 그렇게 느낀 까닭은 뭐야? 어떤 색이나 모양 때문이야?", "'{mark}'의 모양은 어때?"],
   judgment: ['그림에서 가장 마음에 드는 곳은 어디야? 왜?', '친구에게 이 그림을 소개한다면 어디를 꼭 보라고 할래?'],
 };
 // 소개 글을 읽은 뒤(connect)의 예비 질문
 export const CONNECT_FALLBACK = [
-  "소개 글에서 알게 된 것을 '{pin}' 쪽에서도 찾을 수 있어?",
-  "알고 다시 보니 '{pin}'이(가) 어떻게 달라 보여?",
+  "소개 글에서 알게 된 것을 '{mark}' 쪽에서도 찾을 수 있어?",
+  "알고 다시 보니 '{mark}'이(가) 어떻게 달라 보여?",
   '알게 된 내용을 그림의 어디에서 확인할 수 있을까?',
 ];
-// 핀이 하나도 없거나 모두 써 버렸을 때 마지막으로 쓰는 말
+// 표시가 하나도 없거나 모두 써 버렸을 때 마지막으로 쓰는 말
 const GENERIC = [
   '그림에서 가장 눈길이 가는 곳을 보면 어떤 느낌이 들어?',
   '그림 속에서 무슨 일이 일어나고 있을 것 같아?',
@@ -76,17 +82,17 @@ const GENERIC = [
   '그림을 다시 천천히 보자. 어디에 눈길이 가?',
 ];
 
-const fill = (t, pin) => t.replaceAll('{pin}', pin);
+const fill = (t, label) => fixJosa(t.replaceAll('{mark}', label));
 
 // 예비 질문 단계 순서 (학생 말 1번째, 2번째 … 에 쓸 단계)
-// 첫 말이 첫 핀의 해석이므로 → 1: 같은 핀 분석 → 2: 다음 핀 해석 → 3: 그 핀 분석 → 4: 다음 핀 해석 → 5: 분석 → 6~7: 판단
+// 첫 말이 첫 표시의 해석이므로 → 1: 같은 표시 분석 → 2: 다음 표시 해석 → 3: 그 표시 분석 → 4: 다음 표시 해석 → 5: 분석 → 6~7: 판단
 export const STAGE_ORDER = ['analysis', 'interpretation', 'analysis', 'interpretation', 'analysis', 'judgment', 'judgment'];
 
-/** turn번째 학생 말에 이어 물을 핀의 순서 (첫 말의 핀부터 두 말마다 다음 핀) */
-function pinOffset(pins, turn) {
-  const labels = [...new Set(memoPins(pins).map((p) => pinLabel(p.memo)).filter(Boolean))];
-  const main = mainPin(pins);
-  const mainIdx = Math.max(0, main ? labels.indexOf(pinLabel(main.memo)) : 0);
+/** turn번째 학생 말에 이어 물을 표시의 순서 (첫 말의 표시부터 두 말마다 다음 표시) */
+function markOffset(marks, turn) {
+  const labels = [...new Set(noteMarks(marks).map((m) => markLabel(m.note)).filter(Boolean))];
+  const main = mainMark(marks);
+  const mainIdx = Math.max(0, main ? labels.indexOf(markLabel(main.note)) : 0);
   return mainIdx + Math.floor(turn / 2);
 }
 
@@ -94,17 +100,17 @@ function pinOffset(pins, turn) {
  * 예비 질문 고르기: 이번 세션에서 루미가 이미 한 말(used)은 빼고 고름
  * @returns {{ text: string, stage: string }}
  */
-export function pickFallback({ stage, pins, used = [], turn = 0, phase = 'first' }) {
-  const labels = rotatedLabels(pins, pinOffset(pins, turn));
+export function pickFallback({ stage, marks, used = [], turn = 0, phase = 'first' }) {
+  const labels = rotatedLabels(marks, markOffset(marks, turn));
   const out = [];
   const add = (t, st) => {
-    if (!t.includes('{pin}')) out.push({ text: t, stage: st });
+    if (!t.includes('{mark}')) out.push({ text: t, stage: st });
     else for (const p of labels) out.push({ text: fill(t, p), stage: st });
   };
   if (phase === 'connect') CONNECT_FALLBACK.forEach((t) => add(t, 'interpretation'));
   const first = FALLBACK[stage] ? stage : 'interpretation';
   for (const st of [first, ...['interpretation', 'analysis', 'judgment'].filter((x) => x !== first)]) {
-    // 같은 단계 안에서는 질문 모양을 번갈아 (핀은 두 말마다 다음 핀으로)
+    // 같은 단계 안에서는 질문 모양을 번갈아 (표시는 두 말마다 다음 표시로)
     const templates = FALLBACK[st];
     const shift = Math.floor(turn / 2) % templates.length;
     [...templates.slice(shift), ...templates.slice(0, shift)].forEach((t) => add(t, st));
@@ -141,22 +147,22 @@ const UNSURE_TEMPLATES = [
   ([a, b], p) => `그럼 '${p}'만 보자. ${a[0]} 느낌이야, ${b[0]} 느낌이야? '○○가 보여서 △△ 같아'처럼 말해 봐.`,
   ([a, b], p) => `천천히 해도 돼. '${p}'을(를) 보니 ${a[0]} 느낌과 ${b[0]} 느낌 중 어느 쪽에 더 가까워?`,
 ];
-const UNSURE_NO_PIN = ([a, b]) => `괜찮아! 그림을 보면 ${a[1]}? ${b[1]}? 아니면 다른 느낌? '○○가 보여서 △△ 느낌이 들어'처럼 말해 봐.`;
+const UNSURE_NO_MARK = ([a, b]) => `괜찮아! 그림을 보면 ${a[1]}? ${b[1]}? 아니면 다른 느낌? '○○가 보여서 △△ 느낌이 들어'처럼 말해 봐.`;
 
 const NONSENSE_TEMPLATES = [
   ([a, b], p) => `'${p}'을(를) 다시 볼까? ${a[0]} 느낌이야, ${b[0]} 느낌이야?`,
   ([a, b], p) => `그림 이야기를 해 보자! '${p}'은(는) ${a[1]}, 아니면 ${b[1]}?`,
   ([a, b], p) => `'${p}' 쪽을 보면 ${a[0]} 느낌이 들어, ${b[0]} 느낌이 들어?`,
 ];
-const NONSENSE_NO_PIN = ([a, b]) => `그림 이야기를 해 보자! 이 그림은 ${a[0]} 느낌이야, ${b[0]} 느낌이야?`;
+const NONSENSE_NO_MARK = ([a, b]) => `그림 이야기를 해 보자! 이 그림은 ${a[0]} 느낌이야, ${b[0]} 느낌이야?`;
 
-/** 핀 + 느낌 고르기 질문 (count번째마다 핀·질문 모양·느낌 낱말을 바꾸고, 이미 한 말은 피함) */
-function choiceReply(templates, noPin, { pins, count = 0, used = [] }) {
+/** 표시 + 느낌 고르기 질문 (count번째마다 표시·질문 모양·느낌 낱말을 바꾸고, 이미 한 말은 피함) */
+function choiceReply(templates, noMark, { marks, count = 0, used = [] }) {
   const usedSet = new Set(used);
-  const labels = rotatedLabels(pins, count);
+  const labels = rotatedLabels(marks, count);
   const make = (k) => {
     const pair = feelingPair(count + k);
-    return labels.length ? templates[(count + k) % templates.length](pair, labels[k % labels.length]) : noPin(pair);
+    return fixJosa(labels.length ? templates[(count + k) % templates.length](pair, labels[k % labels.length]) : noMark(pair));
   };
   for (let k = 0; k < templates.length * FEELINGS.length; k++) {
     const text = make(k);
@@ -167,12 +173,12 @@ function choiceReply(templates, noPin, { pins, count = 0, used = [] }) {
 
 /** "잘 모르겠어"에 대한 대답 (count = 이 대화에서 몇 번째 모르겠어인지, 0부터) */
 export function unsureReply(opts) {
-  return choiceReply(UNSURE_TEMPLATES, UNSURE_NO_PIN, opts);
+  return choiceReply(UNSURE_TEMPLATES, UNSURE_NO_MARK, opts);
 }
 
 /** 뜻 없는 말에 대한 대답 (count = 이 대화에서 몇 번째 뜻 없는 말인지, 0부터) */
 export function nonsenseReply(opts) {
-  return choiceReply(NONSENSE_TEMPLATES, NONSENSE_NO_PIN, opts);
+  return choiceReply(NONSENSE_TEMPLATES, NONSENSE_NO_MARK, opts);
 }
 
 // ── AI 프롬프트
@@ -199,7 +205,7 @@ export const LUMI_SCHEMA = {
   required: ['reply', 'stage', 'response_type', 'ready_to_write', 'needs_teacher_attention'],
 };
 
-export function buildLumiSystem({ grade, phase, aiContext, pins, turn, minTurns, maxTurns, lastLumi }) {
+export function buildLumiSystem({ grade, phase, aiContext, marks, turn, minTurns, maxTurns, lastLumi }) {
   const gradeGuide = grade >= 5 ? GRADE_GUIDE.high : GRADE_GUIDE.low;
   const phaseRule = phase === 'first'
     ? "지금은 첫 감상 전이라 학생이 물어도 작품 정보는 말하지 않아. '그건 나중에 소개 글에서 알 수 있어. 지금은 그림에서 단서를 찾아보자!'"
@@ -209,9 +215,9 @@ export function buildLumiSystem({ grade, phase, aiContext, pins, turn, minTurns,
   else if (turn < maxTurns) turnRule = "ready_to_write가 true면 reply 끝에 '이제 네 생각을 글로 써 볼까?'를 붙여.";
   else turnRule = "이번이 마지막 대화야. 학생 말을 짧게 되짚고 '이제 네 생각을 글로 써 보자!'로 마무리해. 질문하지 마. ready_to_write = true.";
 
-  const main = mainPin(pins);
-  const pinText = memoPins(pins)
-    .map((p, i) => `${i + 1}. ${p.memo}${p === main ? ' (가장 먼저 눈길)' : ''}`)
+  const main = mainMark(marks);
+  const markText = noteMarks(marks)
+    .map((m, i) => `${i + 1}. ${m.place ? `[${m.place}] ` : ''}${m.note}${m === main ? ' (가장 먼저 눈길)' : ''}`)
     .join('\n') || '(아직 없음)';
   const feelingWords = FEELINGS.map(([a]) => a).join(', ');
 
@@ -224,16 +230,16 @@ export function buildLumiSystem({ grade, phase, aiContext, pins, turn, minTurns,
 - 한 번에 1~2문장, 70자 이내. 질문은 꼭 1개만.
 - 학생 말 가운데 낱말 하나를 받아서 이어 묻기.
 - 칭찬·채점 말("잘했어", "정답", "훌륭해", "틀렸어")은 쓰지 않아. 대신 학생 말을 그대로 되짚어 줘.
-- 핀 메모를 말할 때는 '웃는 아이'처럼 작은따옴표로 감싸.
+- 표시 메모를 말할 때는 '웃는 아이'처럼 작은따옴표로 감싸. 위치 말("왼쪽 위")을 함께 써도 돼.
 - 바로 앞 루미 말과 같은 질문이나 같은 문장 모양을 다시 쓰지 마. 바로 앞 루미 말: ${lastLumi ? `"${lastLumi}"` : '(없음)'}
 
-[대화 순서 – 핀에서 시작]
-학생은 이미 그림에 단서 핀을 꽂고 무엇이 보이는지 메모했어(기술 단계는 끝남). "무엇이 보여?"는 다시 묻지 마.
-1. 해석: 핀 하나를 골라 느낌·생각·상상 묻기 ("그걸 보면 어떤 느낌이야?", "그 사람은 무슨 생각을 하고 있을 것 같아?")
-2. 분석: 그 느낌의 근거를 색·모양·위치에서 찾기 ("어떤 색 때문에 그런 느낌이 들었어?")
-3. 다른 핀으로 넘어가 1~2 반복, 또는 핀끼리 이어 보기 ("'웃는 아이'랑 '어두운 하늘'은 어떻게 어울려?")
+[대화 순서 – 학생이 표시한 곳에서 시작]
+학생은 이미 그림에서 눈에 띄는 곳을 둘러 표시하고 무엇이 보이는지 메모했어(기술 단계는 끝남). "무엇이 보여?", "어떤 색이야?"로 시작하지 마.
+1. 해석: 표시 하나를 골라 느낌·생각·상상 묻기 ("그걸 보면 어떤 느낌이야?", "그 사람은 무슨 생각을 하고 있을 것 같아?")
+2. 분석: 학생이 느낌을 말한 다음 차례에, 그 느낌의 근거를 색·모양·위치에서 찾기 ("쓸쓸하다고 느꼈구나. 그림의 어떤 색이나 모양 때문에 그렇게 느꼈어?")
+3. 다른 표시로 넘어가 1~2 반복, 또는 표시끼리 이어 보기 ("'웃는 아이'랑 '어두운 하늘'은 어떻게 어울려?")
 4. 판단: 마음에 드는 곳과 까닭
-학생이 핀에 없던 새로운 것을 말하면 그때만 "그건 그림의 어디에 있어?"처럼 위치를 물어.
+학생이 표시하지 않은 새로운 것을 말하면 그때만 "그건 그림의 어디에 있어?"처럼 위치를 물어.
 
 [학년별]
 ${gradeGuide}
@@ -246,12 +252,12 @@ ${gradeGuide}
 - 작품에 궁금증을 가짐(curious) → "좋은 질문이야. 그림 속에서 답의 단서를 찾아볼까?" (답은 알려 주지 않아)
 - 알게 된 지식만 따로 씀(knowledge_only) → "알게 된 내용을 그림의 어디에서 확인할 수 있을까? 알고 다시 보니 무엇이 달라 보여?"
 - 정보로 지나치게 짐작함(over_guess) → "그림에서 보이는 걸까, 짐작한 걸까? 짐작이라면 '~인 것 같다'로 써 보자."
-- 모르겠다고 함(unsure: "모르겠어", "몰라", "그냥") → 같은 질문을 되풀이하지 말고, 핀 하나를 골라 느낌 낱말 2~3개 중에 고르게 하고 문장 틀을 줘.
+- 모르겠다고 함(unsure: "모르겠어", "몰라", "그냥") → 같은 질문을 되풀이하지 말고, 표시 하나를 골라 느낌 낱말 2~3개 중에 고르게 하고 문장 틀을 줘.
   예) "괜찮아! '웃는 아이'를 보면 신나? 평화로워? 아니면 다른 느낌? '○○가 보여서 △△ 느낌이 들어'처럼 말해 봐."
   느낌 낱말: ${feelingWords}
-- 뜻 없는 말(nonsense: "aa", "ㅋㅋㅋ") → 핀 하나를 골라 느낌 낱말 2개 중 고르기 질문.
-- 본 것+근거+느낌을 이어 말함(evidence_linked) → 짧게 되짚어 주고 다음 단계 질문(다른 핀, 핀끼리 잇기, 판단), 또는 글쓰기 안내.
-- 그 밖(other) → 핀 하나로 부드럽게 돌아와 느낌 묻기.
+- 뜻 없는 말(nonsense: "aa", "ㅋㅋㅋ") → 표시 하나를 골라 느낌 낱말 2개 중 고르기 질문.
+- 본 것+근거+느낌을 이어 말함(evidence_linked) → 짧게 되짚어 주고 다음 단계 질문(다른 표시, 표시끼리 잇기, 판단), 또는 글쓰기 안내.
+- 그 밖(other) → 표시 하나로 부드럽게 돌아와 느낌 묻기.
 
 [절대 하지 않는 것]
 - 작품 해설, 정답, 작가·제목·시대·화풍 알려 주기. ${phaseRule}
@@ -264,8 +270,8 @@ ${gradeGuide}
 ${aiContext || '(없음)'}
 이 메모는 학생이 말하는 부분이 어디인지 이해하는 데만 써. 메모 내용을 먼저 말하지 마.
 
-[학생이 꽂은 단서 핀]
-${pinText}
+[학생이 그림에 한 표시 ([위치] 메모)]
+${markText}
 
 [글쓰기 준비 판단]
 학생이 "보이는 것 + 그렇게 생각한 까닭(근거) + 느낌/생각"을 한 문장 이상 이어서 말했으면 ready_to_write = true.

@@ -39,6 +39,20 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
+    // 그림 위 표시(marks): 최대 8개, 메모(note)는 60자까지 (src/lib/marks.js MAX_MARKS, NOTE_MAX)
+    // 규칙에는 반복문이 없어서 8칸을 하나씩 봄
+    function markOk(marks, i) {
+      return marks.size() <= i
+        || (marks[i] is map
+            && (!('note' in marks[i]) || (marks[i].note is string && marks[i].note.size() <= 60)));
+    }
+    function validMarks(data) {
+      return !('marks' in data)
+        || (data.marks is list && data.marks.size() <= 8
+            && markOk(data.marks, 0) && markOk(data.marks, 1) && markOk(data.marks, 2) && markOk(data.marks, 3)
+            && markOk(data.marks, 4) && markOk(data.marks, 5) && markOk(data.marks, 6) && markOk(data.marks, 7));
+    }
+
     // ── 교사 등록부: 서버 함수만 만듦
     match /teachers/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -103,11 +117,14 @@ service cloud.firestore {
         && !('readyToWrite' in request.resource.data)
         && !('flagged' in request.resource.data)
         && !('nonsenseCount' in request.resource.data) // 뜻 없는 말 횟수(교사 화면 ⚠)는 서버만
-        && !('teacherNote' in request.resource.data);
+        && !('teacherNote' in request.resource.data)
+        && validMarks(request.resource.data);
 
       // 학생 수정
       allow update: if isStudent()
         && resource.data.studentUid == request.auth.uid
+        // 그림 위 표시: 8개까지, 메모 60자까지
+        && validMarks(request.resource.data)
         // 루미 대화·서버 판단·교사 메모·소속은 못 바꿈
         && unchanged(['chat', 'turnCount', 'readyToWrite', 'flagged', 'nonsenseCount', 'teacherNote',
                       'studentUid', 'classCode', 'number', 'artworkId', 'gradeLevel'])
@@ -139,6 +156,7 @@ service cloud.firestore {
         && request.resource.data.studentUid == request.auth.uid
         && request.resource.data.classCode == request.auth.token.classCode
         && request.resource.data.hidden == false
+        && validMarks(request.resource.data)
         && get(/databases/$(database)/documents/sessions/$(sessionId)).data.studentUid == request.auth.uid
         && get(/databases/$(database)/documents/sessions/$(sessionId)).data.status == 'done';
 

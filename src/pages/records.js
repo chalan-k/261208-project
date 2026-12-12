@@ -1,6 +1,6 @@
 // 나의 감상 돌아보기 (4차시, 기능명세 4-8)
 // 1) 내 감상 목록: 날짜, 작품 썸네일, 첫 감상/완성 감상 펼쳐 보기, ⭐ 가장 마음에 드는 감상(favorite, 하나만)
-// 2) 성장 그래프: 회차별 단서 수 · 근거 문장 수 · 미술 용어 수 (완성 감상 기준, 작은 그래프 3개, 친구와 비교 없음)
+// 2) 성장 그래프: 회차별 표시 수 · 근거 문장 수 · 미술 용어 수 (완성 감상 기준, 작은 그래프 3개, 친구와 비교 없음)
 //    + "처음보다 근거 문장이 ○개 늘었어요" (늘었을 때만)
 // 3) 내가 쓴 미술 낱말 모음 (여러 번 쓸수록 크게)
 // 4) 발표 모드: 별표한 감상을 화면 가득
@@ -9,7 +9,9 @@ import '../styles/records.css'
 import * as store from '../lib/store.js'
 import { esc, paragraphs } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
-import { computeMetrics } from '../lib/metrics.js'
+import { computeMetrics, metricMarkCount } from '../lib/metrics.js'
+import { sessionMarks } from '../lib/marks.js'
+import { markedImageHtml, bindMarkedImages } from '../components/markLayer.js'
 import { displayTitle } from '../lib/artwork.js'
 import { initTopbar } from '../components/topbar.js'
 
@@ -35,9 +37,10 @@ function dateLabel(s) {
 }
 const doneSessions = () => state.sessions.filter((s) => s.status === 'done').sort((a, b) => startedAt(a) - startedAt(b))
 
-/** 완성 감상 지표 (예전 기록에 metrics가 없으면 지금 계산) */
+/** 완성 감상 지표 (예전 기록에 metrics가 없으면 지금 계산, 예전 이름 pinCount → markCount) */
 function finalMetrics(s) {
-  return s.metrics?.final ?? computeMetrics(s.finalEssay ?? '', s.pins ?? [])
+  const m = s.metrics?.final ?? computeMetrics(s.finalEssay ?? '', sessionMarks(s))
+  return { ...m, markCount: metricMarkCount(m) }
 }
 
 // ══ 1) 내 감상 목록 ══
@@ -51,7 +54,7 @@ function renderList() {
           const done = s.status === 'done'
           const latest = store.latestEssay(s)
           return `<li class="my-item ${s.favorite ? 'is-favorite' : ''}">
-            ${a ? `<img class="my-item__thumb" src="${esc(sizedImage(a.imageUrl, 250))}" alt="" loading="lazy">` : '<span class="my-item__thumb"></span>'}
+            ${a ? markedImageHtml({ src: sizedImage(a.imageUrl, 250), marks: sessionMarks(s), className: 'my-item__thumb' }) : '<span class="my-item__thumb"></span>'}
             <div class="my-item__body">
               <p class="my-item__date">${dateLabel(s)}</p>
               <p class="my-item__title">${done && a ? `「${esc(displayTitle(a))}」 <span class="sub">${esc(a.artist)}</span>` : '그림'}</p>
@@ -78,6 +81,7 @@ function renderList() {
         })
         .join('')
     : '<li class="records-msg">아직 감상이 없어요. 처음 화면에서 [새 감상 시작]을 눌러 보세요.</li>'
+  bindMarkedImages($('#list'))
   $('#present').disabled = !state.sessions.some((s) => s.favorite && s.status === 'done')
 }
 
@@ -159,7 +163,7 @@ function columnChartSvg(title, values) {
 }
 
 const SERIES = [
-  { key: 'pinCount', title: '🔍 단서(핀) 수', word: '단서', subj: '단서가' },
+  { key: 'markCount', title: '🔍 표시 수', word: '표시', subj: '표시가' },
   { key: 'evidenceSentences', title: '💬 근거 문장 수', word: '근거 문장', subj: '근거 문장이' },
   { key: 'artTermCount', title: '🎨 미술 낱말 수', word: '미술 낱말', subj: '미술 낱말이' },
 ]

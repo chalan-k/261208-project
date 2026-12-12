@@ -1,6 +1,6 @@
 // [기록 확인] 탭 (기능명세 5-5, 과정 모니터)
-// 1) 반 현황표: onSnapshot 실시간. 번호(별명) · 단계 · 핀 · 루미 대화 · 근거 문장(첫→완성) · 소요 시간 · ⚠
-// 2) 학생 상세: 핀이 찍힌 그림, 루미 대화(반응 유형 태그), 첫 감상 | 완성 감상(추가된 문장 형광펜),
+// 1) 반 현황표: onSnapshot 실시간. 번호(별명) · 단계 · 표시 · 루미 대화 · 근거 문장(첫→완성) · 소요 시간 · ⚠
+// 2) 학생 상세: 학생 표시(둘러 그린 구역 + 번호)를 겹친 그림, 루미 대화(반응 유형 태그), 첫 감상 | 완성 감상(추가된 문장 형광펜),
 //    고쳐 쓰기 기록, 단계별 소요 시간, 확대 횟수, 교사 메모
 // 3) 학생별 지난 감상 타임라인
 // 4) 반 요약: 반응 유형 분포(가로 막대, SVG), 평균 근거 문장 수(첫→완성), 다음 차시 질문 힌트
@@ -8,6 +8,8 @@ import { esc } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { splitSentences, countEvidenceSentences } from '../lib/metrics.js'
 import { listStudents, getArtwork, watchClassSessions, setTeacherNote } from '../lib/store.js'
+import { sessionMarks, noteMarks } from '../lib/marks.js'
+import { markedImageHtml, bindMarkedImages } from '../components/markLayer.js'
 
 // ── 이름표
 const STEPS = [
@@ -68,7 +70,7 @@ const NEXT_QUESTION = {
   curious: '궁금증을 가진 학생이 많아요 → 답을 주기보다 "그림 속에서 답의 단서를 찾아볼까요?"',
   knowledge_only: '알게 된 지식만 따로 쓰는 학생이 많아요 → "알게 된 내용을 그림의 어디에서 확인할 수 있을까요?"',
   over_guess: '정보로 지나치게 짐작하는 학생이 많아요 → "그림에서 보이는 걸까요, 짐작한 걸까요? 짐작이라면 \'~인 것 같다\'로"',
-  unsure: '"잘 모르겠어"가 많아요 → 핀 하나를 골라 "신나요? 평화로워요?"처럼 느낌 낱말을 고르게 하고 "○○가 보여서 △△ 느낌이 들어요" 문장 틀 주기',
+  unsure: '"잘 모르겠어"가 많아요 → 표시 하나를 골라 "신나요? 평화로워요?"처럼 느낌 낱말을 고르게 하고 "○○가 보여서 △△ 느낌이 들어요" 문장 틀 주기',
 }
 
 // ── 시간
@@ -93,11 +95,12 @@ const RANGES = {
 }
 
 // ── 세션에서 숫자 꺼내기
-const memoPins = (s) => (s.pins ?? []).filter((p) => p.memo)
+// 학생 표시 (예전 세션의 핀도 표시로 바꿔 읽음)
+const notedMarks = (s) => noteMarks(sessionMarks(s))
 function evidence(s) {
-  const pins = s.pins ?? []
-  const first = s.metrics?.first?.evidenceSentences ?? (s.firstEssay ? countEvidenceSentences(s.firstEssay, pins) : null)
-  const final = s.metrics?.final?.evidenceSentences ?? (s.status === 'writingFinal' && s.finalEssay ? countEvidenceSentences(s.finalEssay, pins) : null)
+  const marks = sessionMarks(s)
+  const first = s.metrics?.first?.evidenceSentences ?? (s.firstEssay ? countEvidenceSentences(s.firstEssay, marks) : null)
+  const final = s.metrics?.final?.evidenceSentences ?? (s.status === 'writingFinal' && s.finalEssay ? countEvidenceSentences(s.finalEssay, marks) : null)
   return { first, final }
 }
 function elapsed(s) {
@@ -175,7 +178,7 @@ export async function render(panel, ctx) {
           state.students.length
             ? `<div class="table-wrap"><table class="table monitor-table">
                 <thead><tr>
-                  <th scope="col">번호(별명)</th><th scope="col">단계</th><th scope="col">핀</th>
+                  <th scope="col">번호(별명)</th><th scope="col">단계</th><th scope="col">표시</th>
                   <th scope="col">루미 대화</th><th scope="col">근거 문장<br><span class="sub">첫 → 완성</span></th>
                   <th scope="col">소요 시간</th><th scope="col"><span aria-hidden="true">⚠</span><span class="visually-hidden">주의</span></th>
                 </tr></thead>
@@ -199,7 +202,7 @@ export async function render(panel, ctx) {
     return `<tr class="${s?.flagged || manyNonsense(s) ? 'is-flagged' : ''}">
       <td><button type="button" class="link-btn" data-student="${esc(st.uid)}">${st.number}번${st.nickname ? ` <span class="sub">${esc(st.nickname)}</span>` : ''}</button></td>
       <td><span class="stage stage--${idx}">${STEPS[idx].label}</span></td>
-      <td class="num">${s ? memoPins(s).length : '—'}</td>
+      <td class="num">${s ? notedMarks(s).length : '—'}</td>
       <td class="num">${turns}</td>
       <td class="num">${ev.first ?? '—'} → ${ev.final ?? '—'}</td>
       <td>${time}</td>
@@ -352,6 +355,7 @@ export async function render(panel, ctx) {
       </section>
       ${s ? sessionDetailHtml(s) : ''}
       <div data-note-slot></div>`
+    bindMarkedImages(viewBox)
 
     if (s) {
       const slot = viewBox.querySelector('[data-note-slot]')
@@ -362,24 +366,21 @@ export async function render(panel, ctx) {
 
   function sessionDetailHtml(s) {
     const a = state.artworks.get(s.artworkId)
-    const pins = s.pins ?? []
+    const marks = sessionMarks(s)
     const ev = evidence(s)
     return `
       <div class="detail-grid">
         <section class="section">
-          <h4>그림과 단서 핀 <span class="sub">확대 ${s.zoomCount ?? 0}번 · 핀 ${memoPins(s).length}개</span></h4>
+          <h4>그림과 표시 <span class="sub">확대 ${s.zoomCount ?? 0}번 · 메모한 표시 ${notedMarks(s).length}개</span></h4>
           ${
             a
-              ? `<figure class="pin-figure">
-                   <div class="pin-stage">
-                     <img src="${esc(sizedImage(a.imageUrl, 960))}" alt="${esc(a.title)}">
-                     ${pins.map((p, i) => `<span class="pin-dot" style="left:${p.x * 100}%;top:${p.y * 100}%" aria-hidden="true">${i + 1}</span>`).join('')}
-                   </div>
+              ? `<figure class="mark-figure">
+                   ${markedImageHtml({ src: sizedImage(a.imageUrl, 960), alt: a.title, marks, className: 'mark-stage', natural: true, loading: 'eager' })}
                    <figcaption>「${esc(a.title)}」 ${esc(a.artist)}</figcaption>
                  </figure>`
               : '<p class="placeholder-text">작품을 찾을 수 없어요(지워졌을 수 있어요).</p>'
           }
-          ${pins.length ? `<ol class="pin-memos">${pins.map((p) => `<li>${esc(p.memo || '(메모 없음)')}</li>`).join('')}</ol>` : ''}
+          ${marks.length ? `<ol class="mark-memos">${marks.map((m) => `<li>${esc(m.note || '(메모 없음)')} <span class="sub">${esc(m.place || '')}</span></li>`).join('')}</ol>` : ''}
         </section>
 
         <section class="section">

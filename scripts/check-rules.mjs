@@ -148,7 +148,7 @@ try {
   await expect('학생: 세션 만들기 (createSession)', true, async () => {
     const ref = await addDoc(collection(s, 'sessions'), {
       classCode: CODE, studentUid: S_UID, number: 1, gradeLevel: 4, artworkId, chooseMethod: 'card', status: 'looking',
-      pins: [], zoomCount: 0, firstEssay: '', finalEssay: '', addedSentences: [], revisions: [], favorite: false,
+      marks: [], zoomCount: 0, firstEssay: '', finalEssay: '', addedSentences: [], revisions: [], favorite: false,
       timing: { startedAt: Timestamp.now(), lookingAt: serverTimestamp() }, introReadMs: 0, updatedAt: serverTimestamp(),
     })
     sid = ref.id
@@ -161,7 +161,12 @@ try {
   await expect('학생: 내 세션 목록 쿼리 (listMySessions)', true, () => getDocs(query(collection(s, 'sessions'), where('studentUid', '==', S_UID))))
   await expect('학생: 세션 읽기·지켜보기 (getSession/watchSession)', true, () => getDoc(doc(s, 'sessions', sid)))
   const save = (patch) => updateDoc(doc(s, 'sessions', sid), { ...patch, updatedAt: serverTimestamp() })
-  await expect('학생: 자동 저장 ② 핀·확대 횟수', true, () => save({ pins: [{ id: 'p1', x: 0.5, y: 0.5, memo: '사람', at: Date.now() }], zoomCount: 2 }))
+  const mark = (i, note = '사람') => ({ id: `m${i}`, shape: 'circle', points: [{ x: 0.5, y: 0.5 }, { x: 0.52, y: 0.5 }, { x: 0.5, y: 0.52 }], center: [0.5, 0.5], bbox: [0.46, 0.46, 0.54, 0.54], area: 0.005, place: '한가운데', note, createdAt: Date.now() })
+  await expect('학생: 자동 저장 ② 표시·확대 횟수', true, () => save({ marks: [mark(1), mark(2, '어두운 하늘')], zoomCount: 2 }))
+  await expect('학생: 표시 8개', true, () => save({ marks: Array.from({ length: 8 }, (_, i) => mark(i)) }))
+  await expect('학생: 표시 9개 (8개까지)', false, () => save({ marks: Array.from({ length: 9 }, (_, i) => mark(i)) }))
+  await expect('학생: 표시 메모 61자 (60자까지)', false, () => save({ marks: [mark(1), mark(2, '가'.repeat(61))] }))
+  await expect('학생: 표시 메모 60자', true, () => save({ marks: [mark(1, '가'.repeat(60))] }))
   await expect('학생: 루미 대화(chat) 직접 쓰기', false, () => save({ chat: [{ role: 'lumi', text: 'x' }] }))
   await expect('학생: 대화 3번 전에 ④ 첫 감상으로', false, () => save({ status: 'writingFirst' }))
 
@@ -176,7 +181,7 @@ try {
   await expect('학생: 자동 저장 ⑥ 완성 감상', true, () => save({ finalEssay: '첫 감상 완성\n더 쓴 글' }))
   await expect('학생: ⑦ 완성 (metrics, addedSentences, done)', true, () => save({
     status: 'done', 'timing.doneAt': serverTimestamp(), finalEssay: '첫 감상 완성\n더 쓴 글', addedSentences: ['더 쓴 글'],
-    metrics: { first: { pinCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 }, final: { pinCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 } },
+    metrics: { first: { markCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 }, final: { markCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 } },
   }))
   await expect('학생: 완성 뒤 완성 감상 고치기', false, () => save({ finalEssay: '몰래 고침' }))
 
@@ -184,7 +189,7 @@ try {
   await expect('학생: 갤러리에 올리기 (postToGallery)', true, async () => {
     await setDoc(doc(s, 'gallery', sid), {
       classCode: CODE, studentUid: S_UID, number: 1, nickname: '규칙점검', artworkId, finalEssay: '첫 감상 완성\n더 쓴 글',
-      hidden: false, stickers: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+      marks: [mark(1)], hidden: false, stickers: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     })
     track(`gallery/${sid}`)
   })

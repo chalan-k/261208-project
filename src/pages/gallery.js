@@ -12,6 +12,7 @@ import { initTopbar } from '../components/topbar.js'
 import * as store from '../lib/store.js'
 import { esc, insertAtCursor } from '../lib/dom.js'
 import { galleryCardHtml, displayName } from '../components/galleryCard.js'
+import { bindMarkedImages } from '../components/markLayer.js'
 import { displayTitle } from '../lib/artwork.js'
 
 const $ = (sel) => document.querySelector(sel)
@@ -203,6 +204,7 @@ function renderGrid() {
       })
     })
     .join('')
+  bindMarkedImages($('#grid'))
   if (!state.items.length) showMessage('아직 갤러리에 올라온 감상이 없어요.')
   else showMessage('')
 }

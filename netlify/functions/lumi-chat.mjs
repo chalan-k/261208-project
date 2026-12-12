@@ -9,9 +9,9 @@
 //
 // 학생 말 처리 순서
 //   1) 입력 거르기(Moderation, AI가 켜져 있을 때)
-//   2) 뜻 없는 말(aa, ㅋㅋㅋ, 2글자 이하) → AI를 부르지 않고 핀 고르기 질문. 학생 말 횟수(turn)에 세지 않음.
+//   2) 뜻 없는 말(aa, ㅋㅋㅋ, 2글자 이하) → AI를 부르지 않고 표시 + 느낌 고르기 질문. 학생 말 횟수(turn)에 세지 않음.
 //      같은 대화에서 3번 넘게 나오면 교사 화면에 ⚠ (sessions.nonsenseCount, 서버만 씀)
-//   3) "잘 모르겠어", "몰라"만 말함 → AI 없이 핀 + 느낌 고르기 + 문장 틀 (같은 말 반복 안 함)
+//   3) "잘 모르겠어", "몰라"만 말함 → AI 없이 표시 + 느낌 고르기 + 문장 틀 (같은 말 반복 안 함)
 //   4) 그 밖 → AI. 실패하면 예비 질문 (까닭을 서버 로그와 chat 기록의 fallbackReason에 남김)
 // fallbackReason: "practice"(AI 키·모델 없음) | "api_error" | "parse_error" | "unsafe_reply" | "timeout" | "nonsense"
 //
@@ -29,9 +29,9 @@ import {
   buildLumiSystem, buildOpening, unsafeReason, pickFallback,
   isNonsense, isUnsure, nonsenseReply, unsureReply,
 } from '../lib/prompts.mjs';
+import { sessionMarks, marksForLumi, MIN_MARKS } from '../../src/lib/marks.js';
 
 const MAX_MESSAGE = 200;
-const MIN_PINS = 3;
 const MAX_NONSENSE = 30; // 뜻 없는 말을 이만큼 넘게 보내면 더 받지 않음 (기록이 끝없이 늘지 않게)
 // 교사 화면 ⚠ 기준(3번 넘게)은 src/teacher/monitorTab.js의 NONSENSE_WARN
 const SESSION_ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
@@ -58,21 +58,22 @@ export default handler(async (req, body) => {
   const chat = s.chat || [];
   const turnCount = { first: 0, connect: 0, ...(s.turnCount || {}) };
   const nonsenseCount = s.nonsenseCount || 0;
-  const pins = s.pins || [];
+  // 학생이 그림에 한 표시: 메모와 위치 말만 (좌표 숫자는 루미에게 넘기지 않음). 예전 세션의 pins도 표시로 바꿔 읽음
+  const marks = marksForLumi(sessionMarks(s));
   const now = Date.now(); // 배열 안에는 serverTimestamp를 못 넣어서 숫자(ms)로 저장
 
   // 이번 대화(같은 phase)에서 루미가 이미 한 말 → 예비 질문·고르기 질문에서 뺌
   const phaseChat = chat.filter((m) => m.phase === phase);
   const usedLumi = phaseChat.filter((m) => m.role === 'lumi').map((m) => m.text);
 
-  // ── 1) 대화 시작: 첫 말은 AI 없이 서버가 핀 메모로 만듦
+  // ── 1) 대화 시작: 첫 말은 AI 없이 서버가 표시 메모와 위치로 만듦
   if (!body.message) {
     const existing = phaseChat[0];
     if (existing) return { reply: existing.text, turn: turnCount[phase], readyToWrite: !!s.readyToWrite, done: false, practice: !aiEnabled };
-    if (phase === 'first' && pins.filter((p) => p.memo).length < MIN_PINS) {
-      throw new HttpError(400, `단서 핀을 ${MIN_PINS}개 이상 꽂아 주세요.`);
+    if (phase === 'first' && marks.length < MIN_MARKS) {
+      throw new HttpError(400, `그림에 표시를 ${MIN_MARKS}개 이상 하고 메모를 적어 주세요.`);
     }
-    const text = phase === 'first' ? buildOpening(pins) : CONNECT_OPENING;
+    const text = phase === 'first' ? buildOpening(marks) : CONNECT_OPENING;
     const update = {
       chat: [...chat, { role: 'lumi', text, phase, at: now, stage: 'interpretation' }],
       turnCount,
@@ -97,7 +98,7 @@ export default handler(async (req, body) => {
   // (2) 뜻 없는 말: AI를 부르지 않고, 학생 말 횟수에도 세지 않음
   if (!flagged && isNonsense(message)) {
     if (nonsenseCount >= MAX_NONSENSE) throw new HttpError(429, '그림을 보고 떠오른 생각을 써 볼까?');
-    const reply = nonsenseReply({ pins, count: nonsenseCount, used: usedLumi });
+    const reply = nonsenseReply({ marks, count: nonsenseCount, used: usedLumi });
     logFallback('nonsense', `뜻 없는 말 ${nonsenseCount + 1}번째`);
     await save({
       student: { nonsense: true },
@@ -119,7 +120,7 @@ export default handler(async (req, body) => {
   const fallbackStage = STAGE_ORDER[Math.min(turn - 1, STAGE_ORDER.length - 1)];
   const fallbackResult = (reason, detail) => {
     logFallback(reason, detail);
-    const f = pickFallback({ stage: fallbackStage, pins, used: usedLumi, turn, phase });
+    const f = pickFallback({ stage: fallbackStage, marks, used: usedLumi, turn, phase });
     return {
       reply: f.text, stage: f.stage, response_type: 'other',
       ready_to_write: false, needs_teacher_attention: false, fallback: true, fallbackReason: reason,
@@ -130,10 +131,10 @@ export default handler(async (req, body) => {
   if (flagged) {
     result = { reply: MODERATION_REPLY, stage: 'interpretation', response_type: 'other', ready_to_write: false, needs_teacher_attention: true };
   } else if (isUnsure(message)) {
-    // (3) "잘 모르겠어"만: 같은 질문을 되풀이하지 않고 핀 + 느낌 고르기 + 문장 틀 (AI 없이도 늘 같은 품질)
+    // (3) "잘 모르겠어"만: 같은 질문을 되풀이하지 않고 표시 + 느낌 고르기 + 문장 틀 (AI 없이도 늘 같은 품질)
     const unsureCount = phaseChat.filter((m) => m.role === 'lumi' && m.responseType === 'unsure').length;
     result = {
-      reply: unsureReply({ pins, count: unsureCount, used: usedLumi }),
+      reply: unsureReply({ marks, count: unsureCount, used: usedLumi }),
       stage: 'interpretation', response_type: 'unsure', ready_to_write: false, needs_teacher_attention: false, byServer: true,
     };
   } else if (!aiEnabled) {
@@ -144,7 +145,7 @@ export default handler(async (req, body) => {
       .slice(-14)
       .map((m) => ({ role: m.role === 'lumi' ? 'assistant' : 'user', content: m.text }));
     const instructions = buildLumiSystem({
-      grade, phase, aiContext: artwork.aiContext, pins, turn, minTurns, maxTurns, lastLumi: usedLumi.at(-1),
+      grade, phase, aiContext: artwork.aiContext, marks, turn, minTurns, maxTurns, lastLumi: usedLumi.at(-1),
     });
     try {
       result = await createStructured({

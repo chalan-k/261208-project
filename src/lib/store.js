@@ -1,7 +1,7 @@
 // 데이터 읽기·쓰기는 모두 이 파일에서 합니다. (Firestore, 구조는 docs/데이터구조.md)
 // - 루미 대화 기록(chat, turnCount, readyToWrite, flagged)은 서버 함수(lumi-chat)만 씀 → 여기서는 읽기만
 //   (updateSession에 이 필드가 들어오면 막음)
-// - 시각: 문서 필드는 serverTimestamp(), 배열 안(핀·대화)은 숫자(ms)
+// - 시각: 문서 필드는 serverTimestamp(), 배열 안(표시·대화)은 숫자(ms)
 
 import {
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, onSnapshot,
@@ -10,11 +10,12 @@ import {
 import { normalizeArtworkShow, showArtworkIds } from './showArtworks.js'
 import { getDb, isFirebaseConfigured } from './firebase.js'
 import { waitForUser, getStudentClaims } from './auth.js'
+import { sessionMarks } from './marks.js'
 
 const db = () => getDb()
 const ms = (ts) => ts?.toMillis?.() ?? (typeof ts === 'number' ? ts : 0)
 
-/** 배열 안(핀 등)에 넣는 시각: 숫자(ms). 배열 안에는 serverTimestamp를 넣을 수 없음 */
+/** 배열 안(표시 등)에 넣는 시각: 숫자(ms). 배열 안에는 serverTimestamp를 넣을 수 없음 */
 export const now = () => Date.now()
 
 /** 문서 필드에 넣는 시각: 서버 시각 */
@@ -347,7 +348,7 @@ export async function addRevision(sessionId, { text, note }) {
 /** 감상의 최신 글 (고쳐 쓴 글이 있으면 마지막 고친 글, 없으면 처음 완성본) */
 export const latestEssay = (session) => session?.revisions?.at(-1)?.text ?? session?.finalEssay ?? ''
 
-/** 완성 감상을 갤러리에 복사해서 올림 (문서 ID = 세션 ID) */
+/** 완성 감상을 갤러리에 복사해서 올림 (문서 ID = 세션 ID). 그림 위 표시(모양·번호·메모)도 함께 → 갤러리 카드에 겹쳐 그림 */
 export async function postToGallery(session, student) {
   if (session.status !== 'done') throw new Error('완성한 감상만 올릴 수 있어요.')
   await setDoc(doc(db(), 'gallery', session.id), {
@@ -357,6 +358,7 @@ export async function postToGallery(session, student) {
     nickname: student.nickname ?? '',
     artworkId: session.artworkId,
     finalEssay: session.finalEssay,
+    marks: sessionMarks(session).map(({ id, shape, points, center, bbox, place, note }) => ({ id, shape, points, center, bbox, place, note })),
     hidden: false,
     stickers: {},
     createdAt: serverTimestamp(),

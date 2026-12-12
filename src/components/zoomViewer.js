@@ -1,34 +1,46 @@
-// 그림 확대·이동 + 단서 핀 보기
-// - 확대: + − 맞춤 버튼, 두 손가락 핀치, 마우스 휠/트랙패드, 키보드(+ − 0)
-// - 이동: 한 손가락·마우스 드래그, 키보드 화살표
+// 그림 확대·이동 + 표시(학생이 둘러 그린 구역) 보기·그리기
+// - 확대: + − 처음 크기 버튼, 두 손가락 핀치, 마우스 휠/트랙패드, 키보드(+ − 0)
+// - 이동: 움직이기 모드에서 한 손가락·마우스 드래그, 키보드 화살표
 // - 최대 6배 (화면에 꼭 맞춘 크기 기준)
-// - 핀 좌표는 그림 원본 대비 비율(0~1) → 확대해도 제자리
-// - 핀 꽂기 모드: 그림을 탭(드래그 아님)하면 onPlace({ x, y }) 호출
+// - 표시 좌표는 그림 원본 대비 비율(0~1) → 확대·화면 크기가 바뀌어도 제자리 (src/lib/marks.js)
+// - 그리기(표시를 고칠 수 있을 때만):
+//   · 그리기 모드: 한 손가락·펜·마우스로 드래그하면 선 → 손을 떼면 onDraw(비율 좌표 배열)
+//   · 펜(pointerType "pen")은 움직이기 모드여도 바로 그리기
+//   · 그리다가 두 번째 손가락이 닿으면 그리던 선은 버리고 확대/이동으로
+//   · 톡 누르기도 onDraw([한 점]) → 받는 쪽이 작은 동그라미로 만듦
+//   · 움직이기 모드에서 표시를 톡 누르면 onMarkTap(id)
+// - 마우스·펜·터치는 Pointer Events 하나로 처리 (setPointerCapture, pointercancel = 선 버리기)
+//   그림 영역은 CSS touch-action: none → 브라우저가 스크롤·확대로 가로채지 않음
 
 import { esc } from '../lib/dom.js'
+import { markAt } from '../lib/marks.js'
+import { marksLayerInner } from './markLayer.js'
 
 const MAX_ZOOM = 6
 const STEP = 1.5
 const TAP_SLOP = 8 // 이만큼 움직이면 탭이 아니라 드래그
+const DRAW_STEP = 2 // 선을 그릴 때 이만큼(px) 움직여야 점을 더함
 
-export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, onPlace, onPinTap }) {
+export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, onDraw, onMarkTap }) {
   container.innerHTML = `
     <div class="viewer" tabindex="0" role="group"
          aria-label="${esc(alt)}. 화살표 키로 움직이고, 더하기·빼기 키로 크기를 바꿔요.">
       <img class="viewer__img" alt="${esc(alt)}" draggable="false">
-      <div class="viewer__pins"></div>
+      <div class="viewer__marks"></div>
       <div class="viewer__status" role="status">그림을 불러오는 중이에요…</div>
     </div>
-    <div class="viewer__tools viewer__tools--left"></div>
-    <div class="viewer__tools viewer__tools--right">
-      <button type="button" class="btn tool-btn" data-act="out" aria-label="작게 보기">−</button>
-      <button type="button" class="btn tool-btn" data-act="fit">맞춤</button>
-      <button type="button" class="btn tool-btn" data-act="in" aria-label="크게 보기">+</button>
+    <div class="viewer__toolbar">
+      <div class="viewer__tools viewer__tools--left"></div>
+      <div class="viewer__tools viewer__tools--right">
+        <button type="button" class="btn tool-btn" data-act="in" aria-label="크게 보기">+</button>
+        <button type="button" class="btn tool-btn" data-act="out" aria-label="작게 보기">−</button>
+        <button type="button" class="btn tool-btn tool-btn--text" data-act="fit">처음 크기</button>
+      </div>
     </div>`
 
   const viewer = container.querySelector('.viewer')
   const img = container.querySelector('.viewer__img')
-  const pinLayer = container.querySelector('.viewer__pins')
+  const markLayer = container.querySelector('.viewer__marks')
   const status = container.querySelector('.viewer__status')
   const toolsLeft = container.querySelector('.viewer__tools--left')
   const toolsRight = container.querySelector('.viewer__tools--right')
@@ -39,10 +51,10 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
   let s = 1 // 지금 배율 (원본 px → 화면 px)
   let tx = 0 // 그림 왼쪽 위 위치
   let ty = 0
-  let pins = []
-  let pinMode = false
-  let pinsEditable = false
-  let selectedPinId = null
+  let marks = []
+  let mode = 'move' // 'move' | 'draw'
+  let editable = false
+  let selectedId = null
   let lastZoomCount = 0
 
   // ── 그림 불러오기
@@ -55,6 +67,7 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     status.hidden = true
     viewer.classList.add('is-ready')
     fitView()
+    renderMarks()
   })
   img.addEventListener('error', () => {
     if (fallbackSrc && !triedFallback) {
@@ -69,6 +82,7 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
 
   // ── 위치 계산
   const size = () => ({ cw: viewer.clientWidth, ch: viewer.clientHeight })
+  const aspect = () => (W && H ? W / H : 1)
 
   function computeFit() {
     const { cw, ch } = size()
@@ -86,7 +100,7 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
   function apply() {
     clamp()
     img.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`
-    positionPins()
+    positionMarks()
   }
 
   function fitView() {
@@ -129,69 +143,105 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     return { x: e.clientX - r.left, y: e.clientY - r.top }
   }
 
-  // 화면 위치 → 그림 비율 (그림 밖이면 null)
-  function toRatio({ x, y }) {
-    if (!W) return null
-    const rx = (x - tx) / (W * s)
-    const ry = (y - ty) / (H * s)
-    return rx >= 0 && rx <= 1 && ry >= 0 && ry <= 1 ? { x: rx, y: ry } : null
+  // 화면 위치 → 그림 비율
+  const rawRatio = ({ x, y }) => [(x - tx) / (W * s), (y - ty) / (H * s)]
+  const inside = ([rx, ry]) => rx >= 0 && rx <= 1 && ry >= 0 && ry <= 1
+  const clamp01 = (v) => Math.min(1, Math.max(0, v))
+
+  // ── 표시 층: 그림이 그려진 자리(화면 px)에 딱 맞게 → 안쪽 SVG는 비율 좌표
+  function renderMarks() {
+    markLayer.innerHTML = marksLayerInner(marks, { aspect: aspect(), selectedId, interactive: editable })
+    positionMarks()
   }
 
-  // ── 핀
-  function renderPins() {
-    pinLayer.innerHTML = pins
-      .map((p, i) => {
-        const label = p.memo ? `핀 ${i + 1}: ${p.memo}` : `핀 ${i + 1}: 아직 메모 없음`
-        const cls = ['pin', p.memo ? '' : 'pin--empty', p.id === selectedPinId ? 'is-selected' : ''].join(' ')
-        return pinsEditable
-          ? `<button type="button" class="${cls}" data-pin="${esc(p.id)}" aria-label="${esc(label)}"><span>${i + 1}</span></button>`
-          : `<span class="${cls}" data-pin="${esc(p.id)}" title="${esc(label)}"><span>${i + 1}</span></span>`
-      })
-      .join('')
-    positionPins()
+  function positionMarks() {
+    markLayer.style.transform = `translate(${tx}px, ${ty}px)`
+    markLayer.style.width = `${W * s}px`
+    markLayer.style.height = `${H * s}px`
   }
 
-  function positionPins() {
-    for (const el of pinLayer.children) {
-      const p = pins.find((q) => q.id === el.dataset.pin)
-      if (!p) continue
-      el.style.transform = `translate(${tx + p.x * W * s}px, ${ty + p.y * H * s}px) translate(-50%, -50%)`
-    }
+  const liveLine = () => markLayer.querySelector('.mark-live')
+  function drawLive(points) {
+    const line = liveLine()
+    if (line) line.setAttribute('points', points.map(([x, y]) => `${x},${y}`).join(' '))
   }
 
-  pinLayer.addEventListener('click', (e) => {
-    const el = e.target.closest('button[data-pin]')
-    if (el) onPinTap?.(el.dataset.pin)
+  markLayer.addEventListener('click', (e) => {
+    const el = e.target.closest('button[data-mark]')
+    if (el) onMarkTap?.(el.dataset.mark)
   })
-  // 핀을 누를 때 그림이 끌리지 않게
-  pinLayer.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('[data-pin]') && pinsEditable) e.stopPropagation()
+  // 번호를 누를 때 그림이 끌리거나 선이 그려지지 않게
+  markLayer.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button[data-mark]')) e.stopPropagation()
   })
 
-  // ── 포인터: 드래그 이동, 핀치 확대, 탭으로 핀 꽂기
-  const pointers = new Map()
+  // ── 포인터: 그리기, 드래그 이동, 핀치 확대
+  const pointers = new Map() // pointerId → { x, y, type }
   let gesture = null
 
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y)
   const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 })
+  const isDrawPointer = (e) => editable && W && (mode === 'draw' || e.pointerType === 'pen')
+
+  function startPinch() {
+    const pts = [...pointers.values()]
+    gesture = { type: 'pinch', dist: dist(pts[0], pts[1]), mid: mid(pts[0], pts[1]), startScale: s, counted: false }
+  }
+
+  function cancelStroke() {
+    if (gesture?.type === 'draw') drawLive([])
+  }
 
   viewer.addEventListener('pointerdown', (e) => {
-    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return
-    viewer.setPointerCapture(e.pointerId)
-    pointers.set(e.pointerId, localPoint(e))
-    const pts = [...pointers.values()]
-    if (pts.length === 1) {
-      gesture = { type: 'pan', start: pts[0], last: pts[0], moved: false }
-    } else if (pts.length === 2) {
-      gesture = { type: 'pinch', dist: dist(pts[0], pts[1]), mid: mid(pts[0], pts[1]), startScale: s, counted: false }
+    if (e.pointerType === 'mouse' && e.button !== 0) return
+    if (e.target.closest('.viewer__status')) return
+    // 펜으로 그리는 중에 손바닥(터치)이 닿으면 무시
+    if (gesture?.type === 'draw' && gesture.pointerType === 'pen' && e.pointerType === 'touch') return
+    try {
+      viewer.setPointerCapture(e.pointerId)
+    } catch {}
+    const p = localPoint(e)
+    pointers.set(e.pointerId, p)
+
+    if (pointers.size === 1) {
+      if (isDrawPointer(e)) {
+        const r = rawRatio(p)
+        gesture = {
+          type: 'draw', pointerId: e.pointerId, pointerType: e.pointerType,
+          points: [[clamp01(r[0]), clamp01(r[1])]], last: p, startedInside: inside(r),
+        }
+        drawLive(gesture.points)
+      } else {
+        gesture = { type: 'pan', start: p, last: p, moved: false }
+      }
+    } else if (pointers.size === 2) {
+      // 두 번째 손가락: 그리던 선은 버리고 확대/이동
+      cancelStroke()
+      startPinch()
     }
   })
 
   viewer.addEventListener('pointermove', (e) => {
     if (!pointers.has(e.pointerId) || !gesture) return
-    pointers.set(e.pointerId, localPoint(e))
-    const pts = [...pointers.values()]
+    const p = localPoint(e)
+    pointers.set(e.pointerId, p)
 
+    if (gesture.type === 'draw') {
+      if (e.pointerId !== gesture.pointerId) return
+      // 빠르게 그릴 때 사이 점들도 (지원하는 브라우저만)
+      const samples = e.getCoalescedEvents?.() ?? []
+      for (const ev of samples.length ? samples : [e]) {
+        const q = localPoint(ev)
+        if (dist(q, gesture.last) < DRAW_STEP) continue
+        const r = rawRatio(q)
+        gesture.points.push([clamp01(r[0]), clamp01(r[1])])
+        gesture.last = q
+      }
+      drawLive(gesture.points)
+      return
+    }
+
+    const pts = [...pointers.values()]
     if (gesture.type === 'pinch' && pts.length >= 2) {
       const d = dist(pts[0], pts[1])
       const m = mid(pts[0], pts[1])
@@ -206,26 +256,38 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
         countZoomIn()
       }
     } else if (gesture.type === 'pan') {
-      const p = pts[0]
-      if (!gesture.moved && dist(p, gesture.start) > TAP_SLOP) gesture.moved = true
+      const q = pts[0]
+      if (!gesture.moved && dist(q, gesture.start) > TAP_SLOP) gesture.moved = true
       if (gesture.moved) {
-        tx += p.x - gesture.last.x
-        ty += p.y - gesture.last.y
+        tx += q.x - gesture.last.x
+        ty += q.y - gesture.last.y
         apply()
       }
-      gesture.last = p
+      gesture.last = q
     }
   })
 
   function endPointer(e) {
     if (!pointers.has(e.pointerId)) return
-    const wasTap = e.type === 'pointerup' && gesture?.type === 'pan' && !gesture.moved && pointers.size === 1
     const point = pointers.get(e.pointerId)
+    const g = gesture
     pointers.delete(e.pointerId)
 
-    if (wasTap && pinMode) {
-      const ratio = toRatio(point)
-      if (ratio) onPlace?.(ratio)
+    if (g?.type === 'draw' && e.pointerId === g.pointerId) {
+      gesture = null
+      const pts = g.points
+      drawLive([])
+      // pointercancel(브라우저가 가로챔)이면 선을 버림. 그림 밖에서 톡 누른 것도 버림
+      if (e.type === 'pointerup' && (pts.length > 1 || g.startedInside)) onDraw?.(pts)
+      return
+    }
+
+    const wasTap = e.type === 'pointerup' && g?.type === 'pan' && !g.moved && pointers.size === 0
+    if (wasTap && editable && W) {
+      // 움직이기 모드에서 표시를 톡 누르면 그 표시 고르기
+      const r = rawRatio(point)
+      const hit = inside(r) ? markAt(marks, r) : null
+      if (hit) onMarkTap?.(hit.id)
     }
     // 두 손가락 중 하나를 떼면 남은 손가락으로 이어서 이동 (탭으로 치지 않음)
     const rest = [...pointers.values()]
@@ -239,6 +301,7 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     'wheel',
     (e) => {
       e.preventDefault()
+      if (gesture?.type === 'draw') return
       const k = e.ctrlKey ? 0.01 : 0.0015
       const factor = Math.exp(-e.deltaY * k)
       const p = localPoint(e)
@@ -261,11 +324,11 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
       '-': () => zoomBy(1 / STEP),
       0: () => fitView(),
       Enter: () => {
-        // 핀 꽂기 모드에서 Enter: 화면 가운데에 핀
-        if (!pinMode) return
+        // 그리기 모드에서 Enter: 화면 가운데에 작은 동그라미 표시
+        if (!editable || mode !== 'draw' || !W) return
         const { cw, ch } = size()
-        const ratio = toRatio({ x: cw / 2, y: ch / 2 })
-        if (ratio) onPlace?.(ratio)
+        const r = rawRatio({ x: cw / 2, y: ch / 2 })
+        if (inside(r)) onDraw?.([r])
       },
     }
     const fn = keys[e.key]
@@ -313,26 +376,35 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
   return {
     toolsLeft,
     toolsRight,
-    setPins(next) {
-      pins = next
-      renderPins()
+    /** 그림 폭/높이 (그림을 불러오기 전에는 1) */
+    aspect,
+    setMarks(next) {
+      marks = next || []
+      renderMarks()
     },
-    setPinsEditable(on) {
-      pinsEditable = on
-      renderPins()
+    setMarksEditable(on) {
+      editable = on
+      if (!on) setModeInner('move')
+      renderMarks()
     },
-    setSelectedPin(id) {
-      selectedPinId = id
-      renderPins()
+    setSelectedMark(id) {
+      selectedId = id
+      renderMarks()
     },
-    setPinMode(on) {
-      pinMode = on
-      viewer.classList.toggle('is-pin-mode', on)
+    setMode(next) {
+      setModeInner(next)
     },
     fit: fitView,
     destroy() {
       ro.disconnect()
       container.innerHTML = ''
     },
+  }
+
+  function setModeInner(next) {
+    cancelStroke()
+    if (gesture?.type === 'draw') gesture = null
+    mode = next === 'draw' ? 'draw' : 'move'
+    viewer.classList.toggle('is-draw-mode', mode === 'draw')
   }
 }

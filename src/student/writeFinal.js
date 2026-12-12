@@ -5,6 +5,7 @@
 // - (선택) 루미에게 물어보기: /api/lumi-chat phase "connect", 최대 connectTurns(기본 3)번
 import { esc, paragraphs } from '../lib/dom.js'
 import { computeMetrics, addedSentences } from '../lib/metrics.js'
+import { sessionMarks } from '../lib/marks.js'
 import { askConfirm } from '../components/confirm.js'
 import { createLumiChat } from '../components/lumiChat.js'
 import { lumiStart } from '../lib/lumi.js'
@@ -142,13 +143,13 @@ export function mount(ctx) {
     if (!ok) return
 
     const finalEssay = composeFinal(first, added)
-    const pins = ctx.session.pins ?? []
+    const marks = sessionMarks(ctx.session)
     ctx.advance('done', {
       finalEssay,
       addedSentences: addedSentences(first, finalEssay),
       metrics: {
-        first: computeMetrics(first, pins),
-        final: computeMetrics(finalEssay, pins),
+        first: computeMetrics(first, marks),
+        final: computeMetrics(finalEssay, marks),
       },
     })
   })

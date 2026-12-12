@@ -2,6 +2,7 @@
 import { esc } from '../lib/dom.js'
 import { getArtwork, listGallery, setGalleryHidden } from '../lib/store.js'
 import { galleryCardHtml, displayName } from '../components/galleryCard.js'
+import { bindMarkedImages } from '../components/markLayer.js'
 
 export async function render(panel, ctx) {
   const cls = ctx.currentClass
@@ -60,6 +61,7 @@ export async function render(panel, ctx) {
           )
           .join('')}
       </div>`
+    bindMarkedImages(box)
   }
 
   box.addEventListener('click', async (e) => {

@@ -144,6 +144,7 @@
 }
 .my-item.is-favorite { border-color: var(--honey); background: #fffaf0; }
 .my-item__thumb {
+  flex: none;
   width: 96px;
   height: 72px;
   object-fit: contain;
