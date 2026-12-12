@@ -78,6 +78,7 @@ export default handler(async (req, body) => {
       chat: [...chat, { role: 'lumi', text, phase, at: now, stage: 'interpretation' }],
       turnCount,
       updatedAt: FieldValue.serverTimestamp(),
+      recordAt: FieldValue.serverTimestamp(), // [오늘]/[전체] 기준 (진행 중인 감상 = 마지막 수정 시각)
     };
     if (phase === 'first') { update.status = 'chatting'; update['timing.chattingAt'] = FieldValue.serverTimestamp(); }
     await ref.update(update);
@@ -207,6 +208,7 @@ export default handler(async (req, body) => {
         [`turnCount.${phase}`]: nextTurn,
         ...extra,
         updatedAt: FieldValue.serverTimestamp(),
+        recordAt: FieldValue.serverTimestamp(), // [오늘]/[전체] 기준 (진행 중인 감상 = 마지막 수정 시각)
       });
     });
   }

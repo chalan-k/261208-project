@@ -14,6 +14,7 @@ import { sessionMarks } from '../lib/marks.js'
 import { markedImageHtml, bindMarkedImages } from '../components/markLayer.js'
 import { displayTitle } from '../lib/artwork.js'
 import { initTopbar } from '../components/topbar.js'
+import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
 
 const $ = (sel) => document.querySelector(sel)
 const STATUS_LABEL = { looking: '자세히 보는 중', chatting: '루미와 이야기 중', writingFirst: '첫 감상 쓰는 중', reading: '소개 글 읽는 중', writingFinal: '감상 더해 쓰는 중' }
@@ -43,13 +44,39 @@ function finalMetrics(s) {
   return { ...m, markCount: metricMarkCount(m) }
 }
 
-// ══ 1) 내 감상 목록 ══
-function renderList() {
-  const list = [...state.sessions].sort((a, b) => startedAt(b) - startedAt(a))
-  $('#list-count').textContent = `(${list.length}개)`
-  $('#list').innerHTML = list.length
-    ? list
-        .map((s) => {
+// ══ 1) 내 감상 목록: [오늘]/[전체] (기본 전체), 기준 시각 recordAt 최신순, 30개씩 [더 보기] ══
+// 성장 그래프·낱말·별표는 내 감상 전체(state.sessions)로 계산
+const page = { items: [], cursor: null, hasMore: false, loading: false }
+let toggle = null
+
+async function loadList(reset = true) {
+  if (page.loading) return
+  page.loading = true
+  if (!reset) $('#list-more').innerHTML = moreButtonHtml(true)
+  try {
+    const res = await store.pageMySessions(state.student.uid, { today: toggle.value === 'today', after: reset ? null : page.cursor })
+    page.items = reset ? res.items : [...page.items, ...res.items]
+    page.cursor = res.cursor
+    page.hasMore = res.hasMore
+    const ids = [...new Set(page.items.map((s) => s.artworkId))].filter((id) => id && !state.artworks.has(id))
+    const found = await Promise.all(ids.map((id) => store.getArtwork(id).catch(() => null)))
+    found.forEach((a, i) => a && state.artworks.set(ids[i], a))
+  } finally {
+    page.loading = false
+  }
+  renderList()
+}
+
+async function refreshCounts() {
+  try {
+    toggle.setCounts(await store.countMySessions(state.student.uid))
+  } catch (err) {
+    console.error(err)
+  }
+}
+
+function itemHtml(item) {
+          const s = state.sessions.find((x) => x.id === item.id) ?? item // 별표 상태는 전체 목록과 같게
           const a = state.artworks.get(s.artworkId)
           const done = s.status === 'done'
           const latest = store.latestEssay(s)
@@ -78,14 +105,32 @@ function renderList() {
                 : ''
             }
           </li>`
-        })
-        .join('')
-    : '<li class="records-msg">아직 감상이 없어요. 처음 화면에서 [새 감상 시작]을 눌러 보세요.</li>'
+}
+
+function renderList() {
+  const today = toggle.value === 'today'
+  let html
+  if (!page.items.length) {
+    html = today ? `<li class="records-msg">${emptyTodayHtml()}</li>` : '<li class="records-msg">아직 감상이 없어요. 처음 화면에서 [새 감상 시작]을 눌러 보세요.</li>'
+  } else if (today) {
+    html = page.items.map(itemHtml).join('')
+  } else {
+    html = withDayDividers(page.items, {
+      timeOf: (s) => s.recordAt ?? s.updatedAt,
+      itemHtml,
+      dividerHtml: (label) => `<li class="day-divider">${esc(label)}</li>`,
+    }).html
+  }
+  $('#list').innerHTML = html
+  $('#list-more').innerHTML = page.hasMore ? moreButtonHtml() : ''
   bindMarkedImages($('#list'))
   $('#present').disabled = !state.sessions.some((s) => s.favorite && s.status === 'done')
 }
 
+$('#list-more').addEventListener('click', (e) => e.target.closest('[data-more]') && loadList(false))
+
 $('#list').addEventListener('click', async (e) => {
+  if (e.target.closest('[data-show-all]')) return toggle.set('all')
   const b = e.target.closest('[data-star]')
   if (!b) return
   const s = state.sessions.find((x) => x.id === b.dataset.star)
@@ -277,7 +322,9 @@ async function init() {
   $('#msg').hidden = true
   renderGrowth()
   renderTerms()
-  renderList()
+  toggle = createDayToggle($('#day-bar'), { key: 'records', defaultValue: 'all', onChange: () => loadList() })
+  refreshCounts()
+  await loadList()
 }
 
 init().catch((err) => {

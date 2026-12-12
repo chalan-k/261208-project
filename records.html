@@ -22,6 +22,7 @@
 
       <main class="records-main">
         <h1>나의 감상 돌아보기</h1>
+        <div class="day-bar" id="day-bar"></div>
         <p class="records-msg" id="msg" role="status">불러오는 중이에요…</p>
 
         <section class="records-section" id="growth" aria-labelledby="growth-title" hidden>
@@ -41,9 +42,10 @@
         </section>
 
         <section class="records-section" aria-labelledby="list-title">
-          <h2 id="list-title">📒 내 감상 <span class="sub" id="list-count"></span></h2>
+          <h2 id="list-title">📒 내 감상</h2>
           <p class="help">⭐를 눌러 가장 마음에 드는 감상을 하나 골라요. 발표 모드에서 크게 보여 줄 수 있어요.</p>
           <ol class="my-list" id="list"></ol>
+          <div id="list-more"></div>
         </section>
       </main>
     </div>

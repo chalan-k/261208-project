@@ -74,7 +74,8 @@ function notify(message) {
   toastTimer = setTimeout(() => (el.toast.hidden = true), 4000)
 }
 
-const autosave = createAutosave((id, patch) => store.updateSession(id, patch), {
+// 이미 마친 감상이면 [오늘]/[전체] 기준 시각(recordAt)은 그대로
+const autosave = createAutosave((id, patch) => store.updateSession(id, patch, { keepRecordAt: ctx?.session?.id === id && ctx.session.status === 'done' }), {
   onState: (state) => {
     el.saveStatus.textContent = SAVE_TEXT[state] ?? ''
     el.saveStatus.dataset.state = state

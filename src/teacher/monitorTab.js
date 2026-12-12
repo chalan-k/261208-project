@@ -1,5 +1,6 @@
 // [기록 확인] 탭 (기능명세 5-5, 과정 모니터)
-// 1) 반 현황표: onSnapshot 실시간. 번호(별명) · 단계 · 표시 · 루미 대화 · 근거 문장(첫→완성) · 소요 시간 · ⚠
+// 맨 위 한 줄: [학생 고르기] … [오늘 n] [전체 m] (기본 오늘, sessionStorage 기억, 기준 시각 sessions.recordAt)
+// 1) 반 현황표: [오늘]은 오늘 감상 onSnapshot 실시간 + "오늘 감상한 학생 n명 / 전체 m명". [전체]는 날짜 구분 줄 + 30개씩 [더 보기]. 번호(별명) · 단계 · 표시 · 루미 대화 · 근거 문장(첫→완성) · 소요 시간 · ⚠
 // 2) 학생 상세: 학생 표시(둘러 그린 구역 + 번호)를 겹친 그림, 루미 대화(반응 유형 태그), 첫 감상 | 완성 감상(추가된 문장 형광펜),
 //    고쳐 쓰기 기록, 단계별 소요 시간, 확대 횟수, 교사 메모
 // 3) 학생별 지난 감상 타임라인
@@ -7,7 +8,11 @@
 import { esc } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { splitSentences, countEvidenceSentences } from '../lib/metrics.js'
-import { listStudents, getArtwork, watchClassSessions, setTeacherNote } from '../lib/store.js'
+import {
+  listStudents, getArtwork, setTeacherNote, watchSession,
+  watchClassSessionsToday, pageClassSessions, countClassSessions,
+} from '../lib/store.js'
+import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
 import { sessionMarks, noteMarks } from '../lib/marks.js'
 import { markedImageHtml, bindMarkedImages } from '../components/markLayer.js'
 
@@ -88,12 +93,6 @@ function formatDate(ts) {
   const d = new Date(v)
   return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
-const RANGES = {
-  today: { label: '오늘', since: () => new Date().setHours(0, 0, 0, 0) },
-  week: { label: '최근 7일', since: () => Date.now() - 7 * 86400000 },
-  all: { label: '전체', since: () => 0 },
-}
-
 // ── 세션에서 숫자 꺼내기
 // 학생 표시 (예전 세션의 핀도 표시로 바꿔 읽음)
 const notedMarks = (s) => noteMarks(sessionMarks(s))
@@ -110,11 +109,18 @@ function elapsed(s) {
 }
 const sessionTime = (s) => ms(s.timing?.startedAt) ?? ms(s.updatedAt) ?? 0
 
-let unwatch = null // 탭을 다시 그리면 이전 실시간 구독을 멈춤
+// 탭을 다시 그리면 이전 실시간 구독을 멈춤
+let unwatchToday = null
+let unwatchLive = null
+const unwatchAll = () => {
+  unwatchToday?.()
+  unwatchLive?.()
+  unwatchToday = null
+  unwatchLive = null
+}
 
 export async function render(panel, ctx) {
-  unwatch?.()
-  unwatch = null
+  unwatchAll()
   const cls = ctx.currentClass
   if (!cls) {
     panel.innerHTML = `<h2>기록 확인</h2><p class="placeholder-text">먼저 [반 설정]에서 반을 만들어 주세요.</p>`
@@ -122,8 +128,10 @@ export async function render(panel, ctx) {
   }
 
   const state = {
-    range: 'today',
-    sessions: [],
+    sessions: [], // [오늘] 반 전체 (실시간)
+    all: { items: [], cursor: null, hasMore: false, loading: false }, // [전체] 반 전체 (30개씩)
+    detail: { items: [], cursor: null, hasMore: false, loading: false }, // 한 학생 (30개씩)
+    live: null, // 학생 상세에서 고른 감상 (실시간)
     students: [],
     artworks: new Map(),
     view: 'table', // 'table' | 'detail'
@@ -131,49 +139,178 @@ export async function render(panel, ctx) {
     detailSessionId: null,
   }
 
-  panel.innerHTML = `
-    <h2>기록 확인 <span class="sub">${esc(cls.name)} · <span class="mono">${esc(cls.classCode)}</span></span></h2>
-    <div data-view></div>`
-  const viewBox = panel.querySelector('[data-view]')
-
   try {
     state.students = await listStudents(cls.classCode)
   } catch (err) {
     console.error(err)
   }
 
-  async function loadArtworks() {
-    const ids = [...new Set(state.sessions.map((s) => s.artworkId))].filter((id) => id && !state.artworks.has(id))
+  // 한 화면에서 고르기: 반(위 막대) · 학생 · 오늘/전체가 한 줄
+  panel.innerHTML = `
+    <h2>기록 확인 <span class="sub">${esc(cls.name)} · <span class="mono">${esc(cls.classCode)}</span></span></h2>
+    <div class="day-bar monitor-bar">
+      <label class="monitor-bar__student">학생
+        <select data-student-select>
+          <option value="">반 전체</option>
+          ${state.students.map((st) => `<option value="${esc(st.uid)}">${st.number}번${st.nickname ? ` ${esc(st.nickname)}` : ''}</option>`).join('')}
+        </select>
+      </label>
+      <span class="toolbar__spacer"></span>
+      <div data-day></div>
+    </div>
+    <div data-view></div>`
+  const viewBox = panel.querySelector('[data-view]')
+  const studentSelect = panel.querySelector('[data-student-select]')
+  const toggle = createDayToggle(panel.querySelector('[data-day]'), { key: 'monitor', defaultValue: 'today', onChange: () => reload() })
+  const isToday = () => toggle.value === 'today'
+
+  async function loadArtworks(list) {
+    const ids = [...new Set(list.map((s) => s.artworkId))].filter((id) => id && !state.artworks.has(id))
     const found = await Promise.all(ids.map((id) => getArtwork(id).catch(() => null)))
     found.forEach((a, i) => state.artworks.set(ids[i], a))
   }
 
-  const inRange = (s) => sessionTime(s) >= RANGES[state.range].since()
   const sessionsOf = (uid) => state.sessions.filter((s) => s.studentUid === uid).sort((a, b) => sessionTime(b) - sessionTime(a))
+  const studentOf = (uid) => state.students.find((x) => x.uid === uid)
+  const studentLabel = (uid) => {
+    const st = studentOf(uid)
+    return st ? `${st.number}번${st.nickname ? ` <span class="sub">${esc(st.nickname)}</span>` : ''}` : '학생'
+  }
+  const showError = (err) => {
+    viewBox.innerHTML = `<p class="form-error">기록을 불러오지 못했어요. ${
+      err?.code === 'permission-denied'
+        ? 'Firestore 보안 규칙을 최신으로 게시했는지 확인해 주세요.'
+        : err?.code === 'failed-precondition'
+          ? 'Firestore 색인(firestore.indexes.json)을 아직 만들지 않았거나 만드는 중이에요.'
+          : '인터넷 연결을 확인해 주세요.'
+    }</p>`
+  }
+
+  async function refreshCounts() {
+    try {
+      toggle.setCounts(await countClassSessions(cls.classCode, state.view === 'detail' ? state.detailUid : null))
+    } catch (err) {
+      console.error(err)
+    }
+  }
+
+  /** 보기(반 전체/학생, 오늘/전체)가 바뀔 때 다시 불러오기 */
+  async function reload() {
+    refreshCounts()
+    if (state.view === 'detail') return loadDetail(true)
+    unwatchLive?.()
+    unwatchLive = null
+    if (isToday()) {
+      if (unwatchToday) return renderTable()
+      viewBox.innerHTML = '<p class="placeholder-text">불러오는 중이에요…</p>'
+      unwatchToday = watchClassSessionsToday(
+        cls.classCode,
+        async (sessions) => {
+          state.sessions = sessions
+          await loadArtworks(sessions)
+          if (!panel.isConnected) return
+          toggle.setCounts({ today: sessions.length })
+          if (state.view === 'table' && isToday()) renderTable()
+        },
+        showError,
+      )
+      return
+    }
+    unwatchToday?.()
+    unwatchToday = null
+    await loadAll(true)
+  }
+
+  async function loadAll(reset) {
+    const p = state.all
+    if (p.loading) return
+    p.loading = true
+    if (reset) viewBox.innerHTML = '<p class="placeholder-text">불러오는 중이에요…</p>'
+    else viewBox.querySelector('[data-more]')?.replaceWith(document.createRange().createContextualFragment(moreButtonHtml(true)))
+    try {
+      const res = await pageClassSessions(cls.classCode, { after: reset ? null : p.cursor })
+      p.items = reset ? res.items : [...p.items, ...res.items]
+      p.cursor = res.cursor
+      p.hasMore = res.hasMore
+      await loadArtworks(p.items)
+      if (state.view === 'table' && !isToday()) renderAllList()
+    } catch (err) {
+      showError(err)
+    } finally {
+      p.loading = false
+    }
+  }
+
+  async function loadDetail(reset) {
+    const p = state.detail
+    if (p.loading) return
+    p.loading = true
+    try {
+      const res = await pageClassSessions(cls.classCode, { studentUid: state.detailUid, today: isToday(), after: reset ? null : p.cursor })
+      p.items = reset ? res.items : [...p.items, ...res.items]
+      p.cursor = res.cursor
+      p.hasMore = res.hasMore
+      await loadArtworks(p.items)
+      if (reset && !p.items.some((x) => x.id === state.detailSessionId)) state.detailSessionId = p.items[0]?.id ?? null
+      watchSelected()
+      renderDetail()
+    } catch (err) {
+      showError(err)
+    } finally {
+      p.loading = false
+    }
+  }
+
+  /** 학생 상세에서 고른 감상은 실시간 (수업 중 대화·글이 바로 보이게) */
+  function watchSelected() {
+    if (state.live?.id === state.detailSessionId && unwatchLive) return
+    unwatchLive?.()
+    unwatchLive = null
+    state.live = null
+    if (!state.detailSessionId) return
+    unwatchLive = watchSession(state.detailSessionId, async (data) => {
+      state.live = data
+      await loadArtworks([data])
+      if (panel.isConnected && state.view === 'detail' && data.id === state.detailSessionId) renderDetail({ keepNote: true })
+    })
+  }
+
+  function openStudent(uid, sessionId = null) {
+    state.view = 'detail'
+    state.detailUid = uid
+    state.detailSessionId = sessionId
+    studentSelect.value = uid
+    reload()
+  }
+
+  function backToTable() {
+    state.view = 'table'
+    state.detailUid = null
+    studentSelect.value = ''
+    unwatchLive?.()
+    unwatchLive = null
+    reload()
+  }
+
+  studentSelect.addEventListener('change', () => (studentSelect.value ? openStudent(studentSelect.value) : backToTable()))
 
   // ══ 1) 반 현황표 + 4) 반 요약 ══
   function renderTable() {
-    const rows = state.students.map((st) => {
-      const latest = sessionsOf(st.uid).find(inRange) ?? null
-      return { st, s: latest }
-    })
-    const started = rows.filter((r) => r.s).length
+    const rows = state.students.map((st) => ({ st, s: sessionsOf(st.uid)[0] ?? null }))
+    const todayStudents = new Set(state.sessions.map((s) => s.studentUid)).size
     const doneCount = rows.filter((r) => r.s?.status === 'done').length
 
     viewBox.innerHTML = `
       <div class="toolbar">
-        <div class="chips" role="group" aria-label="기간">
-          ${Object.entries(RANGES)
-            .map(([k, r]) => `<button type="button" class="chip" data-range="${k}" aria-pressed="${state.range === k}">${r.label}</button>`)
-            .join('')}
-        </div>
+        <p class="today-count">오늘 감상한 학생 <b>${todayStudents}</b>명 / 전체 ${state.students.length}명</p>
         <span class="live"><span class="live__dot" aria-hidden="true"></span>실시간</span>
         <span class="toolbar__spacer"></span>
-        <span class="help">시작 ${started}명 · 완성 ${doneCount}명 / ${state.students.length}명</span>
+        <span class="help">오늘 완성 ${doneCount}명</span>
       </div>
+      ${state.sessions.length ? '' : emptyTodayHtml()}
 
       <section class="section">
-        <h3>반 현황표 <span class="sub">(${RANGES[state.range].label} 가장 최근 감상)</span></h3>
+        <h3>반 현황표 <span class="sub">(오늘 가장 최근 감상)</span></h3>
         ${
           state.students.length
             ? `<div class="table-wrap"><table class="table monitor-table">
@@ -189,8 +326,42 @@ export async function render(panel, ctx) {
       </section>
 
       <section class="section" aria-labelledby="summary-title">
-        <h3 id="summary-title">반 요약 <span class="sub">(${RANGES[state.range].label})</span></h3>
-        ${summaryHtml()}
+        <h3 id="summary-title">반 요약 <span class="sub">(오늘)</span></h3>
+        ${summaryHtml(state.sessions)}
+      </section>`
+  }
+
+  // ══ [전체] 반 전체 기록: 최신순 + 날짜 구분 줄 + [더 보기] ══
+  function renderAllList() {
+    const p = state.all
+    const row = (x) => {
+      const a = state.artworks.get(x.artworkId)
+      const idx = stepIndex(x.status)
+      return `<li><button type="button" class="record-row" data-open="${esc(x.studentUid)}" data-open-session="${esc(x.id)}">
+        <span class="record-row__who">${studentLabel(x.studentUid)}</span>
+        <span class="record-row__title">${a ? esc(a.title) : '그림'}</span>
+        <span class="stage stage--${idx}">${STEPS[idx].label}</span>
+        <span class="record-row__time">${formatDate(x.recordAt ?? x.updatedAt)}</span>
+        ${warnMark(x)}
+      </button></li>`
+    }
+    viewBox.innerHTML = `
+      <section class="section">
+        <h3>반 전체 기록 <span class="sub">(최신순 · ${p.items.length}개 불러옴)</span></h3>
+        ${
+          p.items.length
+            ? `<ol class="record-list">${withDayDividers(p.items, {
+                timeOf: (x) => x.recordAt ?? x.updatedAt,
+                itemHtml: row,
+                dividerHtml: (label) => `<li class="day-divider">${esc(label)}</li>`,
+              }).html}</ol>`
+            : '<p class="placeholder-text">아직 감상 기록이 없어요.</p>'
+        }
+        ${p.hasMore ? moreButtonHtml() : ''}
+      </section>
+      <section class="section" aria-labelledby="summary-title">
+        <h3 id="summary-title">반 요약 <span class="sub">(불러온 ${p.items.length}개)</span></h3>
+        ${summaryHtml(p.items)}
       </section>`
   }
 
@@ -211,8 +382,7 @@ export async function render(panel, ctx) {
   }
 
   // ── 반 요약
-  function summaryHtml() {
-    const list = state.sessions.filter(inRange)
+  function summaryHtml(list) {
     // 루미가 분류한 학생 반응 (예비 질문으로 답한 것은 분류가 아니므로 뺌)
     const counts = {}
     for (const s of list) {
@@ -321,10 +491,10 @@ export async function render(panel, ctx) {
 
   // ══ 2) 학생 상세 + 3) 타임라인 ══
   function renderDetail({ keepNote = false } = {}) {
-    const st = state.students.find((x) => x.uid === state.detailUid)
-    const list = sessionsOf(state.detailUid)
-    const s = list.find((x) => x.id === state.detailSessionId) ?? list[0] ?? null
-    state.detailSessionId = s?.id ?? null
+    const st = studentOf(state.detailUid)
+    const p = state.detail
+    const list = p.items.map((x) => (state.live?.id === x.id ? state.live : x))
+    const s = list.find((x) => x.id === state.detailSessionId) ?? (state.live?.id === state.detailSessionId ? state.live : null)
 
     // 교사 메모를 쓰는 중에 실시간으로 다시 그려도 입력이 지워지지 않게
     const noteBox = viewBox.querySelector('[data-note-box]')
@@ -332,15 +502,17 @@ export async function render(panel, ctx) {
 
     viewBox.innerHTML = `
       <div class="editor-head">
-        <button type="button" class="btn btn--ghost" data-back>← 현황표로</button>
+        <button type="button" class="btn btn--ghost" data-back>← 반 전체로</button>
         <h3>${st ? `${st.number}번${st.nickname ? ` · ${esc(st.nickname)}` : ''}` : '학생'}</h3>
       </div>
       <section class="section">
-        <h4>지난 감상 <span class="sub">(${list.length}번)</span></h4>
+        <h4>${isToday() ? '오늘 감상' : '지난 감상'} <span class="sub">(${list.length}개${p.hasMore ? '+' : ''})</span></h4>
         ${
           list.length
-            ? `<ol class="timeline">${list
-                .map((x) => {
+            ? `<ol class="timeline">${withDayDividers(list, {
+                timeOf: (x) => x.recordAt ?? x.updatedAt,
+                dividerHtml: (label) => (isToday() ? '' : `<li class="day-divider timeline__divider">${esc(label)}</li>`),
+                itemHtml: (x) => {
                   const a = state.artworks.get(x.artworkId)
                   return `<li><button type="button" class="timeline__item" data-session="${esc(x.id)}" aria-pressed="${x.id === s?.id}">
                     <span class="timeline__date">${formatDate(x.timing?.startedAt ?? x.updatedAt)}</span>
@@ -348,9 +520,11 @@ export async function render(panel, ctx) {
                     <span class="stage stage--${stepIndex(x.status)}">${STEPS[stepIndex(x.status)].label}</span>
                     ${warnMark(x)}
                   </button></li>`
-                })
-                .join('')}</ol>`
-            : '<p class="placeholder-text">아직 감상 기록이 없어요.</p>'
+                },
+              }).html}</ol>${p.hasMore ? moreButtonHtml() : ''}`
+            : isToday()
+              ? emptyTodayHtml()
+              : '<p class="placeholder-text">아직 감상 기록이 없어요.</p>'
         }
       </section>
       ${s ? sessionDetailHtml(s) : ''}
@@ -486,27 +660,17 @@ export async function render(panel, ctx) {
 
   // ══ 이벤트 ══
   viewBox.addEventListener('click', async (e) => {
-    const range = e.target.closest('[data-range]')
-    if (range) {
-      state.range = range.dataset.range
-      return renderTable()
-    }
+    if (e.target.closest('[data-show-all]')) return toggle.set('all')
+    if (e.target.closest('[data-more]')) return state.view === 'detail' ? loadDetail(false) : loadAll(false)
     const student = e.target.closest('[data-student]')
-    if (student) {
-      state.view = 'detail'
-      state.detailUid = student.dataset.student
-      state.detailSessionId = sessionsOf(state.detailUid).find(inRange)?.id ?? null
-      renderDetail()
-      viewBox.querySelector('h3')?.scrollIntoView({ block: 'start' })
-      return
-    }
-    if (e.target.closest('[data-back]')) {
-      state.view = 'table'
-      return renderTable()
-    }
+    if (student) return openStudent(student.dataset.student, sessionsOf(student.dataset.student)[0]?.id ?? null)
+    const open = e.target.closest('[data-open]')
+    if (open) return openStudent(open.dataset.open, open.dataset.openSession)
+    if (e.target.closest('[data-back]')) return backToTable()
     const sess = e.target.closest('[data-session]')
     if (sess && sess.classList.contains('timeline__item')) {
       state.detailSessionId = sess.dataset.session
+      watchSelected()
       return renderDetail()
     }
     if (e.target.closest('[data-save-note]')) {
@@ -527,27 +691,11 @@ export async function render(panel, ctx) {
     }
   })
 
-  // ══ 실시간 구독 ══
-  viewBox.innerHTML = '<p class="placeholder-text">불러오는 중이에요…</p>'
-  unwatch = watchClassSessions(
-    cls.classCode,
-    async (sessions) => {
-      state.sessions = sessions
-      await loadArtworks()
-      if (!panel.isConnected) return
-      if (state.view === 'detail') renderDetail({ keepNote: true })
-      else renderTable()
-    },
-    (err) => {
-      viewBox.innerHTML = `<p class="form-error">기록을 불러오지 못했어요. ${
-        err?.code === 'permission-denied' ? 'Firestore 보안 규칙을 최신으로 게시했는지 확인해 주세요.' : '인터넷 연결을 확인해 주세요.'
-      }</p>`
-    },
-  )
+  // ══ 시작 ══
+  reload()
 }
 
 /** 탭을 떠날 때 실시간 구독 멈추기 */
 export function stop() {
-  unwatch?.()
-  unwatch = null
+  unwatchAll()
 }

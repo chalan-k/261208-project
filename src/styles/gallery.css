@@ -264,3 +264,6 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+
+/* [전체] 보기의 날짜 구분 줄: 카드 칸 전체 폭 */
+.g-divider { grid-column: 1 / -1; margin: 4px 0 -4px; }

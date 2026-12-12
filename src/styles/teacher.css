@@ -1461,3 +1461,51 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: #fff; background: #222; bord
 .de-q:focus, .de-a:focus, .de-word:focus, .de-meaning:focus { border-color: var(--n-ink); outline: 3px solid var(--focus); outline-offset: 1px; }
 .de-del { min-height: 36px; padding: 2px 10px; font: inherit; font-size: 13px; color: var(--n-ink-2); background: var(--n-paper); border: 1.5px solid var(--n-line); border-radius: 8px; cursor: pointer; }
 .de-add { align-self: flex-start; min-height: 40px; font-size: 14px; }
+
+/* [기록 확인] 맨 위 한 줄: 학생 고르기 … [오늘] [전체] */
+.monitor-bar { justify-content: space-between; }
+.monitor-bar__student {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+.monitor-bar__student select {
+  min-height: 44px;
+  padding: 6px 10px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--n-ink);
+  background: var(--n-paper);
+  border: 1px solid var(--n-line);
+  border-radius: 8px;
+}
+.today-count { margin: 0; font-weight: 700; }
+/* [전체] 반 전체 기록 목록 */
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-row {
+  display: grid;
+  grid-template-columns: 130px 1fr auto 100px 28px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 12px;
+  font: inherit;
+  text-align: left;
+  color: var(--n-ink);
+  background: var(--n-paper);
+  border: 1px solid var(--n-line-soft);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.record-row:hover { border-color: var(--n-line); }
+.record-row__time { color: var(--n-muted); font-size: 15px; }
+.timeline__divider { margin-top: 4px; }

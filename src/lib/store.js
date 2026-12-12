@@ -2,11 +2,16 @@
 // - 루미 대화 기록(chat, turnCount, readyToWrite, flagged)은 서버 함수(lumi-chat)만 씀 → 여기서는 읽기만
 //   (updateSession에 이 필드가 들어오면 막음)
 // - 시각: 문서 필드는 serverTimestamp(), 배열 안(표시·대화)은 숫자(ms)
+// - recordAt: [오늘]/[전체] 보기의 기준 시각 (sessions, gallery)
+//   · 진행 중인 감상: 고칠 때마다 updatedAt과 함께 바뀜 (= 마지막 수정 시각)
+//   · 감상을 마치면(status done) 그 시각(= timing.doneAt)에 멈춤 → 별표·고쳐 쓰기로는 바뀌지 않음
+//   · gallery: 올릴 때 감상을 마친 시각을 복사
 
 import {
   doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, collection, query, where, getDocs, onSnapshot,
-  serverTimestamp, Timestamp, documentId, deleteField,
+  serverTimestamp, Timestamp, documentId, deleteField, orderBy, limit, startAfter, getCountFromServer,
 } from 'firebase/firestore'
+import { seoulDayStart } from './seoulDay.js'
 import { normalizeArtworkShow, showArtworkIds } from './showArtworks.js'
 import { getDb, isFirebaseConfigured } from './firebase.js'
 import { waitForUser, getStudentClaims } from './auth.js'
@@ -244,17 +249,22 @@ export function watchSession(sessionId, onData, onError) {
 
 /** 새 세션 만들기. 루미 대화(chat, turnCount 등)는 서버만 쓰므로 여기서 넣지 않음 */
 export async function createSession(data) {
-  const ref = await addDoc(collection(db(), 'sessions'), { ...data, updatedAt: serverTimestamp() })
+  const ref = await addDoc(collection(db(), 'sessions'), { ...data, updatedAt: serverTimestamp(), recordAt: serverTimestamp() })
   return ref.id
 }
 
 /** 세션 일부 수정. patch 키에 'timing.readingAt'처럼 점 경로 사용 가능 */
 const SERVER_ONLY = ['chat', 'turnCount', 'readyToWrite', 'flagged', 'teacherNote']
 
-export async function updateSession(sessionId, patch) {
+/**
+ * @param opts.keepRecordAt true면 기준 시각(recordAt)을 그대로 둠 — 이미 마친 감상(별표, 고쳐 쓰기)
+ */
+export async function updateSession(sessionId, patch, { keepRecordAt = false } = {}) {
   const blocked = Object.keys(patch).filter((k) => SERVER_ONLY.includes(k.split('.')[0]))
   if (blocked.length) throw new Error(`브라우저에서 쓸 수 없는 필드예요: ${blocked.join(', ')}`)
-  await updateDoc(doc(db(), 'sessions', sessionId), { ...patch, updatedAt: serverTimestamp() })
+  const data = { ...patch, updatedAt: serverTimestamp() }
+  if (!keepRecordAt) data.recordAt = serverTimestamp()
+  await updateDoc(doc(db(), 'sessions', sessionId), data)
 }
 
 /**
@@ -264,7 +274,7 @@ export async function updateSession(sessionId, patch) {
 export async function setFavorite(sessions, sessionId, on) {
   const writes = sessions
     .filter((s) => (s.id === sessionId ? !!s.favorite !== on : on && s.favorite))
-    .map((s) => updateSession(s.id, { favorite: s.id === sessionId ? on : false }))
+    .map((s) => updateSession(s.id, { favorite: s.id === sessionId ? on : false }, { keepRecordAt: true }))
   await Promise.all(writes)
 }
 
@@ -333,7 +343,7 @@ export async function addRevision(sessionId, { text, note }) {
   const session = await getSession(sessionId)
   if (!session || session.status !== 'done') throw new Error('완성한 감상만 고쳐 쓸 수 있어요.')
   const revisions = [...(session.revisions ?? []), { text, note, at: Date.now() }] // 배열 안 → 숫자(ms)
-  await updateSession(sessionId, { revisions })
+  await updateSession(sessionId, { revisions }, { keepRecordAt: true })
   const inGallery = await isInGallery(sessionId)
   if (inGallery) {
     await updateDoc(doc(db(), 'gallery', sessionId), {
@@ -358,10 +368,77 @@ export async function postToGallery(session, student) {
     nickname: student.nickname ?? '',
     artworkId: session.artworkId,
     finalEssay: session.finalEssay,
+    // [오늘]/[전체] 기준: 감상을 마친 시각 (화면에 아직 서버 시각이 없으면 지금)
+    recordAt: session.timing?.doneAt?.toMillis ? session.timing.doneAt : serverTimestamp(),
     marks: sessionMarks(session).map(({ id, shape, points, center, bbox, place, note }) => ({ id, shape, points, center, bbox, place, note })),
     hidden: false,
     stickers: {},
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   })
+}
+
+// ══ [오늘]/[전체] 보기: 기준 시각 recordAt, 30개씩 (limit + startAfter), 개수는 count() 집계 ══
+// 필요한 복합 색인: firestore.indexes.json
+
+/** 한국 시간 오늘 0시 이후 조건 */
+const todayFilter = () => where('recordAt', '>=', Timestamp.fromMillis(seoulDayStart()))
+
+/**
+ * 한 페이지 불러오기
+ * @param filters 같음 조건들 (where)
+ * @param opts.today 오늘만
+ * @param opts.after 앞 페이지의 마지막 문서 (cursor)
+ * @returns { items, cursor, hasMore }
+ */
+async function pageOf(name, filters, { today = false, after = null, size = 30 } = {}) {
+  const parts = [...filters, ...(today ? [todayFilter()] : []), orderBy('recordAt', 'desc'), ...(after ? [startAfter(after)] : []), limit(size)]
+  const snap = await getDocs(query(collection(db(), name), ...parts))
+  return {
+    items: snap.docs.map((d) => ({ id: d.id, ...d.data() })),
+    cursor: snap.docs.at(-1) ?? after,
+    hasMore: snap.size === size,
+  }
+}
+
+/** 개수 { today, all } (count 집계 쿼리 두 번) */
+async function countsOf(name, filters) {
+  const [t, a] = await Promise.all([
+    // orderBy desc를 붙여야 목록과 같은 색인(recordAt 내림차순)을 씀 (없으면 오름차순 색인을 찾음)
+    getCountFromServer(query(collection(db(), name), ...filters, todayFilter(), orderBy('recordAt', 'desc'))),
+    getCountFromServer(query(collection(db(), name), ...filters)),
+  ])
+  return { today: t.data().count, all: a.data().count }
+}
+
+const mySessionFilters = (studentUid) => [where('studentUid', '==', studentUid)]
+const galleryFilters = (classCode) => [where('classCode', '==', classCode), where('hidden', '==', false)]
+const classSessionFilters = (classCode, studentUid) => [
+  where('classCode', '==', classCode),
+  ...(studentUid ? [where('studentUid', '==', studentUid)] : []),
+]
+
+/** 학생: 내 감상 한 페이지 (최신순) */
+export const pageMySessions = (studentUid, opts) => pageOf('sessions', mySessionFilters(studentUid), opts)
+export const countMySessions = (studentUid) => countsOf('sessions', mySessionFilters(studentUid))
+
+/** 우리 반 갤러리 한 페이지 (숨기지 않은 글, 최신순) */
+export const pageGallery = (classCode, opts) => pageOf('gallery', galleryFilters(classCode), opts)
+export const countGallery = (classCode) => countsOf('gallery', galleryFilters(classCode))
+
+/** 교사: 반 전체(또는 한 학생) 감상 한 페이지 */
+export const pageClassSessions = (classCode, { studentUid = null, ...opts } = {}) =>
+  pageOf('sessions', classSessionFilters(classCode, studentUid), opts)
+export const countClassSessions = (classCode, studentUid = null) => countsOf('sessions', classSessionFilters(classCode, studentUid))
+
+/** 교사: 오늘 반 감상 실시간 (현황표) */
+export function watchClassSessionsToday(classCode, onData, onError) {
+  return onSnapshot(
+    query(collection(db(), 'sessions'), where('classCode', '==', classCode), todayFilter(), orderBy('recordAt', 'desc')),
+    (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    (err) => {
+      console.error(err)
+      onError?.(err)
+    },
+  )
 }

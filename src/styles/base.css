@@ -478,3 +478,76 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
   font-size: 11px;
   border-width: 1.5px;
 }
+
+/* ══ [오늘] / [전체] 보기 (src/components/dayToggle.js) — 세 화면 공통 ══ */
+.day-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  margin: 4px 0 12px;
+}
+.day-toggle {
+  display: inline-flex;
+  flex: none;
+}
+.day-toggle__btn {
+  min-height: 44px;
+  padding: 6px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--n-ink-2);
+  background: var(--n-paper);
+  border: 1px solid var(--n-line);
+  cursor: pointer;
+}
+.day-toggle__btn:first-child { border-radius: 8px 0 0 8px; }
+.day-toggle__btn:last-child { border-radius: 0 8px 8px 0; margin-left: -1px; }
+.day-toggle__btn[aria-pressed='true'] {
+  position: relative;
+  color: var(--n-paper);
+  background: var(--n-ink);
+  border-color: var(--n-ink);
+}
+.day-toggle__btn:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.day-toggle__n { font-weight: 400; margin-left: 2px; }
+.day-empty {
+  margin: 12px 0;
+  color: var(--n-muted);
+}
+.day-empty__btn {
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--n-ink);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.day-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--n-muted);
+  list-style: none;
+}
+.day-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--n-line-soft);
+}
+.day-more {
+  display: block;
+  margin: 16px auto 0;
+}

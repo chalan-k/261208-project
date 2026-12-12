@@ -13,6 +13,7 @@ import * as store from '../lib/store.js'
 import { esc, insertAtCursor } from '../lib/dom.js'
 import { galleryCardHtml, displayName } from '../components/galleryCard.js'
 import { bindMarkedImages } from '../components/markLayer.js'
+import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
 import { displayTitle } from '../lib/artwork.js'
 
 const $ = (sel) => document.querySelector(sel)
@@ -166,7 +167,7 @@ function renderFilter() {
   const box = $('#filter')
   box.hidden = ids.length < 2
   box.innerHTML =
-    `<button type="button" class="chip" data-filter="all" aria-pressed="${state.filter === 'all'}">전체</button>` +
+    `<button type="button" class="chip" data-filter="all" aria-pressed="${state.filter === 'all'}">모든 작품</button>` +
     ids
       .map((id, n) => {
         const a = state.artworks.get(id)
@@ -191,8 +192,7 @@ const canSeeTitle = (artworkId) =>
 function renderGrid() {
   const list = state.items.filter((i) => state.filter === 'all' || i.artworkId === state.filter)
   const nameDisplay = state.cls.gallery?.nameDisplay ?? 'nickname'
-  $('#grid').innerHTML = list
-    .map((item) => {
+  const cardHtml = (item) => {
       const mine = state.mode === 'student' && item.studentUid === state.student.uid
       return galleryCardHtml(item, {
         artwork: state.artworks.get(item.artworkId),
@@ -202,11 +202,39 @@ function renderGrid() {
         pickable: state.mode === 'student',
         actions: mine ? `<button type="button" class="btn btn--small" data-revise="${esc(item.id)}">✏️ 내 감상 고쳐 쓰기</button>` : '',
       })
-    })
-    .join('')
+  }
+  const today = toggle.value === 'today'
+  // [전체]: 날짜가 바뀌는 곳마다 구분 줄 (기준 시각 recordAt = 감상을 마친 시각)
+  $('#grid').innerHTML = today
+    ? list.map(cardHtml).join('')
+    : withDayDividers(list, {
+        timeOf: (item) => item.recordAt ?? item.createdAt,
+        itemHtml: cardHtml,
+        dividerHtml: (label) => `<p class="day-divider g-divider">${esc(label)}</p>`,
+      }).html
+  $('#grid-more').innerHTML = page.hasMore ? moreButtonHtml() : ''
   bindMarkedImages($('#grid'))
-  if (!state.items.length) showMessage('아직 갤러리에 올라온 감상이 없어요.')
-  else showMessage('')
+  const msg = $('#msg')
+  if (state.items.length) showMessage('')
+  else if (today) {
+    msg.innerHTML = emptyTodayHtml()
+    msg.hidden = false
+  } else showMessage('아직 갤러리에 올라온 감상이 없어요.')
+}
+
+// ══ [오늘]/[전체] (기본 오늘), 30개씩 [더 보기] ══
+const page = { cursor: null, hasMore: false, loading: false }
+let toggle = null
+
+$('#msg').addEventListener('click', (e) => e.target.closest('[data-show-all]') && toggle.set('all'))
+$('#grid-more').addEventListener('click', (e) => e.target.closest('[data-more]') && loadGallery(false))
+
+async function refreshCounts() {
+  try {
+    toggle.setCounts(await store.countGallery(state.cls.classCode))
+  } catch (err) {
+    console.error(err)
+  }
 }
 
 $('#grid').addEventListener('click', (e) => {
@@ -214,8 +242,20 @@ $('#grid').addEventListener('click', (e) => {
   if (b) openRevise(b.dataset.revise)
 })
 
-async function loadGallery() {
-  state.items = await store.listGallery(state.cls.classCode)
+async function loadGallery(reset = true) {
+  toggle ??= createDayToggle($('#day-bar'), { key: 'gallery', defaultValue: 'today', onChange: () => loadGallery() })
+  if (page.loading) return
+  page.loading = true
+  if (!reset) $('#grid-more').innerHTML = moreButtonHtml(true)
+  try {
+    const res = await store.pageGallery(state.cls.classCode, { today: toggle.value === 'today', after: reset ? null : page.cursor })
+    state.items = reset ? res.items : [...state.items, ...res.items]
+    page.cursor = res.cursor
+    page.hasMore = res.hasMore
+  } finally {
+    page.loading = false
+  }
+  if (reset) refreshCounts()
   const ids = [...new Set(state.items.map((i) => i.artworkId))].filter((id) => !state.artworks.has(id))
   const found = await Promise.all(ids.map((id) => store.getArtwork(id).catch(() => null)))
   found.forEach((a, i) => a && state.artworks.set(ids[i], a))
