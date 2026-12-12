@@ -15,7 +15,7 @@ const qaRow = (q = QUESTIONS[0].q, a = '') => `
     <select class="de-q" data-q aria-label="질문">
       ${QUESTIONS.map((x) => `<option ${x.q === q ? 'selected' : ''}>${esc(x.q)}</option>`).join('')}
     </select>
-    <textarea class="de-a" data-a rows="3" maxlength="600" aria-label="답">${esc(a)}</textarea>
+    <textarea class="de-a" data-a rows="5" maxlength="1200" aria-label="답">${esc(a)}</textarea>
     <button type="button" class="de-del" data-del-row aria-label="이 질문 빼기">빼기</button>
   </div>`
 

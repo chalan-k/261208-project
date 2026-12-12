@@ -1,37 +1,69 @@
-/* 그림친구 감상노트 – 공통 디자인
-   - 따뜻하고 차분한 색, 둥근 모서리
-   - 본문 18px, 버튼 20px, 버튼·터치 대상 최소 48×48px
+/* 그림친구 감상노트 – 공통 디자인: "화이트 큐브 미술관" (docs/기능명세.md 맨 위 디자인 원칙)
+   - 색·글꼴·모서리·그림자는 모두 이 :root 변수에서. 다른 CSS는 변수만 씀
+   - 교사 화면(teacher.css)은 모서리 0, 학생 화면은 모서리 4px
+   - 버튼·칸 높이 44px 이상, 포커스는 올리브 2px 테두리
    - 1366×768에서 스크롤 없이, 세로 화면에서는 그림 위 / 활동 아래
    - hover에만 의존하지 않음, 키보드 포커스 표시 */
 
+/* 글꼴: npm 패키지(프로젝트 규칙: CDN 대신 npm) — Pretendard(제목·본문), JetBrains Mono 500(숫자·코드) */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
 :root {
-  /* 색 */
-  --bg: #fbf6ee;          /* 크림 바탕 */
-  --surface: #ffffff;     /* 카드·패널 */
-  --canvas: #f3ebdf;      /* 그림 영역 바탕 */
-  --line: #e6d9c6;        /* 테두리 */
-  --text: #3b2f2a;        /* 본문 (짙은 갈색) */
-  --text-muted: #6b5d53;
-  --primary: #b5532e;     /* 테라코타 (흰 글씨 대비 4.5:1 이상) */
-  --primary-strong: #96421f;
-  --primary-soft: #f8e3d6;
-  --sage: #4f6f5c;        /* 끝낸 단계 */
-  --sage-soft: #e3ece4;
-  --honey: #f2c46d;       /* 루미 색 */
-  --focus: #2361a8;       /* 포커스 테두리 (따뜻한 색과 구분되는 파랑) */
+  /* ── 화이트 큐브 색 */
+  --wall: #f4f3ef;        /* 화이트 큐브 벽, 페이지 바탕 */
+  --wall-2: #e9e7e1;      /* 옅은 띠, 그림 칸 바탕 */
+  --plate: #ffffff;       /* 카드·이름표·입력칸 */
+  --ink: #1b1b19;         /* 글자, 테두리, 기본 버튼 */
+  --ink-2: #4a4945;       /* 본문 보조 글자 */
+  --muted: #77756f;       /* 설명 글자 */
+  --rule: #d3d0c8;        /* 표 줄, 얇은 구분선 */
+  --accent: #5d6b25;      /* 올리브 초록: 고른 것·담긴 표시(✓)·진행 숫자·포커스에만 */
+  --accent-soft: #e6ead2; /* 고른 줄 배경 */
+  --shadow-color: #dcd8cf;
 
-  /* 모양 */
-  --radius-sm: 10px;
-  --radius: 16px;
-  --radius-lg: 24px;
-  --shadow: 0 2px 8px rgba(59, 47, 42, 0.08);
+  /* ── 예전 이름 → 새 색 (이 이름을 쓰던 곳이 한꺼번에 바뀜) */
+  --bg: var(--wall);
+  --surface: var(--plate);
+  --canvas: var(--wall-2);
+  --line: var(--rule);
+  --text: var(--ink);
+  --text-muted: var(--muted);
+  --primary: var(--ink);          /* 기본 버튼 = 검정 바탕 흰 글자 */
+  --primary-strong: var(--ink);
+  --primary-soft: var(--accent-soft);
+  --sage: var(--accent);          /* 끝낸 단계 */
+  --sage-soft: var(--accent-soft);
+  --honey: var(--accent);         /* 루미·별표 강조 */
+  --focus: var(--accent);         /* 포커스 테두리 */
+  --n-paper: var(--plate);
+  --n-ink: var(--ink);
+  --n-ink-2: var(--ink-2);
+  --n-muted: var(--muted);
+  --n-faint: var(--muted);
+  --n-line: var(--rule);
+  --n-line-soft: var(--rule);
+  --n-bg: var(--wall-2);
+  --n-note-ink: var(--accent);
+  --n-note-bg: var(--accent-soft);
+
+  /* ── 모양: 학생 화면 모서리 4px (교사 화면은 teacher.css에서 0) */
+  --radius-sm: 4px;
+  --radius: 4px;
+  --radius-lg: 4px;
+  --shadow: 0 1px 2px rgba(27, 27, 25, 0.12);              /* 작은 떠 있는 버튼 */
+  --shadow-card: 14px 14px 0 var(--shadow-color);           /* 카드·패널: 오른쪽 아래 딱딱한 그림자(흐림 없음) */
+  --shadow-card-hover: 14px 14px 0 var(--ink);
+  --card-border: 2px solid var(--ink);
+  --rule-strong: 2px solid var(--ink);                       /* 메뉴 줄 아래, 표 위, 큰 구역 사이 */
   --gap: 16px;
-  --tap: 48px;            /* 최소 터치 크기 */
+  --tap: 44px;            /* 최소 터치 크기 (크롬북) */
 
-  /* 글자 */
-  --font: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --fs-body: 18px;
-  --fs-button: 20px;
+  /* ── 글자 */
+  --font: 'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --fs-body: 16px;
+  --fs-button: 17px;
 
   color-scheme: light;
 }
@@ -51,7 +83,7 @@ body {
 body {
   font-family: var(--font);
   font-size: var(--fs-body);
-  line-height: 1.6;
+  line-height: 1.55;
   color: var(--text);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -63,12 +95,26 @@ h1,
 h2,
 h3 {
   margin: 0;
-  line-height: 1.3;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   color: var(--text);
 }
-h1 { font-size: 30px; }
+h1 { font-size: 32px; }
 h2 { font-size: 24px; }
-h3 { font-size: 20px; }
+h3 { font-size: 19px; }
+h4 { font-weight: 800; letter-spacing: -0.02em; }
+
+/* 숫자·반 코드·PIN·개수·날짜 */
+.mono,
+.day-toggle__n,
+.step__num,
+.pf-card__meta > span:first-child,
+.stat__value {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0;
+}
 
 p { margin: 0; }
 
@@ -78,13 +124,12 @@ svg {
   display: block;
 }
 
-a { color: var(--primary-strong); }
+a { color: var(--ink); text-underline-offset: 3px; }
 
-/* ── 키보드 포커스: 항상 보이게 */
+/* ── 키보드 포커스: 항상 보이게 (올리브 2px) */
 :focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  outline: 2px solid var(--accent) !important;
+  outline-offset: 2px;
 }
 
 /* ── 버튼 (a.btn도 같은 모양) */
@@ -101,9 +146,10 @@ a { color: var(--primary-strong); }
   font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
-  color: var(--text);
-  background: var(--surface);
-  border: 2px solid var(--line);
+  color: var(--ink);
+  background: var(--plate);
+  border: 0;
+  box-shadow: inset 0 0 0 2px var(--ink);   /* 보조 버튼: 2px 검정 안쪽 테두리 */
   border-radius: var(--radius);
   cursor: pointer;
   touch-action: manipulation;   /* 두 번 탭 확대 지연 없애기 */
@@ -115,21 +161,23 @@ a { color: var(--primary-strong); }
 .btn:active { transform: scale(0.97); }
 
 .btn--primary {
-  color: #fff;
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--plate);
+  background: var(--ink);
+  box-shadow: none;
 }
-.btn--primary:active { background: var(--primary-strong); border-color: var(--primary-strong); }
+.btn--primary:active { background: var(--ink); }
+.btn--primary:disabled,
+.btn--primary[disabled] { color: var(--plate); background: var(--muted); box-shadow: none; }
 
 .btn--secondary {
-  color: var(--primary-strong);
-  background: var(--surface);
-  border-color: var(--primary);
+  color: var(--ink);
+  background: var(--plate);
 }
-.btn--secondary:active { background: var(--primary-soft); }
+.btn--secondary:active { background: var(--wall-2); }
 
 .btn--ghost {
   background: transparent;
+  box-shadow: inset 0 0 0 2px var(--rule);
 }
 .btn--ghost:active { background: var(--canvas); }
 
@@ -247,7 +295,7 @@ a { color: var(--primary-strong); }
   z-index: 50;
   max-width: min(90vw, 560px);
   padding: 14px 22px;
-  color: #fff;
+  color: var(--plate);
   background: var(--text);
   border-radius: var(--radius);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
@@ -279,39 +327,39 @@ a { color: var(--primary-strong); }
   font: inherit;
   font-size: 17px;
   font-weight: 700;
-  color: #222;
-  background: #fff;
-  border: 1.5px solid #bdbdbd;
+  color: var(--ink);
+  background: var(--plate);
+  border: 1.5px solid var(--rule);
   border-radius: var(--radius-sm);
   cursor: pointer;
   touch-action: manipulation;
 }
-.nbtn:active { background: #eee; }
+.nbtn:active { background: var(--rule); }
 .nbtn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .nbtn:disabled { opacity: 0.45; cursor: default; }
 .nbtn--small { min-height: 44px; padding: 4px 12px; font-size: 16px; }
-.nbtn--dark { color: #fff; background: #222; border-color: #222; }
-.nbtn--dark:active { background: #000; }
-.nbtn--danger { border-color: #222; }
-.nbtn--dark.nbtn--danger { background: #222; }
+.nbtn--dark { color: var(--plate); background: var(--ink); border-color: var(--ink); }
+.nbtn--dark:active { background: var(--ink); }
+.nbtn--danger { border-color: var(--ink); }
+.nbtn--dark.nbtn--danger { background: var(--ink); }
 .nbtn--plain { border-color: transparent; background: transparent; text-decoration: underline; }
 @media (hover: hover) {
-  .nbtn:hover:not(:disabled) { border-color: #222; }
-  .nbtn--dark:hover:not(:disabled) { background: #000; }
+  .nbtn:hover:not(:disabled) { border-color: var(--ink); }
+  .nbtn--dark:hover:not(:disabled) { background: var(--ink); }
 }
 
 .confirm-box {
   width: min(520px, 92vw);
   padding: 24px;
-  color: #222;
-  background: #fff;
-  border: 1.5px solid #222;
+  color: var(--ink);
+  background: var(--plate);
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
 }
 .confirm-box::backdrop { background: rgba(0, 0, 0, 0.45); }
 .confirm-box__q { margin: 0 0 8px; font-size: 20px; font-weight: 800; line-height: 1.45; }
-.confirm-box__result { margin: 0 0 20px; color: #555; line-height: 1.55; }
+.confirm-box__result { margin: 0 0 20px; color: var(--ink-2); line-height: 1.55; }
 .confirm-box__actions { display: flex; justify-content: flex-end; gap: 8px; }
 
 .nbtn--big { min-height: 56px; padding: 10px 28px; font-size: 20px; }
@@ -327,7 +375,7 @@ a { color: var(--primary-strong); }
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #222;
+  color: var(--ink);
   font-size: 17px;
   white-space: nowrap;
 }
@@ -338,7 +386,7 @@ a { color: var(--primary-strong); }
   text-overflow: ellipsis;
   font-weight: 700;
 }
-.account__sep { color: #9e9e9e; }
+.account__sep { color: var(--muted); }
 .account__out { min-height: 44px; padding: 4px 14px; font-size: 16px; }
 
 /* ══ 공통 무채색 변수 (흰색·검정·회색) — 교사 화면 새 요소는 이 변수를 씀 ══ */
@@ -441,9 +489,9 @@ a { color: var(--primary-strong); }
   font-size: 15px;
   font-weight: 800;
   line-height: 1;
-  color: #fff;
+  color: var(--plate);
   background: var(--primary);
-  border: 2px solid #fff;
+  border: 2px solid var(--plate);
   border-radius: 50%;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
   transform: translate(-50%, -50%);
@@ -459,7 +507,7 @@ button.mark-num {
 button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누르기 쉬운 크기 */
 .mark-num.is-empty {
   color: var(--primary-strong);
-  background: #fff;
+  background: var(--plate);
   border-color: var(--primary);
   border-style: dashed;
 }
@@ -468,8 +516,8 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
   height: 40px;
   background: var(--focus);
   border-style: solid;
-  border-color: #fff;
-  color: #fff;
+  border-color: var(--plate);
+  color: var(--plate);
 }
 /* 작은 그림(카드·목록) 위 번호 */
 .mark-layer .mark-num {
@@ -550,4 +598,126 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
 .day-more {
   display: block;
   margin: 16px auto 0;
+}
+
+/* ══ 나의 갤러리 카드·크게 보기 (src/components/portfolio.js) — 학생 나의 갤러리, 교사 학생 기록 보기 ══ */
+.pf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pf-grid > .day-divider { grid-column: 1 / -1; }
+.pf-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--n-paper);
+  border: 1px solid var(--n-line-soft);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+.pf-card__open {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  color: var(--n-ink);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.pf-card__open:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+/* 미술관 액자처럼: 고정 비율 칸 + contain, 옅은 회색 바탕 + 안쪽 여백 */
+.pf-card__img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 10px;
+  background: var(--n-bg);
+  border-bottom: 1px solid var(--n-line-soft);
+}
+.pf-card__body { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 8px; }
+.pf-card__title { font-weight: 800; }
+.pf-card__first {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 2.8em;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--n-ink-2);
+}
+.pf-card__meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 14px; color: var(--n-muted); }
+.pf-state { font-weight: 700; color: var(--n-muted); }
+.pf-state--posted { color: var(--n-ink); }
+.pf-state--hidden { color: var(--n-note-ink); }
+.pf-card__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0 12px 12px;
+}
+.pf-card__actions .nbtn { min-height: 44px; padding: 4px 4px; font-size: 14px; white-space: nowrap; }
+.pf-card .star { position: absolute; top: 6px; right: 6px; }
+/* 크게 보기 */
+.pf-dialog {
+  width: min(1100px, 94vw);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+.pf-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
+.pf-dialog__close { position: absolute; top: 10px; right: 10px; z-index: 2; }
+.pf-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  max-height: 92vh;
+}
+.pf-detail__art {
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--n-bg);
+  overflow: auto;
+}
+.pf-detail__img .marked__img { max-height: 76vh; }
+.pf-detail__text { padding: 20px 24px; overflow-y: auto; }
+.pf-detail__text h3 { margin: 18px 0 6px; font-size: 17px; }
+.pf-detail__title { margin: 0 40px 4px 0; font-size: 22px; }
+.pf-detail__meta { margin: 0; color: var(--n-muted); }
+.pf-marks { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pf-marks li { display: flex; align-items: center; gap: 8px; }
+.pf-marks__num { font-size: 20px; color: var(--n-ink); }
+.pf-essay { line-height: 1.6; }
+.pf-essay p { margin: 0 0 6px; }
+.pf-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  font: inherit;
+  color: var(--n-ink);
+  background: var(--n-paper);
+  border: 1px solid var(--n-line);
+  border-radius: 8px;
+}
+.pf-input:focus { outline: 3px solid var(--focus); outline-offset: 1px; }
+.pf-textarea { line-height: 1.6; resize: vertical; }
+.pf-picked { margin-bottom: 8px; }
+.pf-chat-box { margin-top: 18px; }
+.pf-chat-box summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.pf-chat { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 16px; }
+.pf-chat__msg { padding: 6px 10px; border-radius: 8px; background: var(--n-bg); }
+.pf-chat__msg--me { background: var(--n-paper); border: 1px solid var(--n-line-soft); }
+.pf-detail__actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+@media (max-width: 900px) {
+  .pf-detail { grid-template-columns: 1fr; overflow-y: auto; }
+  .pf-detail__img .marked__img { max-height: 50vh; }
 }

@@ -6,6 +6,7 @@
 // - 다른 화면에서 "아직 1234"인 학생을 /?pin=1 로 돌려보내면 바로 비밀번호 만들기 화면을 보여 줌
 import '../styles/base.css'
 import '../styles/home.css'
+import '../styles/theme.css' // 화이트 큐브 미술관 모양 (마지막에 불러와 덮어씀)
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { signInWithGoogle, signInStudent, signOutUser, authErrorMessage } from '../lib/auth.js'
 import { callApi } from '../lib/api.js'

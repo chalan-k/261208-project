@@ -215,6 +215,21 @@ try {
   await expect('학생: 갤러리 글을 고친 글로 (revisedAt)', true, () =>
     updateDoc(doc(s, 'gallery', sid), { finalEssay: '고친 글', revisedAt: serverTimestamp(), updatedAt: serverTimestamp() }))
   await expect('학생: 갤러리 글 숨기기 (교사만)', false, () => updateDoc(doc(s, 'gallery', sid), { hidden: true }))
+  // 나의 갤러리: 감상 고치기 (editEssay) — 고친 글·고친 시각·횟수·표시 메모만
+  await expect('학생: 나의 갤러리 감상 고치기 (revisions, editedAt, editCount, 표시 메모)', true, () =>
+    save({ revisions: [{ text: '고친 글', note: '', at: Date.now() }, { text: '또 고친 글', note: '', at: Date.now() }], editedAt: serverTimestamp(), editCount: 2, marks: [mark(1, '고친 메모')] }))
+  await expect('학생: 마친 감상의 표시 모양 바꾸기', false, () =>
+    save({ marks: [{ ...mark(1, '고친 메모'), points: [{ x: 0.1, y: 0.1 }, { x: 0.2, y: 0.1 }, { x: 0.1, y: 0.2 }] }] }))
+  await expect('학생: 마친 감상의 지표(metrics) 바꾸기', false, () => save({ metrics: { first: {}, final: {} } }))
+  await expect('학생: 마친 감상의 처음 완성본 바꾸기', false, () => save({ finalEssay: '몰래' }))
+  await expect('학생: 갤러리 글의 표시 메모 바꾸기', true, () =>
+    updateDoc(doc(s, 'gallery', sid), { marks: [mark(1, '고친 메모')], finalEssay: '또 고친 글', revisedAt: serverTimestamp(), updatedAt: serverTimestamp() }))
+  await expect('학생: 갤러리에서 내리기 (unpostFromGallery)', true, () => deleteDoc(doc(s, 'gallery', sid)))
+  await expect('학생: 다시 올리기 (postToGallery)', true, () =>
+    setDoc(doc(s, 'gallery', sid), {
+      classCode: CODE, studentUid: S_UID, number: 1, nickname: '규칙점검', artworkId, finalEssay: '또 고친 글', recordAt: serverTimestamp(),
+      marks: [mark(1, '고친 메모')], hidden: false, stickers: {}, createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
+    }))
 
   // ── 교사: 기록 확인·메모·갤러리 관리·내보내기
   await expect('교사: 반 세션 쿼리 (watchClassSessions/listClassSessions)', true, () => getDocs(query(collection(t, 'sessions'), where('classCode', '==', CODE))))
@@ -224,6 +239,8 @@ try {
   await expect('교사: 반 갤러리 쿼리 (hidden == false, 갤러리 교사 보기)', true, () =>
     getDocs(query(collection(t, 'gallery'), where('classCode', '==', CODE), where('hidden', '==', false))))
   await expect('교사: 갤러리 숨기기 (setGalleryHidden)', true, () => updateDoc(doc(t, 'gallery', sid), { hidden: true, updatedAt: serverTimestamp() }))
+  await expect('학생: 선생님이 숨긴 글 내리기 (내렸다 다시 올려 숨김 풀기)', false, () => deleteDoc(doc(s, 'gallery', sid)))
+  await expect('학생: 내 갤러리 글 목록 (listMyGallery, 숨긴 글 포함)', true, () => getDocs(query(collection(s, 'gallery'), where('studentUid', '==', S_UID))))
   await expect('다른 교사: 남의 반 세션 쿼리', false, () => getDocs(query(collection(other.db, 'sessions'), where('classCode', '==', CODE))))
   await expect('교사: 내 작품 지우기 (deleteArtwork)', true, async () => {
     await deleteDoc(doc(t, 'artworks', artworkId))

@@ -1,10 +1,12 @@
 // 교과서 명화 목록 (public/presets/artworks.json, scripts/build-textbook-presets.mjs가 만듦)
 // 기본 작품 설명 (public/presets/descriptions.json = presetId → description, scripts/build-descriptions.mjs가 만듦)
+// 기본 보이는 것 메모 (public/presets/aicontext.json = presetId → 글, 같은 스크립트가 그림을 직접 보고 만듦, 루미가 봄)
 import { DEFAULT_CROP } from '../lib/crop.js'
 import { normalizeDescription } from '../lib/description.js'
 
 let cache = null
 let descCache = null
+let aiContextCache = null
 
 async function getJson(url, fallback) {
   try {
@@ -22,7 +24,10 @@ export async function loadPresets() {
 
 /** presetId → 기본 설명 (없으면 빈 객체) */
 export async function loadDescriptions() {
-  descCache ??= await getJson('/presets/descriptions.json', {})
+  ;[descCache, aiContextCache] = await Promise.all([
+    descCache ?? getJson('/presets/descriptions.json', {}),
+    aiContextCache ?? getJson('/presets/aicontext.json', {}),
+  ])
   return descCache
 }
 
@@ -52,7 +57,9 @@ export function presetToArtwork(p) {
     region: p.region,
     ...(p.note ? { note: p.note } : {}),
     cardCrop: { ...DEFAULT_CROP },
-    aiContext: '',
+    // 보이는 것 메모: 기본값을 넣고, 기본값도 따로 적어 둠(aiContextDefault) → 선생님이 고치지 않았을 때만 나중에 새 기본값으로 바뀜
+    aiContext: aiContextCache?.[p.presetId] ?? '',
+    aiContextDefault: aiContextCache?.[p.presetId] ?? '',
     ...(description ? { description } : {}),
   }
 }

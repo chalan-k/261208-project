@@ -24,7 +24,7 @@ const Q_ORDER = Object.fromEntries(QUESTIONS.map((x, i) => [x.q, i]))
 
 export const MAX_QA = 6
 export const MAX_TERMS = 8
-const LIMIT = { lead: 600, a: 600, word: 20, meaning: 120 }
+const LIMIT = { lead: 600, a: 1200, word: 20, meaning: 120 } // 답은 4~6문장까지 (5~6학년)
 
 const str = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n)
 

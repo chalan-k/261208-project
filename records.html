@@ -4,9 +4,9 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/lumi.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>나의 감상 돌아보기 · 그림친구 감상노트</title>
+    <title>나의 갤러리 · 그림친구 감상노트</title>
   </head>
-  <body>
+  <body class="t-student">
     <div class="app-shell app-shell--simple">
       <header class="topbar">
         <a class="brand" href="/">
@@ -21,12 +21,26 @@
       </header>
 
       <main class="records-main">
-        <h1>나의 감상 돌아보기</h1>
-        <div class="day-bar" id="day-bar"></div>
+        <!-- 맨 위: "○○의 갤러리" + 마친 감상 n점 + [오늘] [전체] -->
+        <div class="pf-head">
+          <div>
+            <h1 id="pf-title">나의 갤러리</h1>
+            <p class="pf-head__count" id="pf-count"></p>
+          </div>
+          <div class="day-bar" id="day-bar"></div>
+        </div>
+        <p class="pf-doing" id="pf-doing" hidden></p>
         <p class="records-msg" id="msg" role="status">불러오는 중이에요…</p>
 
+        <section class="records-section records-section--plain" aria-labelledby="pf-title">
+          <p class="help">카드를 누르면 크게 볼 수 있어요. ⭐는 가장 마음에 드는 감상 하나 (발표 모드에서 크게 보여요).</p>
+          <ul class="pf-grid" id="list"></ul>
+          <div id="list-more"></div>
+        </section>
+
+        <!-- 나의 성장 (예전 "나의 감상 돌아보기"의 그래프·낱말을 격자 아래로) -->
         <section class="records-section" id="growth" aria-labelledby="growth-title" hidden>
-          <h2 id="growth-title">📈 나의 성장 <span class="sub">(완성한 감상 기준)</span></h2>
+          <h2 id="growth-title">📈 나의 성장 <span class="sub">(마친 감상 기준)</span></h2>
           <div class="growth-charts" id="charts"></div>
           <p class="growth-cheer" id="cheer" hidden></p>
           <details class="table-view">
@@ -39,13 +53,6 @@
           <h2 id="terms-title">🎨 내가 쓴 미술 낱말</h2>
           <p class="help">여러 번 쓴 낱말일수록 크게 보여요.</p>
           <ul class="word-cloud" id="cloud"></ul>
-        </section>
-
-        <section class="records-section" aria-labelledby="list-title">
-          <h2 id="list-title">📒 내 감상</h2>
-          <p class="help">⭐를 눌러 가장 마음에 드는 감상을 하나 골라요. 발표 모드에서 크게 보여 줄 수 있어요.</p>
-          <ol class="my-list" id="list"></ol>
-          <div id="list-more"></div>
         </section>
       </main>
     </div>
@@ -65,6 +72,12 @@
         </div>
       </div>
     </div>
+
+    <!-- 카드를 눌렀을 때 크게 보기 (+ 감상 고치기) -->
+    <dialog class="pf-dialog" id="pf-dialog" aria-labelledby="pf-detail-title">
+      <button type="button" class="nbtn nbtn--small pf-dialog__close" id="pf-close">닫기</button>
+      <div id="pf-body"></div>
+    </dialog>
 
     <div class="toast" id="toast" role="status" hidden></div>
 

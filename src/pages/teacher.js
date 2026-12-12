@@ -5,6 +5,7 @@
 import '../styles/base.css'
 import '../styles/gallery.css' // 갤러리 관리 탭의 카드
 import '../styles/teacher.css'
+import '../styles/theme.css' // 화이트 큐브 미술관 모양 (마지막에 불러와 덮어씀)
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { signInWithGoogle, signOutUser, waitForUser, getStudentClaims, authErrorMessage } from '../lib/auth.js'
 import { callApi } from '../lib/api.js'

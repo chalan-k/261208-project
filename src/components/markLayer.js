@@ -2,7 +2,7 @@
 // - SVG 하나(viewBox 0 0 1 1, preserveAspectRatio none)를 실제 그림이 그려진 자리에 겹침 → 비율 좌표 그대로
 // - 선 굵기는 vector-effect="non-scaling-stroke"로 화면 px 그대로 (확대해도 2px)
 // - 번호 동그라미는 HTML(%)로 → 찌그러지지 않음
-// 쓰는 곳: 확대 보기(zoomViewer), 반 갤러리 카드, 나의 감상 돌아보기, 교사 학생 기록 보기
+// 쓰는 곳: 확대 보기(zoomViewer), 반 갤러리 카드, 나의 갤러리, 교사 학생 기록 보기
 import { esc } from '../lib/dom.js'
 import { svgPoints, badgeSpot } from '../lib/marks.js'
 

@@ -84,7 +84,7 @@
   aspect-ratio: 4 / 3;
   padding: 8px;
   object-fit: contain;
-  background: #f5f5f3; /* 고정 비율 칸 + contain: 세로·가로 그림 모두 잘리지 않음 */
+  background: var(--wall-2); /* 고정 비율 칸 + contain: 세로·가로 그림 모두 잘리지 않음 */
 }
 .g-card__body {
   display: flex;
@@ -124,11 +124,11 @@
   outline-offset: 2px;
 }
 .sent.is-picked {
-  background: #fde7a8;
+  background: var(--accent-soft);
   transition: background 0.2s;
 }
 @media (hover: hover) {
-  .sent[data-sent]:hover { background: #fdf1d8; }
+  .sent[data-sent]:hover { background: var(--accent-soft); }
 }
 
 .badge {
@@ -184,8 +184,8 @@
   gap: 6px;
   max-width: 340px;
   padding: 4px 6px 4px 14px;
-  background: #fdf1d8;
-  border: 1px solid #f0d9a4;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-soft);
   border-radius: 999px;
 }
 .picked__text {
@@ -250,7 +250,7 @@
 .revise select:focus,
 .revise textarea:focus,
 .revise input:focus { border-color: var(--focus); outline: none; }
-.revise .chips .chip { font-size: 17px; background: #fdf1d8; border-color: #f0d9a4; }
+.revise .chips .chip { font-size: 17px; background: var(--accent-soft); border-color: var(--accent-soft); }
 .help { color: var(--text-muted); }
 .form-error {
   padding: 10px 14px;
@@ -267,3 +267,6 @@
 
 /* [전체] 보기의 날짜 구분 줄: 카드 칸 전체 폭 */
 .g-divider { grid-column: 1 / -1; margin: 4px 0 -4px; }
+
+/* 내 글 카드: 감상 고치기는 나의 갤러리에서 */
+.g-card__fix { font-size: 15px; color: var(--n-muted); text-decoration: underline; }

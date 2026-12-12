@@ -10,9 +10,10 @@ import { sizedImage } from '../lib/image.js'
 import { splitSentences, countEvidenceSentences } from '../lib/metrics.js'
 import {
   listStudents, getArtwork, setTeacherNote, watchSession,
-  watchClassSessionsToday, pageClassSessions, countClassSessions, watchClassDoing,
+  watchClassSessionsToday, pageClassSessions, countClassSessions, watchClassDoing, listStudentGallery, latestEssay,
 } from '../lib/store.js'
 import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
+import { portfolioCardHtml } from '../components/portfolio.js'
 import { isDone, stepLabel } from '../lib/sessionState.js'
 
 // 처음부터 다시 해서 그만둔 감상(dropped)은 어디에도 보이지 않음. 개수 [오늘]/[전체]와 "완성"은 마친 감상(done)만
@@ -139,6 +140,7 @@ export async function render(panel, ctx) {
     all: { items: [], cursor: null, hasMore: false, loading: false }, // [전체] 반 전체 (30개씩)
     detail: { items: [], cursor: null, hasMore: false, loading: false }, // 한 학생 (30개씩)
     doing: [], // 반 전체 하는 중인 감상 (실시간)
+    portfolio: { uid: null, items: [], gallery: new Map(), hasMore: false }, // 고른 학생의 "나의 갤러리" (마친 감상, 읽기만)
     live: null, // 학생 상세에서 고른 감상 (실시간)
     students: [],
     artworks: new Map(),
@@ -259,7 +261,8 @@ export async function render(panel, ctx) {
       p.cursor = res.cursor
       p.hasMore = res.hasMore
       await loadArtworks(p.items)
-      if (reset && !p.items.some((x) => x.id === state.detailSessionId) && !state.doing.some((x) => x.id === state.detailSessionId))
+      if (state.portfolio.uid !== state.detailUid) await loadPortfolio()
+      if (reset && !p.items.some((x) => x.id === state.detailSessionId) && !state.doing.some((x) => x.id === state.detailSessionId) && !state.portfolio.items.some((x) => x.id === state.detailSessionId))
         state.detailSessionId = p.items[0]?.id ?? null
       watchSelected()
       renderDetail()
@@ -268,6 +271,17 @@ export async function render(panel, ctx) {
     } finally {
       p.loading = false
     }
+  }
+
+  /** 고른 학생의 "나의 갤러리": 마친 감상(최신순 60개까지) + 갤러리 공개 상태 */
+  async function loadPortfolio() {
+    const uid = state.detailUid
+    const [res, gallery] = await Promise.all([
+      pageClassSessions(cls.classCode, { studentUid: uid, doneOnly: true, size: 60 }),
+      listStudentGallery(cls.classCode, uid).catch(() => new Map()),
+    ])
+    await loadArtworks(res.items)
+    state.portfolio = { uid, items: res.items, gallery, hasMore: res.hasMore }
   }
 
   /** 학생 상세에서 고른 감상은 실시간 (수업 중 대화·글이 바로 보이게) */
@@ -514,6 +528,7 @@ export async function render(panel, ctx) {
       list.find((x) => x.id === state.detailSessionId) ??
       (state.live?.id === state.detailSessionId ? state.live : null) ??
       state.doing.find((x) => x.id === state.detailSessionId) ??
+      state.portfolio.items.find((x) => x.id === state.detailSessionId) ??
       null
 
     // 교사 메모를 쓰는 중에 실시간으로 다시 그려도 입력이 지워지지 않게
@@ -525,6 +540,16 @@ export async function render(panel, ctx) {
         <button type="button" class="btn btn--ghost" data-back>← 반 전체로</button>
         <h3>${st ? `${st.number}번${st.nickname ? ` · ${esc(st.nickname)}` : ''}` : '학생'}</h3>
       </div>
+      <section class="section">
+        <h4>나의 갤러리 <span class="sub">(학생 화면과 같은 모습 · 읽기만 · 마친 감상 ${state.portfolio.items.length}점${state.portfolio.hasMore ? '+' : ''})</span></h4>
+        ${
+          state.portfolio.items.length
+            ? `<ul class="pf-grid pf-grid--teacher">${state.portfolio.items
+                .map((x) => portfolioCardHtml(state.live?.id === x.id ? state.live : x, { artwork: state.artworks.get(x.artworkId), galleryDoc: state.portfolio.gallery.get(x.id), readOnly: true }))
+                .join('')}</ul>`
+            : '<p class="placeholder-text">아직 마친 감상이 없어요.</p>'
+        }
+      </section>
       <section class="section">
 ${
           doingOf(state.detailUid).length
@@ -607,10 +632,19 @@ ${
         </div>
         ${
           s.revisions?.length
-            ? `<p class="field__label">고쳐 쓰기 기록 (${s.revisions.length}번)</p>
-               <ol class="revisions">${s.revisions
-                 .map((r) => `<li><p class="sub">${formatDate(r.at)}${r.note ? ` · ${esc(r.note)}` : ''}</p><div class="essay-box">${essayHtml(r.text)}</div></li>`)
-                 .join('')}</ol>`
+            ? `<p class="field__label">지금 글 <span class="sub">(${formatDate(s.editedAt ?? s.revisions.at(-1).at)} 고침)</span></p>
+               <div class="essay-box">${essayHtml(latestEssay(s))}</div>
+               <details class="edit-history">
+                 <summary>고침 ${s.editCount ?? s.revisions.length}번 · 이전 글 보기</summary>
+                 <ol class="revisions">
+                   <li><p class="sub">처음 완성본 · ${formatDate(s.timing?.doneAt)}</p><div class="essay-box">${essayHtml(s.finalEssay)}</div></li>
+                   ${s.revisions
+                     .slice(0, -1)
+                     .map((r, i) => `<li><p class="sub">고친 글 ${i + 1} · ${formatDate(r.at)}${r.note ? ` · ${esc(r.note)}` : ''}</p><div class="essay-box">${essayHtml(r.text)}</div></li>`)
+                     .join('')}
+                 </ol>
+                 ${s.revisions.at(-1).note ? `<p class="sub">마지막으로 고친 까닭: ${esc(s.revisions.at(-1).note)}</p>` : ''}
+               </details>`
             : ''
         }
       </section>
@@ -704,6 +738,13 @@ ${
     const open = e.target.closest('[data-open]')
     if (open) return openStudent(open.dataset.open, open.dataset.openSession)
     if (e.target.closest('[data-back]')) return backToTable()
+    const card = e.target.closest('.pf-card [data-open]')
+    if (card) {
+      state.detailSessionId = card.dataset.open
+      watchSelected()
+      renderDetail()
+      return viewBox.querySelector('.detail-grid')?.scrollIntoView({ block: 'start' })
+    }
     const sess = e.target.closest('[data-session]')
     if (sess && sess.classList.contains('timeline__item')) {
       state.detailSessionId = sess.dataset.session

@@ -53,6 +53,27 @@ service cloud.firestore {
             && markOk(data.marks, 4) && markOk(data.marks, 5) && markOk(data.marks, 6) && markOk(data.marks, 7));
     }
 
+    // 마친 감상의 표시: 메모(note)만 바꿀 수 있고 개수·모양·자리는 그대로 (8칸을 하나씩)
+    function markKept(i) {
+      return resource.data.marks.size() <= i
+        || (request.resource.data.marks[i].id == resource.data.marks[i].id
+            && request.resource.data.marks[i].shape == resource.data.marks[i].shape
+            && request.resource.data.marks[i].points == resource.data.marks[i].points);
+    }
+    function onlyNotesChanged() {
+      return unchanged(['marks'])
+        || ('marks' in resource.data
+            && request.resource.data.marks.size() == resource.data.marks.size()
+            && markKept(0) && markKept(1) && markKept(2) && markKept(3)
+            && markKept(4) && markKept(5) && markKept(6) && markKept(7));
+    }
+    // 마친 감상(done)에서 학생이 고칠 수 있는 것: 고친 글(revisions), 고친 시각·횟수, 별표, 표시 메모 (나의 갤러리 [✏️ 감상 고치기])
+    function doneEditOk() {
+      return changedOnly(['revisions', 'editedAt', 'editCount', 'favorite', 'marks', 'updatedAt'])
+        && onlyNotesChanged()
+        && (!('editCount' in request.resource.data) || request.resource.data.editCount is int);
+    }
+
     // ── 교사 등록부: 서버 함수만 만듦
     match /teachers/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
@@ -135,6 +156,8 @@ service cloud.firestore {
         // 마친 감상(done)은 다시 하는 중으로 못 돌림, 처음부터 다시 해서 그만둔 감상(dropped)도 그대로
         // (하는 중 → dropped는 됨: [처음부터 다시 하기])
         && (resource.data.status != 'done' || request.resource.data.status == 'done')
+        // 마친 감상은 고친 글·메모·별표만 (루미 대화, metrics, status, 처음 완성본 등은 그대로)
+        && (resource.data.status != 'done' || doneEditOk())
         && (resource.data.status != 'dropped' || request.resource.data.status == 'dropped')
         // 루미와 3번 이상 이야기해야 첫 감상 쓰기로
         && (request.resource.data.status != 'writingFirst'
@@ -164,10 +187,13 @@ service cloud.firestore {
         && get(/databases/$(database)/documents/sessions/$(sessionId)).data.studentUid == request.auth.uid
         && get(/databases/$(database)/documents/sessions/$(sessionId)).data.status == 'done';
 
-      // 학생: 자기 글 내리기(삭제) / 고친 글 반영 (revisedAt = "고쳐 씀" 표시, 결정사항 8)
+      // 학생: 고친 글·표시 메모 반영 (revisedAt = "고쳐 씀" 표시, 결정사항 8). 숨김(hidden)은 못 바꿈
       allow update: if isStudent() && resource.data.studentUid == request.auth.uid
-        && changedOnly(['finalEssay', 'updatedAt', 'revisedAt']);
-      allow delete: if isStudent() && resource.data.studentUid == request.auth.uid;
+        && changedOnly(['finalEssay', 'marks', 'updatedAt', 'revisedAt'])
+        && validMarks(request.resource.data);
+      // 학생: 갤러리에서 내리기(삭제). 선생님이 숨긴 글은 못 내림 (내렸다 다시 올려 숨김을 풀지 못하게)
+      allow delete: if isStudent() && resource.data.studentUid == request.auth.uid
+        && resource.data.hidden == false;
 
       // 교사: 숨기기
       allow update, delete: if ownsClass(resource.data.classCode);

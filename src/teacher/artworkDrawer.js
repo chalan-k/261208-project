@@ -10,6 +10,7 @@
 // - 아직 문서가 없는 교과서 명화를 저장하면 그때 내 작품 문서를 만듦(presetId)
 // - [+ 작품 직접 추가]는 빈 서랍
 import { esc } from '../lib/dom.js'
+import { FRAMES, pickFrame } from '../lib/frame.js'
 import { normalizeCrop } from '../lib/crop.js'
 import { callApi } from '../lib/api.js'
 import { normalizeDescription, isEmptyDescription } from '../lib/description.js'
@@ -82,6 +83,8 @@ export async function openArtworkDrawer(ctx, { artwork = null, preset = null, gr
           <div class="aw-f"><label for="dw-collection">소장처</label>
             <input id="dw-collection" name="collection" type="text" maxlength="60" value="${esc(a.collection ?? '')}" /></div>
         </div>
+        <div class="aw-f"><label for="dw-frame">액자 <span class="aw-sub">(② 자세히 보기·감상 쓰기 화면의 큰 그림 · 자동이면 지금 「${esc(FRAMES.find((x) => x.value === pickFrame({ ...a, frame: '' }))?.label ?? '')}」)</span></label>
+          <select id="dw-frame" name="frame">${FRAMES.map((x) => `<option value="${x.value}" ${(a.frame ?? '') === x.value ? 'selected' : ''}>${x.label}</option>`).join('')}</select></div>
         <div class="aw-f"><label for="dw-license">라이선스</label>
           <input id="dw-license" name="license" type="text" maxlength="60" placeholder="예: Public domain, CC0, 공공누리 제1유형" value="${esc(a.license ?? '')}" /></div>
         <div class="aw-f"><label for="dw-source">출처 링크</label>
@@ -249,6 +252,7 @@ export async function openArtworkDrawer(ctx, { artwork = null, preset = null, gr
       license: v('license'),
       sourceUrl: v('sourceUrl'),
       aiContext: v('aiContext'),
+      frame: v('frame'), // 비어 있으면 자동 (src/lib/frame.js)
       cardCrop: normalizeCrop(crop.getCrop()),
     }
     // 설명: 고쳤으면 선생님 것, 되돌렸으면 기본 것, 아니면 그대로(쓰지 않음)

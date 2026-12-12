@@ -1,25 +1,41 @@
-// 나의 감상 돌아보기 (4차시, 기능명세 4-8)
-// 1) 내 감상 목록: 날짜, 작품 썸네일, 첫 감상/완성 감상 펼쳐 보기, ⭐ 가장 마음에 드는 감상(favorite, 하나만)
-// 2) 성장 그래프: 회차별 표시 수 · 근거 문장 수 · 미술 용어 수 (완성 감상 기준, 작은 그래프 3개, 친구와 비교 없음)
+// 나의 갤러리 (내 포트폴리오, 기능명세 4-8) — 예전 "나의 감상 돌아보기"
+// 1) 맨 위 "○○의 갤러리" + 마친 감상 n점 + [오늘] [전체] (기본 전체), 하는 중 감상이 있으면 "하는 중 n개 · [이어서 하기]"
+//    마친 감상(done)을 액자 같은 카드 격자로 (src/components/portfolio.js): 그림(표시 얇게) / 제목 / 감상 첫 줄 / 날짜 / 공개 상태
+//    카드 아래 [✏️ 감상 고치기] [갤러리에 올리기 / 갤러리에서 내리기], ⭐ 가장 마음에 드는 감상(favorite, 하나만)
+//    카드를 누르면 크게 보기(가운데 창): 큰 그림 + 표시·메모, 첫 감상, 최종 글, 루미 대화(접기) + 같은 버튼
+//    고치기: 같은 창에서 최종 글과 표시 메모를 글 칸으로 → [저장] = store.editEssay (처음 완성본은 그대로, 결정사항 8)
+//    ?open=세션ID 로 들어오면 그 감상을 바로 크게 봄 (우리 반 갤러리의 "나의 갤러리에서 고치기")
+// 2) 나의 성장(격자 아래): 성장 그래프 회차별 표시 수 · 근거 문장 수 · 미술 용어 수 (완성 감상 기준, 작은 그래프 3개, 친구와 비교 없음)
 //    + "처음보다 근거 문장이 ○개 늘었어요" (늘었을 때만)
 // 3) 내가 쓴 미술 낱말 모음 (여러 번 쓸수록 크게)
 // 4) 발표 모드: 별표한 감상을 화면 가득
 import '../styles/base.css'
 import '../styles/records.css'
+import '../styles/theme.css' // 화이트 큐브 미술관 모양 (마지막에 불러와 덮어씀)
 import * as store from '../lib/store.js'
-import { esc, paragraphs } from '../lib/dom.js'
+import { esc, paragraphs, insertAtCursor } from '../lib/dom.js'
 import { sizedImage } from '../lib/image.js'
 import { computeMetrics, metricMarkCount } from '../lib/metrics.js'
 import { sessionMarks } from '../lib/marks.js'
-import { markedImageHtml, bindMarkedImages } from '../components/markLayer.js'
+import { bindMarkedImages } from '../components/markLayer.js'
 import { displayTitle } from '../lib/artwork.js'
 import { initTopbar } from '../components/topbar.js'
 import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
+import { portfolioCardHtml, portfolioDetailHtml } from '../components/portfolio.js'
+import { confirmBox } from '../components/confirmBox.js'
+
+const PICKED_KEY = 'gcn:picked' // 우리 반 갤러리에서 담은 표현 (gallery.js와 같은 열쇠)
+const readPicked = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(PICKED_KEY)) || []
+  } catch {
+    return []
+  }
+}
 
 const $ = (sel) => document.querySelector(sel)
-const STATUS_LABEL = { looking: '자세히 보는 중', chatting: '루미와 이야기 중', writingFirst: '첫 감상 쓰는 중', reading: '소개 글 읽는 중', writingFinal: '감상 더해 쓰는 중' }
 
-const state = { student: null, sessions: [], artworks: new Map() }
+const state = { student: null, sessions: [], artworks: new Map(), gallery: new Map() /* 세션 ID → 갤러리 문서 */ }
 
 let toastTimer = null
 function notify(message) {
@@ -69,55 +85,32 @@ async function loadList(reset = true) {
 
 async function refreshCounts() {
   try {
-    toggle.setCounts(await store.countMySessions(state.student.uid))
+    const counts = await store.countMySessions(state.student.uid)
+    toggle.setCounts(counts)
+    $('#pf-count').textContent = `마친 감상 ${counts.all}점`
   } catch (err) {
     console.error(err)
   }
 }
 
-function itemHtml(item) {
-          const s = state.sessions.find((x) => x.id === item.id) ?? item // 별표 상태는 전체 목록과 같게
-          const a = state.artworks.get(s.artworkId)
-          const done = s.status === 'done'
-          const latest = store.latestEssay(s)
-          return `<li class="my-item ${s.favorite ? 'is-favorite' : ''}">
-            ${a ? markedImageHtml({ src: sizedImage(a.imageUrl, 250), marks: sessionMarks(s), className: 'my-item__thumb' }) : '<span class="my-item__thumb"></span>'}
-            <div class="my-item__body">
-              <p class="my-item__date">${dateLabel(s)}</p>
-              <p class="my-item__title">${done && a ? `「${esc(displayTitle(a))}」 <span class="sub">${esc(a.artist)}</span>` : '그림'}</p>
-              ${
-                done
-                  ? `<details class="my-item__essays">
-                       <summary>감상 펼쳐 보기</summary>
-                       <div class="essay-pair">
-                         <div><p class="essay-pair__label">첫 감상</p><div class="essay-pair__text">${paragraphs(s.firstEssay)}</div></div>
-                         <div><p class="essay-pair__label">완성 감상</p><div class="essay-pair__text">${paragraphs(s.finalEssay)}</div></div>
-                       </div>
-                       ${latest !== s.finalEssay ? `<p class="essay-pair__label">고쳐 쓴 글</p><div class="essay-pair__text">${paragraphs(latest)}</div>` : ''}
-                     </details>`
-                  : `<p class="my-item__progress">${STATUS_LABEL[s.status] ?? '진행 중'} · <a href="/student.html">이어 하기</a></p>`
-              }
-            </div>
-            ${
-              done
-                ? `<button type="button" class="star" data-star="${esc(s.id)}" aria-pressed="${!!s.favorite}"
-                     aria-label="${s.favorite ? '가장 마음에 드는 감상 (다시 누르면 취소)' : '가장 마음에 드는 감상으로 고르기'}">${s.favorite ? '⭐' : '☆'}</button>`
-                : ''
-            }
-          </li>`
+function cardHtml(item) {
+  const s = state.sessions.find((x) => x.id === item.id) ?? item // 별표·고친 글은 전체 목록과 같게
+  const star = `<button type="button" class="star" data-star="${esc(s.id)}" aria-pressed="${!!s.favorite}"
+    aria-label="${s.favorite ? '가장 마음에 드는 감상 (다시 누르면 취소)' : '가장 마음에 드는 감상으로 고르기'}">${s.favorite ? '⭐' : '☆'}</button>`
+  return portfolioCardHtml(s, { artwork: state.artworks.get(s.artworkId), galleryDoc: state.gallery.get(s.id), star })
 }
 
 function renderList() {
   const today = toggle.value === 'today'
   let html
   if (!page.items.length) {
-    html = today ? `<li class="records-msg">${emptyTodayHtml()}</li>` : '<li class="records-msg">아직 감상이 없어요. 처음 화면에서 [새 감상 시작]을 눌러 보세요.</li>'
+    html = today ? `<li class="records-msg pf-grid__msg">${emptyTodayHtml()}</li>` : '<li class="records-msg pf-grid__msg">아직 마친 감상이 없어요. 처음 화면에서 [새 감상 시작]을 눌러 보세요.</li>'
   } else if (today) {
-    html = page.items.map(itemHtml).join('')
+    html = page.items.map(cardHtml).join('')
   } else {
     html = withDayDividers(page.items, {
       timeOf: (s) => s.recordAt ?? s.updatedAt,
-      itemHtml,
+      itemHtml: cardHtml,
       dividerHtml: (label) => `<li class="day-divider">${esc(label)}</li>`,
     }).html
   }
@@ -129,8 +122,169 @@ function renderList() {
 
 $('#list-more').addEventListener('click', (e) => e.target.closest('[data-more]') && loadList(false))
 
+/** 세션 한 개를 새로 받아 화면 목록에 반영 */
+async function refreshSession(id) {
+  const fresh = await store.getSession(id)
+  if (!fresh) return
+  for (const list of [state.sessions, page.items]) {
+    const i = list.findIndex((x) => x.id === id)
+    if (i >= 0) list[i] = fresh
+  }
+  return fresh
+}
+
+// ── 갤러리 올리기 / 내리기
+async function postSession(id) {
+  const s = state.sessions.find((x) => x.id === id)
+  if (!s) return
+  const ok = await confirmBox({ title: '우리 반 친구들이 볼 수 있어요. 올릴까요?', ok: '올리기', cancel: '아니요' })
+  if (!ok) return
+  try {
+    await store.postToGallery(s, state.student)
+    state.gallery.set(id, await store.getMyGalleryDoc(id))
+    notify('우리 반 갤러리에 올렸어요.')
+  } catch (err) {
+    console.error(err)
+    notify(err?.code === 'permission-denied' ? '갤러리가 닫혀 있거나 올릴 수 없는 글이에요.' : '인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
+  }
+  rerender(id)
+}
+async function unpostSession(id) {
+  try {
+    await store.unpostFromGallery(id)
+    state.gallery.delete(id)
+    notify('나만 보기로 바꿨어요.')
+  } catch (err) {
+    console.error(err)
+    notify('인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
+  }
+  rerender(id)
+}
+
+function rerender(id) {
+  renderList()
+  if (dialog.open && openId === id) renderDetail()
+  ;(dialog.open ? dialog : document).querySelector(`[data-session="${CSS.escape(id)}"] [data-open], [data-edit="${CSS.escape(id)}"]`)?.focus()
+}
+
+// ── 크게 보기 + 감상 고치기
+const dialog = $('#pf-dialog')
+let openId = null
+let editing = false
+let saving = false
+
+function renderDetail() {
+  const s = state.sessions.find((x) => x.id === openId)
+  if (!s) return dialog.close()
+  $('#pf-body').innerHTML = portfolioDetailHtml(s, {
+    artwork: state.artworks.get(s.artworkId),
+    galleryDoc: state.gallery.get(s.id),
+    editing,
+    picked: readPicked(),
+  })
+  bindMarkedImages($('#pf-body'))
+}
+
+function openDetail(id, { edit = false } = {}) {
+  if (!state.sessions.some((x) => x.id === id)) return
+  openId = id
+  editing = edit
+  renderDetail()
+  if (!dialog.open) dialog.showModal()
+  ;(edit ? $('#pf-body [data-essay]') : $('#pf-close'))?.focus()
+}
+
+async function closeDetail() {
+  if (editing && isDirty() && !(await confirmBox({ title: '고친 글을 저장하지 않고 닫을까요?', ok: '닫기', cancel: '계속 고치기' }))) return
+  editing = false
+  dialog.close()
+}
+function isDirty() {
+  const s = state.sessions.find((x) => x.id === openId)
+  const text = $('#pf-body [data-essay]')?.value ?? ''
+  const notesChanged = [...document.querySelectorAll('#pf-body [data-note]')].some((i) => i.value !== (s?.marks?.find((m) => m.id === i.dataset.note)?.note ?? ''))
+  return text.trim() !== store.latestEssay(s).trim() || notesChanged
+}
+
+async function saveEdit() {
+  if (saving) return
+  const s = state.sessions.find((x) => x.id === openId)
+  const text = $('#pf-body [data-essay]').value.trim()
+  const error = $('#pf-body [data-edit-error]')
+  if (text.length < 10) {
+    error.textContent = '감상 글을 조금 더 써 주세요. (10자 이상)'
+    error.hidden = false
+    return
+  }
+  const notes = Object.fromEntries([...document.querySelectorAll('#pf-body [data-note]')].map((i) => [i.dataset.note, i.value]))
+  const picked = readPicked()
+  const usedPicked = picked.filter((p) => text.includes(p.text))
+  saving = true
+  $('#pf-body [data-save-edit]').disabled = true
+  try {
+    const r = await store.editEssay(s.id, {
+      text,
+      notes,
+      note: usedPicked.length ? `친구 감상에서 '${usedPicked[0].text.slice(0, 40)}'를 보고 고침` : '',
+    })
+    if (r.unchanged) {
+      notify('고친 곳이 없어요.')
+    } else {
+      await refreshSession(s.id)
+      if (state.gallery.has(s.id)) state.gallery.set(s.id, await store.getMyGalleryDoc(s.id))
+      if (usedPicked.length) sessionStorage.setItem(PICKED_KEY, JSON.stringify(picked.filter((p) => !usedPicked.includes(p))))
+      notify(r.inGallery ? '고쳤어요. 우리 반 갤러리 글도 바뀌었어요.' : '고쳤어요.')
+    }
+    editing = false
+    renderDetail()
+    renderList()
+    renderGrowth()
+    renderTerms()
+  } catch (err) {
+    console.error(err)
+    error.textContent = '저장하지 못했어요. 인터넷이 잠깐 끊겼을 수 있어요. 다시 눌러 볼까요?'
+    error.hidden = false
+    $('#pf-body [data-save-edit]').disabled = false
+  } finally {
+    saving = false
+  }
+}
+
+$('#pf-close').addEventListener('click', closeDetail)
+dialog.addEventListener('cancel', (e) => {
+  e.preventDefault() // Esc도 고치는 중이면 한 번 묻기
+  closeDetail()
+})
+dialog.addEventListener('click', (e) => {
+  if (e.target === dialog) return closeDetail() // 바깥(어두운 곳)을 누르면 닫기
+  const put = e.target.closest('[data-put]')
+  if (put) return insertAtCursor($('#pf-body [data-essay]'), put.dataset.put)
+  if (e.target.closest('[data-edit]')) {
+    editing = true
+    renderDetail()
+    return $('#pf-body [data-essay]')?.focus()
+  }
+  if (e.target.closest('[data-cancel-edit]')) {
+    editing = false
+    return renderDetail()
+  }
+  if (e.target.closest('[data-save-edit]')) return saveEdit()
+  const post = e.target.closest('[data-post]')
+  if (post) return postSession(post.dataset.post)
+  const unpost = e.target.closest('[data-unpost]')
+  if (unpost) return unpostSession(unpost.dataset.unpost)
+})
+
 $('#list').addEventListener('click', async (e) => {
   if (e.target.closest('[data-show-all]')) return toggle.set('all')
+  const open = e.target.closest('[data-open]')
+  if (open) return openDetail(open.dataset.open)
+  const edit = e.target.closest('[data-edit]')
+  if (edit) return openDetail(edit.dataset.edit, { edit: true })
+  const post = e.target.closest('[data-post]')
+  if (post) return postSession(post.dataset.post)
+  const unpost = e.target.closest('[data-unpost]')
+  if (unpost) return unpostSession(unpost.dataset.unpost)
   const b = e.target.closest('[data-star]')
   if (!b) return
   const s = state.sessions.find((x) => x.id === b.dataset.star)
@@ -314,7 +468,16 @@ async function init() {
   if (!student) return
   state.student = student
   initTopbar({ who: { role: 'student', ...student } }) // 로고 → 홈, "3번 별명 | 끝내기"
-  state.sessions = await store.listMySessions(student.uid)
+  $('#pf-title').textContent = `${student.nickname || `${student.number}번`}의 갤러리`
+  const [sessions, gallery] = await Promise.all([store.listMySessions(student.uid), store.listMyGallery(student.uid).catch(() => new Map())])
+  state.sessions = sessions
+  state.gallery = gallery
+  // 하는 중인 감상은 작은 줄로만
+  const doing = sessions.filter((x) => ['looking', 'chatting', 'writingFirst', 'reading', 'writingFinal'].includes(x.status))
+  if (doing.length) {
+    $('#pf-doing').innerHTML = `하는 중 ${doing.length}개 · <a href="/student.html">이어서 하기</a>`
+    $('#pf-doing').hidden = false
+  }
   const ids = [...new Set(state.sessions.map((s) => s.artworkId))]
   const found = await Promise.all(ids.map((id) => store.getArtwork(id).catch(() => null)))
   found.forEach((a, i) => a && state.artworks.set(ids[i], a))
@@ -325,6 +488,9 @@ async function init() {
   toggle = createDayToggle($('#day-bar'), { key: 'records', defaultValue: 'all', onChange: () => loadList() })
   refreshCounts()
   await loadList()
+  // 우리 반 갤러리의 "나의 갤러리에서 고치기" → 그 감상을 바로 크게 보기 (고치기 모드)
+  const want = new URLSearchParams(location.search).get('open')
+  if (want) openDetail(want, { edit: new URLSearchParams(location.search).has('edit') })
 }
 
 init().catch((err) => {

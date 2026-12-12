@@ -92,7 +92,7 @@ export async function listStudents(classCode) {
 
 const ARTWORK_FIELDS = [
   'title', 'titleKo', 'titleOriginal', 'artist', 'year', 'collection', 'imageUrl', 'thumbUrl', 'license', 'sourceUrl', 'credit',
-  'cardCrop', 'aiContext', 'intro', 'description', 'presetId', 'tags', 'region', 'note',
+  'cardCrop', 'aiContext', 'aiContextDefault', 'intro', 'description', 'presetId', 'tags', 'region', 'note', 'frame',
 ]
 
 function pickArtworkFields(data) {
@@ -341,24 +341,68 @@ export async function setGalleryHidden(galleryId, hidden) {
 }
 
 /**
- * 3차시 고쳐 쓰기: 처음 완성본(finalEssay)은 그대로 두고 sessions.revisions에 { text, note, at } 추가.
- * 갤러리에 올린 글이면 갤러리 글을 최신 고친 글로 바꿈 (revisedAt = "고쳐 씀" 표시)
- * @returns { inGallery }
+ * 나의 갤러리 [✏️ 감상 고치기] 저장 (결정사항 8: 처음 완성본 finalEssay는 그대로)
+ * - 고친 글은 sessions.revisions에 { text, note, at } 추가 → 지금 글 = 마지막 고친 글, 이전 글 = 처음 완성본 + 그 전 고친 글들
+ *   (연구용 기록: 학생 화면에는 지금 글만, 교사 학생 기록 보기에 "고침 n번 · 이전 글 보기")
+ * - editedAt(고친 시각), editCount(고친 횟수)
+ * - notes: { 표시 id: 메모 } → 표시 메모만 바꿈 (모양·자리는 그대로)
+ * - 갤러리에 올린 글이면 갤러리 글(finalEssay, 표시 메모)도 바로 바꿈 (revisedAt = "고쳐 씀")
+ * @returns { inGallery, session }
  */
-export async function addRevision(sessionId, { text, note }) {
+export async function editEssay(sessionId, { text, note = '', notes = null }) {
   const session = await getSession(sessionId)
-  if (!session || session.status !== 'done') throw new Error('완성한 감상만 고쳐 쓸 수 있어요.')
-  const revisions = [...(session.revisions ?? []), { text, note, at: Date.now() }] // 배열 안 → 숫자(ms)
-  await updateSession(sessionId, { revisions }, { keepRecordAt: true })
-  const inGallery = await isInGallery(sessionId)
-  if (inGallery) {
+  if (!session || session.status !== 'done') throw new Error('마친 감상만 고칠 수 있어요.')
+  const patch = { editedAt: serverTimestamp(), editCount: (session.editCount ?? 0) + 1 }
+  const textChanged = text.trim() !== latestEssay(session).trim()
+  if (textChanged) patch.revisions = [...(session.revisions ?? []), { text, note, at: Date.now() }] // 배열 안 → 숫자(ms)
+  let marks = null
+  if (notes && Array.isArray(session.marks)) {
+    marks = session.marks.map((m) => (m.id in notes ? { ...m, note: String(notes[m.id]).trim().slice(0, 60) } : m))
+    if (JSON.stringify(marks) !== JSON.stringify(session.marks)) patch.marks = marks
+    else marks = null
+  }
+  if (!patch.revisions && !patch.marks) return { inGallery: false, session, unchanged: true }
+  await updateSession(sessionId, patch, { keepRecordAt: true })
+  const gallery = await getMyGalleryDoc(sessionId)
+  if (gallery) {
     await updateDoc(doc(db(), 'gallery', sessionId), {
-      finalEssay: text,
-      revisedAt: serverTimestamp(),
+      ...(patch.revisions ? { finalEssay: text, revisedAt: serverTimestamp() } : {}),
+      ...(marks ? { marks: galleryMarks(marks) } : {}),
       updatedAt: serverTimestamp(),
     })
   }
-  return { inGallery }
+  return { inGallery: !!gallery, session: await getSession(sessionId) }
+}
+
+/** 갤러리 카드에 겹쳐 그릴 표시 (메모 포함, 시각 등은 빼고) */
+const galleryMarks = (marks) => marks.map(({ id, shape, points, center, bbox, place, note }) => ({ id, shape, points, center, bbox, place, note }))
+
+/** 내 갤러리 글 (없거나 읽을 수 없으면 null) */
+export async function getMyGalleryDoc(sessionId) {
+  try {
+    const snap = await getDoc(doc(db(), 'gallery', sessionId))
+    return snap.exists() ? { id: snap.id, ...snap.data() } : null
+  } catch (err) {
+    if (err?.code === 'permission-denied') return null // 아직 없는 문서는 보안 규칙상 읽기가 거절됨
+    throw err
+  }
+}
+
+/** 학생: 내가 올린 갤러리 글 전부 → Map(세션 ID → 갤러리 문서). 숨긴 글(hidden)도 포함 */
+export async function listMyGallery(studentUid) {
+  const snap = await getDocs(query(collection(db(), 'gallery'), where('studentUid', '==', studentUid)))
+  return new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]))
+}
+
+/** 교사: 한 학생의 갤러리 글 → Map(세션 ID → 갤러리 문서) */
+export async function listStudentGallery(classCode, studentUid) {
+  const snap = await getDocs(query(collection(db(), 'gallery'), where('classCode', '==', classCode), where('studentUid', '==', studentUid)))
+  return new Map(snap.docs.map((d) => [d.id, { id: d.id, ...d.data() }]))
+}
+
+/** 학생: 갤러리에서 내리기 (문서를 지움, 언제든 다시 올릴 수 있음). 선생님이 숨긴 글은 보안 규칙상 못 내림 */
+export async function unpostFromGallery(sessionId) {
+  await deleteDoc(doc(db(), 'gallery', sessionId))
 }
 
 /** 감상의 최신 글 (고쳐 쓴 글이 있으면 마지막 고친 글, 없으면 처음 완성본) */
@@ -367,16 +411,18 @@ export const latestEssay = (session) => session?.revisions?.at(-1)?.text ?? sess
 /** 완성 감상을 갤러리에 복사해서 올림 (문서 ID = 세션 ID). 그림 위 표시(모양·번호·메모)도 함께 → 갤러리 카드에 겹쳐 그림 */
 export async function postToGallery(session, student) {
   if (session.status !== 'done') throw new Error('완성한 감상만 올릴 수 있어요.')
+  const revised = (session.revisions ?? []).length > 0
   await setDoc(doc(db(), 'gallery', session.id), {
+    ...(revised ? { revisedAt: serverTimestamp() } : {}),
     classCode: session.classCode,
     studentUid: session.studentUid,
     number: session.number,
     nickname: student.nickname ?? '',
     artworkId: session.artworkId,
-    finalEssay: session.finalEssay,
+    finalEssay: latestEssay(session), // 고친 글이 있으면 지금 글
     // [오늘]/[전체] 기준: 감상을 마친 시각 (화면에 아직 서버 시각이 없으면 지금)
     recordAt: session.timing?.doneAt?.toMillis ? session.timing.doneAt : serverTimestamp(),
-    marks: sessionMarks(session).map(({ id, shape, points, center, bbox, place, note }) => ({ id, shape, points, center, bbox, place, note })),
+    marks: galleryMarks(sessionMarks(session)),
     hidden: false,
     stickers: {},
     createdAt: serverTimestamp(),
@@ -417,7 +463,7 @@ async function countsOf(name, filters) {
   return { today: t.data().count, all: a.data().count }
 }
 
-// 나의 감상 돌아보기·개수는 마친 감상(done)만. 하는 중인 감상은 ① 고르기의 "하던 감상" 줄에서 이어 함
+// 나의 갤러리·개수는 마친 감상(done)만. 하는 중인 감상은 ① 고르기의 "하던 감상" 줄에서 이어 함
 const mySessionFilters = (studentUid) => [where('studentUid', '==', studentUid), where('status', '==', 'done')]
 const galleryFilters = (classCode) => [where('classCode', '==', classCode), where('hidden', '==', false)]
 const classSessionFilters = (classCode, studentUid) => [
@@ -433,9 +479,9 @@ export const countMySessions = (studentUid) => countsOf('sessions', mySessionFil
 export const pageGallery = (classCode, opts) => pageOf('gallery', galleryFilters(classCode), opts)
 export const countGallery = (classCode) => countsOf('gallery', galleryFilters(classCode))
 
-/** 교사: 반 전체(또는 한 학생) 감상 한 페이지 */
-export const pageClassSessions = (classCode, { studentUid = null, ...opts } = {}) =>
-  pageOf('sessions', classSessionFilters(classCode, studentUid), opts)
+/** 교사: 반 전체(또는 한 학생) 감상 한 페이지. doneOnly = 마친 감상만 (학생의 "나의 갤러리") */
+export const pageClassSessions = (classCode, { studentUid = null, doneOnly = false, ...opts } = {}) =>
+  pageOf('sessions', [...classSessionFilters(classCode, studentUid), ...(doneOnly ? [where('status', '==', 'done')] : [])], opts)
 // 개수는 마친 감상(done)만
 export const countClassSessions = (classCode, studentUid = null) =>
   countsOf('sessions', [...classSessionFilters(classCode, studentUid), where('status', '==', 'done')])

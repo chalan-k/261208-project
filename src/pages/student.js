@@ -1,5 +1,5 @@
 // 학생 화면
-// - 홈: 이어 하기 / 새 감상 시작 / 우리 반 갤러리 / 나의 감상 돌아보기
+// - 홈: 이어 하기 / 새 감상 시작 / 우리 반 갤러리 / 나의 갤러리
 // - 감상 활동(① 고르기 ~ ⑦ 갤러리): 세션 status에 따라 단계 화면을 바꿔 끼움. 각 단계는 src/student/*.js의 mount(ctx)
 // - 세션은 Firestore sessions/{id} (docs/데이터구조.md)
 //   · 학생 입력(표시·확대 횟수·첫 감상·완성 감상 등)은 입력을 멈추고 1초 뒤 자동 저장 (끊기면 이 기기에 보관했다가 다시 저장)
@@ -8,17 +8,20 @@
 //   · 루미 대화(chat, turnCount, readyToWrite, flagged)는 서버 함수만 씀 → 여기서는 onSnapshot으로 읽기만
 import '../styles/base.css'
 import '../styles/student.css'
+import '../styles/theme.css' // 화이트 큐브 미술관 모양 (마지막에 불러와 덮어씀)
 
 import * as store from '../lib/store.js'
 import { applyPatch } from '../lib/patch.js'
 import { createAutosave } from '../lib/autosave.js'
 import { sizedImage } from '../lib/image.js'
 import { sessionMarks } from '../lib/marks.js'
+import { pickFrame } from '../lib/frame.js'
+import { displayTitle } from '../lib/artwork.js'
 import { createZoomViewer } from '../components/zoomViewer.js'
 import { setStep } from '../components/stepper.js'
 import { initTopbar } from '../components/topbar.js'
 import { confirmBox } from '../components/confirmBox.js'
-import { MAX_DOING, STEP_OF_STATUS as STATUS_STEP, inClassArtworks } from '../lib/sessionState.js'
+import { MAX_DOING, STEP_OF_STATUS as STATUS_STEP, inClassArtworks, sawIntro } from '../lib/sessionState.js'
 
 import * as choose from '../student/choose.js'
 import * as look from '../student/look.js'
@@ -283,6 +286,12 @@ async function doRenderActivity() {
     await ensureViewer()
     viewer.setMarksEditable(false)
     viewer.setMarks(sessionMarks(ctx.session, viewer.aspect()))
+    // 액자: ② 자세히 보기, ④ 첫 감상, ⑥ 감상 더해 쓰기에만. 이름표의 제목은 소개 글을 본 뒤(⑤ 이후)에만
+    const a = ctx.artwork
+    const plate = sawIntro(ctx.session)
+      ? { title: displayTitle(a), who: [a.artist, a.year].filter(Boolean).join(' · ') }
+      : { title: '이 그림의 이름은?', who: '소개 글에서 알 수 있어요' }
+    viewer.setFrame([2, 4, 6].includes(step) ? pickFrame(a) : null, plate)
   }
   ctx.viewer = viewer
 

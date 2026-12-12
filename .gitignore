@@ -36,3 +36,7 @@ service-account.json
 *.sw?
 scripts/.textbook-cache.json
 scripts/.description-sources.json
+
+# 작품 설명 참고 자료·검사 기록 (다시 받을 수 있음)
+scripts/sources/
+scripts/.description-results.json

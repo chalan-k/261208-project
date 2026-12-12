@@ -68,7 +68,7 @@
   z-index: 3;
   padding: 6px 10px;
   font-size: 15px;
-  color: #fff;
+  color: var(--plate);
   white-space: nowrap;
   background: var(--text);
   border-radius: 6px;
@@ -142,7 +142,7 @@
   border: 2px solid var(--line);
   border-radius: var(--radius);
 }
-.my-item.is-favorite { border-color: var(--honey); background: #fffaf0; }
+.my-item.is-favorite { border-color: var(--honey); background: var(--accent-soft); }
 .my-item__thumb {
   flex: none;
   width: 96px;
@@ -191,7 +191,7 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.star[aria-pressed='true'] { border-color: var(--honey); background: #fdf1d8; }
+.star[aria-pressed='true'] { border-color: var(--honey); background: var(--accent-soft); }
 .star:active { transform: scale(0.92); }
 
 /* ── 발표 모드 */
@@ -245,3 +245,27 @@
 .present__essay { font-size: 32px; line-height: 1.7; font-weight: 500; }
 .present__essay p + p { margin-top: 12px; }
 .present__by { font-size: 24px; text-align: right; color: var(--text-muted); }
+
+/* ══ 나의 갤러리 ══ */
+.pf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.pf-head h1 { margin: 0; }
+.pf-head__count { margin: 4px 0 0; color: var(--text-muted); font-weight: 700; }
+.pf-head .day-bar { margin: 0; }
+.pf-doing {
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  font-size: 16px;
+  color: var(--n-ink-2);
+  background: var(--n-bg);
+  border-radius: 8px;
+}
+.pf-doing[hidden] { display: none; }
+.pf-doing a { font-weight: 700; color: var(--n-ink); }
+.records-section--plain { padding: 0; background: none; border: 0; }
+.pf-grid__msg { grid-column: 1 / -1; list-style: none; }

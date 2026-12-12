@@ -11,6 +11,8 @@
 //   · 움직이기 모드에서 표시를 톡 누르면 onMarkTap(id)
 // - 마우스·펜·터치는 Pointer Events 하나로 처리 (setPointerCapture, pointercancel = 선 버리기)
 //   그림 영역은 CSS touch-action: none → 브라우저가 스크롤·확대로 가로채지 않음
+// - 액자(setFrame): 그림 칸(.viewer)을 액자 안쪽에 그림 비율대로 딱 맞게 → 표시 그리기·좌표는 .viewer 기준이라 액자 두께는 저절로 빠짐
+//   액자 모양은 theme.css .frame--*, 고르기는 src/lib/frame.js pickFrame. 액자 아래에 미술관 이름표
 
 import { esc } from '../lib/dom.js'
 import { markAt } from '../lib/marks.js'
@@ -23,11 +25,19 @@ const DRAW_STEP = 2 // 선을 그릴 때 이만큼(px) 움직여야 점을 더�
 
 export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, onDraw, onMarkTap }) {
   container.innerHTML = `
-    <div class="viewer" tabindex="0" role="group"
-         aria-label="${esc(alt)}. 화살표 키로 움직이고, 더하기·빼기 키로 크기를 바꿔요.">
-      <img class="viewer__img" alt="${esc(alt)}" draggable="false">
-      <div class="viewer__marks"></div>
-      <div class="viewer__status" role="status">그림을 불러오는 중이에요…</div>
+    <div class="frame-stage is-plain">
+      <div class="frame">
+        <span class="frame__hang" hidden></span>
+        <div class="frame__inner">
+          <div class="viewer" tabindex="0" role="group"
+               aria-label="${esc(alt)}. 화살표 키로 움직이고, 더하기·빼기 키로 크기를 바꿔요.">
+            <img class="viewer__img" alt="${esc(alt)}" draggable="false">
+            <div class="viewer__marks"></div>
+            <div class="viewer__status" role="status">그림을 불러오는 중이에요…</div>
+          </div>
+        </div>
+      </div>
+      <p class="museum-label" hidden></p>
     </div>
     <div class="viewer__toolbar">
       <div class="viewer__tools viewer__tools--left"></div>
@@ -39,6 +49,11 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     </div>`
 
   const viewer = container.querySelector('.viewer')
+  const stage = container.querySelector('.frame-stage')
+  const frame = container.querySelector('.frame')
+  const hang = container.querySelector('.frame__hang')
+  const label = container.querySelector('.museum-label')
+  let frameKind = null
   const img = container.querySelector('.viewer__img')
   const markLayer = container.querySelector('.viewer__marks')
   const status = container.querySelector('.viewer__status')
@@ -66,6 +81,7 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     img.style.height = `${H}px`
     status.hidden = true
     viewer.classList.add('is-ready')
+    layoutFrame()
     fitView()
     renderMarks()
   })
@@ -373,6 +389,35 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
   ro.observe(viewer)
   viewer.dataset.size = `${viewer.clientWidth}x${viewer.clientHeight}`
 
+  // ── 액자: 그림 칸 크기를 그림 비율에 맞춤 (자리 = 무대 - 액자 두께 - 이름표)
+  function layoutFrame() {
+    if (!frameKind) {
+      viewer.style.width = ''
+      viewer.style.height = ''
+      return
+    }
+    const sw = stage.clientWidth
+    const sh = stage.clientHeight
+    if (!sw || !sh) return
+    const decorW = frame.offsetWidth - viewer.offsetWidth
+    const decorH = frame.offsetHeight - viewer.offsetHeight
+    const labelH = label.hidden ? 0 : label.offsetHeight + 14
+    const extra = frameKind === 'scroll' ? 56 : 24 // 족자 걸이 끈·막대, 그림자 여유
+    const maxW = Math.max(80, sw - decorW - 24)
+    const maxH = Math.max(80, sh - decorH - labelH - extra)
+    let w = maxW
+    let h = maxH
+    if (W && H) {
+      const k = Math.min(maxW / W, maxH / H)
+      w = Math.floor(W * k)
+      h = Math.floor(H * k)
+    }
+    viewer.style.width = `${w}px`
+    viewer.style.height = `${h}px`
+  }
+  const stageRo = new ResizeObserver(() => layoutFrame())
+  stageRo.observe(stage)
+
   return {
     toolsLeft,
     toolsRight,
@@ -394,9 +439,30 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     setMode(next) {
       setModeInner(next)
     },
+    /**
+     * 액자 씌우기 / 벗기기
+     * @param kind 'scroll' | 'lightwood' | 'gold' | 'wood' | 'thin' | null(액자 없음)
+     * @param plate 이름표 { title, who } (없으면 이름표 숨김)
+     */
+    setFrame(kind, plate = null) {
+      frameKind = kind || null
+      stage.classList.toggle('is-plain', !frameKind)
+      frame.className = `frame${frameKind ? ` frame--${frameKind}` : ''}`
+      hang.hidden = frameKind !== 'scroll'
+      label.hidden = !frameKind || !plate
+      label.innerHTML = plate
+        ? `<span class="museum-label__title">${esc(plate.title)}</span><span class="museum-label__who">${esc(plate.who ?? '')}</span>`
+        : ''
+      layoutFrame()
+      requestAnimationFrame(() => {
+        layoutFrame()
+        fitView()
+      })
+    },
     fit: fitView,
     destroy() {
       ro.disconnect()
+      stageRo.disconnect()
       container.innerHTML = ''
     },
   }

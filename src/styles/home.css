@@ -115,7 +115,7 @@
   border-color: var(--sage-soft);
 }
 .entry__steps li[aria-current='step'] {
-  color: #fff;
+  color: var(--plate);
   background: var(--primary);
   border-color: var(--primary);
   font-weight: 700;
@@ -243,7 +243,7 @@
 .entry__error[hidden] { display: none; }
 .entry__note {
   padding: 10px 14px;
-  background: #fdf1d8;
+  background: var(--accent-soft);
   border-radius: var(--radius-sm);
 }
 
@@ -272,7 +272,7 @@
   margin: 8px 0 0;
   font-size: 22px;
   font-weight: 700;
-  color: #222;
+  color: var(--ink);
 }
 .resume__actions {
   display: flex;
