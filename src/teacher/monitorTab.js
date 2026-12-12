@@ -735,9 +735,7 @@ ${
     if (doingBtn) return openStudent(doingBtn.dataset.doingOf, doingOf(doingBtn.dataset.doingOf)[0]?.id ?? null)
     const student = e.target.closest('[data-student]')
     if (student) return openStudent(student.dataset.student, sessionsOf(student.dataset.student)[0]?.id ?? null)
-    const open = e.target.closest('[data-open]')
-    if (open) return openStudent(open.dataset.open, open.dataset.openSession)
-    if (e.target.closest('[data-back]')) return backToTable()
+    // 포트폴리오 카드(data-open=세션 ID)를 표의 학생 줄(data-open=학생 UID)보다 먼저 봄
     const card = e.target.closest('.pf-card [data-open]')
     if (card) {
       state.detailSessionId = card.dataset.open
@@ -745,6 +743,9 @@ ${
       renderDetail()
       return viewBox.querySelector('.detail-grid')?.scrollIntoView({ block: 'start' })
     }
+    const open = e.target.closest('[data-open]')
+    if (open) return openStudent(open.dataset.open, open.dataset.openSession)
+    if (e.target.closest('[data-back]')) return backToTable()
     const sess = e.target.closest('[data-session]')
     if (sess && sess.classList.contains('timeline__item')) {
       state.detailSessionId = sess.dataset.session
