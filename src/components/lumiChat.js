@@ -121,6 +121,7 @@ export function createLumiChat(host, ctx, { phase, maxTurns, quick = [], inserts
     const message = text.trim()
     if (!message || busy || turnOf() >= maxTurns) return
     busy = true
+    ctx.setBusy?.(true) // 루미 답을 받는 동안 [다른 그림 고르기] 잠금
     render(message)
     state()
     let reply = null
@@ -143,6 +144,7 @@ export function createLumiChat(host, ctx, { phase, maxTurns, quick = [], inserts
       input.value = ''
     }
     busy = false
+    ctx.setBusy?.(false)
     render()
     state()
     announce.textContent = reply ? `루미: ${reply}` : ''

@@ -132,6 +132,10 @@ service cloud.firestore {
         && (resource.data.status in ['looking', 'chatting', 'writingFirst'] || unchanged(['firstEssay']))
         // 완성 감상은 완성 전까지만 (이후 고쳐 쓰기는 revisions에)
         && (resource.data.status != 'done' || unchanged(['finalEssay', 'addedSentences']))
+        // 마친 감상(done)은 다시 하는 중으로 못 돌림, 처음부터 다시 해서 그만둔 감상(dropped)도 그대로
+        // (하는 중 → dropped는 됨: [처음부터 다시 하기])
+        && (resource.data.status != 'done' || request.resource.data.status == 'done')
+        && (resource.data.status != 'dropped' || request.resource.data.status == 'dropped')
         // 루미와 3번 이상 이야기해야 첫 감상 쓰기로
         && (request.resource.data.status != 'writingFirst'
             || resource.data.status == 'writingFirst'

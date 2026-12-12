@@ -10,9 +10,13 @@ import { sizedImage } from '../lib/image.js'
 import { splitSentences, countEvidenceSentences } from '../lib/metrics.js'
 import {
   listStudents, getArtwork, setTeacherNote, watchSession,
-  watchClassSessionsToday, pageClassSessions, countClassSessions,
+  watchClassSessionsToday, pageClassSessions, countClassSessions, watchClassDoing,
 } from '../lib/store.js'
 import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
+import { isDone, stepLabel } from '../lib/sessionState.js'
+
+// 처음부터 다시 해서 그만둔 감상(dropped)은 어디에도 보이지 않음. 개수 [오늘]/[전체]와 "완성"은 마친 감상(done)만
+const visible = (list) => list.filter((x) => x.status !== 'dropped')
 import { sessionMarks, noteMarks } from '../lib/marks.js'
 import { markedImageHtml, bindMarkedImages } from '../components/markLayer.js'
 
@@ -112,7 +116,10 @@ const sessionTime = (s) => ms(s.timing?.startedAt) ?? ms(s.updatedAt) ?? 0
 // 탭을 다시 그리면 이전 실시간 구독을 멈춤
 let unwatchToday = null
 let unwatchLive = null
+let unwatchDoing = null
 const unwatchAll = () => {
+  unwatchDoing?.()
+  unwatchDoing = null
   unwatchToday?.()
   unwatchLive?.()
   unwatchToday = null
@@ -131,6 +138,7 @@ export async function render(panel, ctx) {
     sessions: [], // [오늘] 반 전체 (실시간)
     all: { items: [], cursor: null, hasMore: false, loading: false }, // [전체] 반 전체 (30개씩)
     detail: { items: [], cursor: null, hasMore: false, loading: false }, // 한 학생 (30개씩)
+    doing: [], // 반 전체 하는 중인 감상 (실시간)
     live: null, // 학생 상세에서 고른 감상 (실시간)
     students: [],
     artworks: new Map(),
@@ -206,10 +214,10 @@ export async function render(panel, ctx) {
       unwatchToday = watchClassSessionsToday(
         cls.classCode,
         async (sessions) => {
-          state.sessions = sessions
+          state.sessions = visible(sessions)
           await loadArtworks(sessions)
           if (!panel.isConnected) return
-          toggle.setCounts({ today: sessions.length })
+          toggle.setCounts({ today: sessions.filter(isDone).length })
           if (state.view === 'table' && isToday()) renderTable()
         },
         showError,
@@ -229,7 +237,7 @@ export async function render(panel, ctx) {
     else viewBox.querySelector('[data-more]')?.replaceWith(document.createRange().createContextualFragment(moreButtonHtml(true)))
     try {
       const res = await pageClassSessions(cls.classCode, { after: reset ? null : p.cursor })
-      p.items = reset ? res.items : [...p.items, ...res.items]
+      p.items = reset ? visible(res.items) : [...p.items, ...visible(res.items)]
       p.cursor = res.cursor
       p.hasMore = res.hasMore
       await loadArtworks(p.items)
@@ -247,11 +255,12 @@ export async function render(panel, ctx) {
     p.loading = true
     try {
       const res = await pageClassSessions(cls.classCode, { studentUid: state.detailUid, today: isToday(), after: reset ? null : p.cursor })
-      p.items = reset ? res.items : [...p.items, ...res.items]
+      p.items = reset ? visible(res.items) : [...p.items, ...visible(res.items)]
       p.cursor = res.cursor
       p.hasMore = res.hasMore
       await loadArtworks(p.items)
-      if (reset && !p.items.some((x) => x.id === state.detailSessionId)) state.detailSessionId = p.items[0]?.id ?? null
+      if (reset && !p.items.some((x) => x.id === state.detailSessionId) && !state.doing.some((x) => x.id === state.detailSessionId))
+        state.detailSessionId = p.items[0]?.id ?? null
       watchSelected()
       renderDetail()
     } catch (err) {
@@ -365,13 +374,20 @@ export async function render(panel, ctx) {
       </section>`
   }
 
+  // 하는 중인 감상 (반 전체 실시간): 학생마다 회색 "하는 중 n개" → 누르면 학생 상세에서 읽기
+  const doingOf = (uid) => state.doing.filter((x) => x.studentUid === uid).sort((a, b) => sessionTime(b) - sessionTime(a))
+  function doingBadge(uid) {
+    const n = doingOf(uid).length
+    return n ? ` <button type="button" class="doing-badge" data-doing-of="${esc(uid)}">하는 중 ${n}개</button>` : ''
+  }
+
   function rowHtml({ st, s }) {
     const idx = stepIndex(s?.status ?? null)
     const ev = s ? evidence(s) : { first: null, final: null }
     const turns = s ? (s.turnCount?.first ?? 0) + (s.turnCount?.connect ? ` (+${s.turnCount.connect})` : '') : '—'
     const time = s ? `${formatDuration(elapsed(s))}${s.status !== 'done' ? ' <span class="sub">진행 중</span>' : ''}` : '—'
     return `<tr class="${s?.flagged || manyNonsense(s) ? 'is-flagged' : ''}">
-      <td><button type="button" class="link-btn" data-student="${esc(st.uid)}">${st.number}번${st.nickname ? ` <span class="sub">${esc(st.nickname)}</span>` : ''}</button></td>
+      <td><button type="button" class="link-btn" data-student="${esc(st.uid)}">${st.number}번${st.nickname ? ` <span class="sub">${esc(st.nickname)}</span>` : ''}</button>${doingBadge(st.uid)}</td>
       <td><span class="stage stage--${idx}">${STEPS[idx].label}</span></td>
       <td class="num">${s ? notedMarks(s).length : '—'}</td>
       <td class="num">${turns}</td>
@@ -494,7 +510,11 @@ export async function render(panel, ctx) {
     const st = studentOf(state.detailUid)
     const p = state.detail
     const list = p.items.map((x) => (state.live?.id === x.id ? state.live : x))
-    const s = list.find((x) => x.id === state.detailSessionId) ?? (state.live?.id === state.detailSessionId ? state.live : null)
+    const s =
+      list.find((x) => x.id === state.detailSessionId) ??
+      (state.live?.id === state.detailSessionId ? state.live : null) ??
+      state.doing.find((x) => x.id === state.detailSessionId) ??
+      null
 
     // 교사 메모를 쓰는 중에 실시간으로 다시 그려도 입력이 지워지지 않게
     const noteBox = viewBox.querySelector('[data-note-box]')
@@ -506,6 +526,21 @@ export async function render(panel, ctx) {
         <h3>${st ? `${st.number}번${st.nickname ? ` · ${esc(st.nickname)}` : ''}` : '학생'}</h3>
       </div>
       <section class="section">
+${
+          doingOf(state.detailUid).length
+            ? `<h4>하는 중인 감상 <span class="sub">(${doingOf(state.detailUid).length}개 · 읽기만)</span></h4>
+               <ol class="timeline">${doingOf(state.detailUid)
+                 .map((x) => {
+                   const a = state.artworks.get(x.artworkId)
+                   return `<li><button type="button" class="timeline__item" data-session="${esc(x.id)}" aria-pressed="${x.id === s?.id}">
+                     <span class="timeline__date">${formatDate(x.updatedAt)}</span>
+                     <span class="timeline__title">${a ? esc(a.title) : '그림'}</span>
+                     <span class="sub">${esc(stepLabel(x.status))}</span>
+                   </button></li>`
+                 })
+                 .join('')}</ol>`
+            : ''
+        }
         <h4>${isToday() ? '오늘 감상' : '지난 감상'} <span class="sub">(${list.length}개${p.hasMore ? '+' : ''})</span></h4>
         ${
           list.length
@@ -662,6 +697,8 @@ export async function render(panel, ctx) {
   viewBox.addEventListener('click', async (e) => {
     if (e.target.closest('[data-show-all]')) return toggle.set('all')
     if (e.target.closest('[data-more]')) return state.view === 'detail' ? loadDetail(false) : loadAll(false)
+    const doingBtn = e.target.closest('[data-doing-of]')
+    if (doingBtn) return openStudent(doingBtn.dataset.doingOf, doingOf(doingBtn.dataset.doingOf)[0]?.id ?? null)
     const student = e.target.closest('[data-student]')
     if (student) return openStudent(student.dataset.student, sessionsOf(student.dataset.student)[0]?.id ?? null)
     const open = e.target.closest('[data-open]')
@@ -692,6 +729,13 @@ export async function render(panel, ctx) {
   })
 
   // ══ 시작 ══
+  unwatchDoing = watchClassDoing(cls.classCode, async (list) => {
+    state.doing = list
+    await loadArtworks(list)
+    if (!panel.isConnected) return
+    if (state.view === 'detail') renderDetail({ keepNote: true })
+    else if (isToday()) renderTable()
+  })
   reload()
 }
 

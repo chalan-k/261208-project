@@ -86,11 +86,14 @@ export function mount(ctx) {
     if (!askChat) {
       // 처음 열 때 서버에 대화 시작 (이미 시작했으면 서버가 그대로 돌려줌). 실패해도 화면에는 첫 질문이 보임
       if (!(ctx.session.chat ?? []).some((m) => m.phase === 'connect')) {
+        ctx.setBusy?.(true)
         try {
           await lumiStart(ctx.session.id, 'connect')
           await ctx.reloadSession()
         } catch (err) {
           console.error(err)
+        } finally {
+          ctx.setBusy?.(false)
         }
       }
       askChat = createLumiChat(activity.querySelector('[data-ask-chat]'), ctx, {

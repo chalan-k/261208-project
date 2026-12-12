@@ -192,6 +192,7 @@ export function mount(ctx) {
     if (e.target.closest('[data-next]') && !nextBtn.disabled) {
       closeEditor()
       nextBtn.disabled = true
+      ctx.setBusy?.(true)
       try {
         await ctx.flush()
         await lumiStart(ctx.session.id, 'first') // 서버가 status를 chatting으로 바꿈
@@ -200,6 +201,8 @@ export function mount(ctx) {
         console.error(err)
         ctx.notify(err.status && err.status !== 0 ? err.message : '인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
         nextBtn.disabled = false
+      } finally {
+        ctx.setBusy?.(false)
       }
     }
   })

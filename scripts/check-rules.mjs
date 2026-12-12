@@ -184,6 +184,21 @@ try {
     metrics: { first: { markCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 }, final: { markCount: 1, evidenceSentences: 0, artTerms: [], artTermCount: 0 } },
   }))
   await expect('학생: 완성 뒤 완성 감상 고치기', false, () => save({ finalEssay: '몰래 고침' }))
+  await expect('학생: 마친 감상(done)을 다시 하는 중으로', false, () => save({ status: 'writingFinal' }))
+  await expect('학생: 마친 감상(done)을 dropped로', false, () => save({ status: 'dropped' }))
+  // 하던 감상 여러 개: 두 번째 세션 만들기 → 처음부터 다시(dropped) → dropped를 되살리기
+  let sid2
+  await expect('학생: 다른 그림으로 두 번째 세션 만들기 (하던 감상 여러 개)', true, async () => {
+    const ref = await addDoc(collection(s, 'sessions'), {
+      classCode: CODE, studentUid: S_UID, number: 1, gradeLevel: 4, artworkId, chooseMethod: 'card', status: 'looking',
+      marks: [], zoomCount: 0, firstEssay: '', finalEssay: '', addedSentences: [], revisions: [], favorite: false,
+      timing: { startedAt: Timestamp.now(), lookingAt: serverTimestamp() }, introReadMs: 0, updatedAt: serverTimestamp(),
+    })
+    sid2 = ref.id
+    track(`sessions/${sid2}`)
+  })
+  await expect('학생: 하는 중 → dropped (처음부터 다시 하기)', true, () => updateDoc(doc(s, 'sessions', sid2), { status: 'dropped', updatedAt: serverTimestamp() }))
+  await expect('학생: dropped를 다시 하는 중으로', false, () => updateDoc(doc(s, 'sessions', sid2), { status: 'looking', updatedAt: serverTimestamp() }))
 
   await expect('학생: 아직 없는 갤러리 문서 읽기 (isInGallery → 코드가 "없음"으로 처리)', false, () => getDoc(doc(s, 'gallery', sid)))
   await expect('학생: 갤러리에 올리기 (postToGallery)', true, async () => {

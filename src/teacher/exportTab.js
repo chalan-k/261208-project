@@ -83,7 +83,7 @@ export async function render(panel, ctx) {
     return sessions
       .filter((s) => {
         const t = startedAt(s)
-        return t >= a && t <= b && (!$('#ex-done').checked || s.status === 'done')
+        return s.status !== 'dropped' && t >= a && t <= b && (!$('#ex-done').checked || s.status === 'done')
       })
       .sort((x, y) => (x.number ?? 0) - (y.number ?? 0) || startedAt(x) - startedAt(y))
   }

@@ -2,7 +2,9 @@
 // - 홈: 이어 하기 / 새 감상 시작 / 우리 반 갤러리 / 나의 감상 돌아보기
 // - 감상 활동(① 고르기 ~ ⑦ 갤러리): 세션 status에 따라 단계 화면을 바꿔 끼움. 각 단계는 src/student/*.js의 mount(ctx)
 // - 세션은 Firestore sessions/{id} (docs/데이터구조.md)
-//   · 학생 입력(표시·확대 횟수·첫 감상·완성 감상 등)은 2초 뒤 자동 저장 (끊기면 이 기기에 보관했다가 다시 저장)
+//   · 학생 입력(표시·확대 횟수·첫 감상·완성 감상 등)은 입력을 멈추고 1초 뒤 자동 저장 (끊기면 이 기기에 보관했다가 다시 저장)
+//   · 하던 감상은 여러 개(최대 5개, 그림마다 하나) — [다른 그림 고르기]로 저장하고 ① 고르기로, 같은 그림을 다시 고르면 이어서
+//     상태: status = 하는 중(looking~writingFinal = 지금 단계) / done / dropped (src/lib/sessionState.js)
 //   · 루미 대화(chat, turnCount, readyToWrite, flagged)는 서버 함수만 씀 → 여기서는 onSnapshot으로 읽기만
 import '../styles/base.css'
 import '../styles/student.css'
@@ -16,6 +18,7 @@ import { createZoomViewer } from '../components/zoomViewer.js'
 import { setStep } from '../components/stepper.js'
 import { initTopbar } from '../components/topbar.js'
 import { confirmBox } from '../components/confirmBox.js'
+import { MAX_DOING, STEP_OF_STATUS as STATUS_STEP, inClassArtworks } from '../lib/sessionState.js'
 
 import * as choose from '../student/choose.js'
 import * as look from '../student/look.js'
@@ -48,6 +51,7 @@ const el = {
   stepper: document.querySelector('.stepper'),
   saveStatus: document.querySelector('#save-status'),
   goHome: document.querySelector('#go-home'),
+  switchArt: document.querySelector('#switch-art'),
   toast: document.querySelector('#toast'),
 }
 
@@ -76,6 +80,7 @@ function notify(message) {
 
 // 이미 마친 감상이면 [오늘]/[전체] 기준 시각(recordAt)은 그대로
 const autosave = createAutosave((id, patch) => store.updateSession(id, patch, { keepRecordAt: ctx?.session?.id === id && ctx.session.status === 'done' }), {
+  delay: 1000, // 입력을 멈추고 1초 뒤
   onState: (state) => {
     el.saveStatus.textContent = SAVE_TEXT[state] ?? ''
     el.saveStatus.dataset.state = state
@@ -144,10 +149,48 @@ async function syncStep() {
   if (stepOf(ctx.session) !== currentStep) await renderActivity()
 }
 
-/** ① 작품을 고르면 세션 만들기 */
-async function startSession(artworkId, chooseMethod) {
+/** 하던 감상 이어서 하기 */
+async function resumeSession(session) {
+  sessionStorage.removeItem(CHOOSING_KEY)
+  await openSession(session)
+  await renderActivity()
+}
+
+/** 하던 감상을 처음부터 다시: 한 번 더 묻고 → 예전 세션은 dropped(지우지 않음) → 새 세션 */
+async function restartSession(old) {
+  const ok = await confirmBox({ title: '쓰던 내용이 지워져요. 처음부터 할까요?', ok: '처음부터 하기', cancel: '아니요' })
+  if (!ok) return false
+  if (isOffline()) {
+    notify(OFFLINE_MSG)
+    return false
+  }
+  try {
+    await store.updateSession(old.id, { status: 'dropped' }, { keepRecordAt: true })
+  } catch (err) {
+    console.error(err)
+    notify('인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
+    return false
+  }
+  await startSession(old.artworkId, old.chooseMethod ?? 'card', { fresh: true })
+  return true
+}
+
+/** ① 작품을 고르면 세션 만들기 (같은 그림에 하던 감상이 있으면 그걸 이어서, 하던 감상은 5개까지) */
+async function startSession(artworkId, chooseMethod, { fresh = false } = {}) {
   if (isOffline()) return notify(OFFLINE_MSG)
   const { student, cls } = ctx
+  if (!fresh) {
+    let doing = []
+    try {
+      doing = await store.listDoingSessions(student.uid)
+    } catch (err) {
+      console.error(err)
+      return notify('인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
+    }
+    const same = doing.find((x) => x.artworkId === artworkId)
+    if (same) return resumeSession(same) // 같은 그림에 하던 감상은 하나만
+    if (doing.length >= MAX_DOING) return notify(`하던 감상이 ${MAX_DOING}개 있어요. 하나를 마치거나 처음부터 다시 해 주세요.`)
+  }
   const startedAt = Number(sessionStorage.getItem(CHOOSING_KEY)) || store.now()
   try {
     const id = await store.createSession({
@@ -179,6 +222,7 @@ async function startSession(artworkId, chooseMethod) {
 
 /** 새 감상: ① 고르기부터 */
 async function newSession() {
+  await autosave.flush()
   await openSession(null)
   sessionStorage.setItem(CHOOSING_KEY, String(store.now()))
   await renderActivity()
@@ -251,11 +295,39 @@ async function doRenderActivity() {
 
   const changed = currentStep !== null && currentStep !== step
   currentStep = step
+  // [다른 그림 고르기]: ② ~ ⑥ 단계에서 (① 고르기·⑦ 마침에는 없음)
+  el.switchArt.hidden = !(step >= 2 && step <= 6)
+  setBusy(false)
   cleanup = STEP_MODULES[step].mount(ctx) ?? null
 
   // 단계가 바뀌면 제목으로 초점 이동 (화면 읽기 프로그램·키보드 사용자)
   if (changed) el.activity.querySelector('h2')?.focus()
 }
+
+// ══ [다른 그림 고르기] ══
+// 쓰던 것을 바로 저장 → 안내 2초 → ① 고르기. 지우는 일이 없어서 확인 창은 띄우지 않음
+// 루미 답을 받는 중(busy)에는 잠깐 못 누름
+let busyCount = 0
+function setBusy(on) {
+  busyCount = on === false ? 0 : Math.max(0, busyCount + (on ? 1 : -1))
+  el.switchArt.disabled = busyCount > 0 || switching
+  el.switchArt.title = busyCount > 0 ? '루미의 답을 받는 중이에요. 잠깐만 기다려 주세요.' : ''
+}
+let switching = false
+el.switchArt.addEventListener('click', async () => {
+  if (!ctx?.session || busyCount > 0 || switching) return
+  switching = true
+  el.switchArt.disabled = true
+  try {
+    await autosave.flush()
+    notify('쓰던 건 저장했어요. 나중에 이 그림을 다시 고르면 이어서 할 수 있어요.')
+    await new Promise((r) => setTimeout(r, 2000))
+    await newSession()
+  } finally {
+    switching = false
+    setBusy(false)
+  }
+})
 
 // ══ 홈 화면 ══
 function showView(view) {
@@ -265,6 +337,7 @@ function showView(view) {
   el.stepper.hidden = home
   el.workspace.hidden = home
   el.goHome.hidden = home
+  if (home) el.switchArt.hidden = true
 }
 
 async function renderHome() {
@@ -288,16 +361,25 @@ async function renderHome() {
   galleryLink.setAttribute('aria-disabled', String(!cls.gallery?.open))
   el.home.querySelector('[data-gallery-info]').textContent = cls.gallery?.open ? '친구들의 감상 보기' : '아직 닫혀 있어요'
 
+  let doing = []
   try {
-    ctx.openSession = await store.getOpenSession(student.uid)
+    doing = await store.listDoingSessions(student.uid)
   } catch (err) {
     console.error(err)
-    ctx.openSession = null
+  }
+  // [이어 하기] = 교사가 내리지 않은 그림 가운데 가장 최근에 하던 감상
+  ctx.openSession = null
+  for (const d of doing) {
+    const a = ctx.artworks.find((x) => x.id === d.artworkId) ?? (await store.getArtwork(d.artworkId).catch(() => null))
+    if (inClassArtworks(cls, a)) {
+      ctx.openSession = d
+      break
+    }
   }
   const open = ctx.openSession
   continueBtn.disabled = !open
   info.textContent = open
-    ? `${STEP_OF_STATUS[open.status] ?? 2}단계 「${STEP_NAMES[STEP_OF_STATUS[open.status] ?? 2]}」부터`
+    ? `${doing.length > 1 ? `하던 감상 ${doing.length}개 · 가장 최근 것: ` : ''}${STATUS_STEP[open.status] ?? 2}단계 「${STEP_NAMES[STATUS_STEP[open.status] ?? 2]}」부터`
     : '끝나지 않은 감상이 없어요'
   el.home.querySelector('h1').focus()
 }
@@ -320,9 +402,8 @@ el.home.addEventListener('click', async (e) => {
     await openSession(ctx.openSession)
     await renderActivity()
   } else if (act.dataset.act === 'new') {
-    // 결정사항 4: 진행 중인 감상은 한 번에 하나
-    if (ctx.openSession) return say('끝나지 않은 감상이 있어요. [이어 하기]로 먼저 마무리해 주세요.')
-    if (!ctx.artworks.length) return say('선생님이 오늘 볼 그림을 준비하고 있어요. 잠시 뒤에 다시 들어와 주세요.')
+    // 하던 감상이 있어도 다른 그림을 새로 시작할 수 있음 (5개 제한은 그림을 고를 때)
+    if (!ctx.artworks.length && !ctx.openSession) return say('선생님이 오늘 볼 그림을 준비하고 있어요. 잠시 뒤에 다시 들어와 주세요.')
     await newSession()
   } else if (act.dataset.act === 'gallery' && !ctx.cls.gallery?.open) {
     e.preventDefault()
@@ -365,7 +446,11 @@ async function init() {
     syncStep,
     advance,
     startSession,
+    resumeSession,
+    restartSession,
+    listDoing: () => store.listDoingSessions(ctx.student.uid),
     newSession,
+    setBusy,
     goHome: async () => {
       await autosave.flush()
       await openSession(null)

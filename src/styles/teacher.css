@@ -1509,3 +1509,15 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: #fff; background: #222; bord
 .record-row:hover { border-color: var(--n-line); }
 .record-row__time { color: var(--n-muted); font-size: 15px; }
 .timeline__divider { margin-top: 4px; }
+/* 현황표: 학생마다 회색 "하는 중 n개" (누르면 학생 상세에서 읽기) */
+.doing-badge {
+  margin-left: 6px;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--n-muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}

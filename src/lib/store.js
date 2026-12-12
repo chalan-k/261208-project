@@ -12,6 +12,7 @@ import {
   serverTimestamp, Timestamp, documentId, deleteField, orderBy, limit, startAfter, getCountFromServer,
 } from 'firebase/firestore'
 import { seoulDayStart } from './seoulDay.js'
+import { DOING, isDoing } from './sessionState.js'
 import { normalizeArtworkShow, showArtworkIds } from './showArtworks.js'
 import { getDb, isFirebaseConfigured } from './firebase.js'
 import { waitForUser, getStudentClaims } from './auth.js'
@@ -227,9 +228,14 @@ export async function getLatestSession(studentUid) {
   return (await listMySessions(studentUid))[0] ?? null
 }
 
-/** 끝나지 않은 가장 최근 세션 (이어 하기용, 결정사항 4: 한 번에 하나) */
+/** 하는 중인 내 감상 (최근에 고친 순, 그만둔 dropped·마친 done은 빼고). 한 학생에 최대 5개 (MAX_DOING) */
+export async function listDoingSessions(studentUid) {
+  return (await listMySessions(studentUid)).filter(isDoing)
+}
+
+/** 하는 중인 가장 최근 감상 (홈의 [이어 하기]) */
 export async function getOpenSession(studentUid) {
-  return (await listMySessions(studentUid)).find((s) => s.status !== 'done') ?? null
+  return (await listDoingSessions(studentUid))[0] ?? null
 }
 
 /**
@@ -411,7 +417,8 @@ async function countsOf(name, filters) {
   return { today: t.data().count, all: a.data().count }
 }
 
-const mySessionFilters = (studentUid) => [where('studentUid', '==', studentUid)]
+// 나의 감상 돌아보기·개수는 마친 감상(done)만. 하는 중인 감상은 ① 고르기의 "하던 감상" 줄에서 이어 함
+const mySessionFilters = (studentUid) => [where('studentUid', '==', studentUid), where('status', '==', 'done')]
 const galleryFilters = (classCode) => [where('classCode', '==', classCode), where('hidden', '==', false)]
 const classSessionFilters = (classCode, studentUid) => [
   where('classCode', '==', classCode),
@@ -429,7 +436,21 @@ export const countGallery = (classCode) => countsOf('gallery', galleryFilters(cl
 /** 교사: 반 전체(또는 한 학생) 감상 한 페이지 */
 export const pageClassSessions = (classCode, { studentUid = null, ...opts } = {}) =>
   pageOf('sessions', classSessionFilters(classCode, studentUid), opts)
-export const countClassSessions = (classCode, studentUid = null) => countsOf('sessions', classSessionFilters(classCode, studentUid))
+// 개수는 마친 감상(done)만
+export const countClassSessions = (classCode, studentUid = null) =>
+  countsOf('sessions', [...classSessionFilters(classCode, studentUid), where('status', '==', 'done')])
+
+/** 교사: 반 학생들의 하는 중인 감상 실시간 (학생마다 "하는 중 n개") */
+export function watchClassDoing(classCode, onData, onError) {
+  return onSnapshot(
+    query(collection(db(), 'sessions'), where('classCode', '==', classCode), where('status', 'in', DOING)),
+    (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
+    (err) => {
+      console.error(err)
+      onError?.(err)
+    },
+  )
+}
 
 /** 교사: 오늘 반 감상 실시간 (현황표) */
 export function watchClassSessionsToday(classCode, onData, onError) {
