@@ -67,6 +67,36 @@ export function normalizeDescription(raw, { origin } = {}) {
   }
   const g34 = grade(raw.g34)
   const g56 = grade(raw.g56)
+  // AI가 [[ ]]를 빠뜨려도: 풀이가 있는 낱말이 글에 그냥 나오면 학년마다 처음 나온 곳 한 군데에 표시
+  for (const g of [g34, g56]) {
+    for (const { word } of terms) {
+      const texts = [g.lead, ...g.qa.map((x) => x.a)]
+      if (texts.some((t) => markedWords(t).includes(word))) continue
+      const markIn = (text) => {
+        let from = 0
+        for (;;) {
+          const i = text.indexOf(word, from)
+          if (i < 0) return null
+          const before = text.slice(0, i)
+          const inside = before.split('[[').length - before.split(']]').length > 0 // 이미 다른 [[ ]] 안이면 건너뜀
+          if (!inside) return `${before}[[${word}]]${text.slice(i + word.length)}`
+          from = i + word.length
+        }
+      }
+      const led = markIn(g.lead)
+      if (led) {
+        g.lead = led
+        continue
+      }
+      for (const x of g.qa) {
+        const marked = markIn(x.a)
+        if (marked) {
+          x.a = marked
+          break
+        }
+      }
+    }
+  }
   // 글에 실제로 [[ ]]로 나온 낱말만 풀이로 남김
   const used = new Set([g34, g56].flatMap((g) => [g.lead, ...g.qa.map((x) => x.a)]).flatMap(markedWords))
   const keptTerms = terms.filter((t) => used.has(t.word)).slice(0, MAX_TERMS)
