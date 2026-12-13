@@ -1526,3 +1526,20 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: var(--plate); background: va
 .pf-grid--teacher { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .edit-history { margin-top: 8px; }
 .edit-history summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; color: var(--n-ink-2); }
+
+/* 편집 서랍 [포커스 정하기] (src/teacher/cropPicker.js) */
+.crop__head { margin-bottom: 6px; }
+.crop__title { margin: 0; font-weight: 800; }
+.crop__state { font-weight: 500; color: var(--muted); }
+
+/* ── 학생 만들기: 번호 묶음 (src/teacher/studentsTab.js) */
+.range-form { display: grid; gap: 10px; justify-items: start; }
+.range-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.range-row input { width: 4.5em; min-height: var(--tap); font-size: 20px; text-align: center; border: 2px solid var(--rule); color: var(--ink); }
+.range-row input:focus { border-color: var(--accent); outline: none; }
+.range-row__x { width: var(--tap); height: var(--tap); font-size: 22px; line-height: 1; color: var(--ink); background: var(--plate); border: 2px solid var(--ink); cursor: pointer; }
+.range-row__x[hidden] { display: none; }
+.range-preview { margin: 0; }
+.range-problem { display: grid; gap: 2px; margin: 0; font-weight: 800; color: var(--accent); } /* 겹치는 번호: 올리브색 굵은 글씨 */
+.range-problem[hidden] { display: none; }

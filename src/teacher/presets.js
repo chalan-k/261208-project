@@ -56,7 +56,8 @@ export function presetToArtwork(p) {
     tags: p.tags ?? { era: [], style: [], material: [] },
     region: p.region,
     ...(p.note ? { note: p.note } : {}),
-    cardCrop: { ...DEFAULT_CROP },
+    cardCrop: { ...(p.focus ?? DEFAULT_CROP) },
+    focus: p.focus ?? null, // 교과서 명화 목록에 정해 둔 포커스가 있으면 (없으면 자동)
     // 보이는 것 메모: 기본값을 넣고, 기본값도 따로 적어 둠(aiContextDefault) → 선생님이 고치지 않았을 때만 나중에 새 기본값으로 바뀜
     aiContext: aiContextCache?.[p.presetId] ?? '',
     aiContextDefault: aiContextCache?.[p.presetId] ?? '',

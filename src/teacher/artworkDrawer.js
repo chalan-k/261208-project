@@ -11,7 +11,7 @@
 // - [+ 작품 직접 추가]는 빈 서랍
 import { esc } from '../lib/dom.js'
 import { FRAMES, pickFrame } from '../lib/frame.js'
-import { normalizeCrop } from '../lib/crop.js'
+import { normalizeCrop, focusOf, isAutoFocus, DEFAULT_CROP } from '../lib/crop.js'
 import { callApi } from '../lib/api.js'
 import { normalizeDescription, isEmptyDescription } from '../lib/description.js'
 import { createArtwork, updateArtwork, deleteArtwork } from '../lib/store.js'
@@ -138,7 +138,7 @@ export async function openArtworkDrawer(ctx, { artwork = null, preset = null, gr
   const markDirty = () => (dirty = true)
 
   const crop = createCropPicker(el.querySelector('[data-crop]'), { onChange: markDirty })
-  crop.setCrop(normalizeCrop(a.cardCrop))
+  crop.setCrop(focusOf(a), { auto: isAutoFocus(a) })
   crop.setImage(a.imageUrl)
   crop.setDisabled(!editable)
   let imgTimer = null
@@ -253,7 +253,9 @@ export async function openArtworkDrawer(ctx, { artwork = null, preset = null, gr
       sourceUrl: v('sourceUrl'),
       aiContext: v('aiContext'),
       frame: v('frame'), // 비어 있으면 자동 (src/lib/frame.js)
-      cardCrop: normalizeCrop(crop.getCrop()),
+      // 포커스: 자동이면 focus = null(카드는 가운데), 정했으면 focus = 네모 (카드 썸네일·자세히 보기 처음 화면이 씀)
+      focus: crop.isAuto() ? null : normalizeCrop(crop.getCrop()),
+      cardCrop: crop.isAuto() ? { ...DEFAULT_CROP } : normalizeCrop(crop.getCrop()),
     }
     // 설명: 고쳤으면 선생님 것, 되돌렸으면 기본 것, 아니면 그대로(쓰지 않음)
     const sources = a.description?.sources ?? []

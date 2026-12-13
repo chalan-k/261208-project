@@ -1,14 +1,17 @@
 // netlify/functions/teacher.mjs
 // 교사용 서버 작업 (모두 Authorization: Bearer <교사 구글 로그인 ID 토큰> 필요)
 //   action: "register"       { inviteCode }                → 교사 등록
-//   action: "createStudents" { classCode, count }          → 번호 1~count 학생 만들기 (이미 있는 번호는 건너뜀)
+//   action: "createStudents" { classCode, ranges: [{ start, count }, …] } → 번호 묶음으로 학생 만들기
+//        예: [{ start: 1, count: 10 }, { start: 51, count: 10 }] → 1~10, 51~60번. 번호는 1~99
+//        묶음끼리 겹치거나 이미 있는 번호가 있으면 하나도 만들지 않고 400 ("12번은 이미 있어요")
+//        이미 만든 반에도 더 추가할 수 있음(기존 학생은 그대로)
 //   action: "resetPin"       { classCode, number }         → 비밀번호를 1234로 되돌리기
 //   action: "unlock"         { classCode, number }         → 잠금 풀기
-//   action: "bulk"           { classCode, numbers: [1, 2, 5…], op } → 여러 학생 한꺼번에 (최대 40명, batch 한 번에 저장)
+//   action: "bulk"           { classCode, numbers: [1, 2, 5…], op } → 여러 학생 한꺼번에 (최대 99명, batch 한 번에 저장)
 //        op: "resetPin"(1234로 되돌리기) | "unlock"(잠금 풀기) | "disable"(사용 중지) | "enable"(사용 다시 허용)
 //        응답: { done: 처리한 인원, skipped: [없는 번호] }
 // 잠김 표시: studentSecrets는 브라우저가 못 읽으므로 students 문서에 locked / lockedUntil을 함께 기록 (서버만 씀)
-// 처음 비밀번호는 모두 1234(DEFAULT_PIN) + mustChangePin: true → 학생이 처음 들어올 때 새로 만듦(/api/student-pin)
+// 처음 비밀번호는 모두 1234(DEFAULT_PIN). mustChangePin 칸은 남겨 두지만 로그인 흐름에서는 보지 않음 → 바꾸기는 학생이 고름(/api/student-pin)
 // students 문서의 pinChanged(false/true)로 교사 화면에 "아직 1234 / 비밀번호 바꿈"을 보여 줌 (서버만 씀)
 // 필요한 환경 변수: TEACHER_INVITE_CODE
 //
@@ -21,7 +24,7 @@
 
 import { timingSafeEqual } from 'node:crypto';
 import { db, FieldValue, handler, HttpError, requireUser, requireTeacher } from '../lib/admin.mjs';
-import { studentUid, secretFor, DEFAULT_PIN, CLASS_CODE_RE } from '../lib/pin.mjs';
+import { studentUid, secretFor, DEFAULT_PIN, CLASS_CODE_RE, isStudentNumber, MAX_NUMBER } from '../lib/pin.mjs';
 
 // 처음 비밀번호는 모든 학생이 1234 (학생이 처음 들어올 때 새로 만듦)
 function newPin() {
@@ -43,8 +46,26 @@ async function requireOwnClass(uid, classCode) {
 
 function studentNumber(value) {
   const n = Number(value);
-  if (!Number.isInteger(n) || n < 1 || n > 40) throw new HttpError(400, '번호를 확인해 주세요.');
+  if (!isStudentNumber(n)) throw new HttpError(400, '번호를 확인해 주세요.');
   return n;
+}
+
+/** 번호 묶음 [{ start, count }] → 번호 목록 (범위·겹침 검사) */
+function numbersFromRanges(ranges) {
+  if (!Array.isArray(ranges) || !ranges.length) throw new HttpError(400, '번호 묶음을 넣어 주세요.');
+  const seen = new Set();
+  for (const r of ranges) {
+    const start = Number(r?.start);
+    const count = Number(r?.count);
+    if (!Number.isInteger(start) || !Number.isInteger(count) || count < 1) throw new HttpError(400, '시작 번호와 인원을 확인해 주세요.');
+    const end = start + count - 1;
+    if (!isStudentNumber(start) || !isStudentNumber(end)) throw new HttpError(400, `번호는 1~${MAX_NUMBER}번까지예요.`);
+    for (let n = start; n <= end; n++) {
+      if (seen.has(n)) throw new HttpError(400, `${n}번이 묶음 두 곳에 들어 있어요.`);
+      seen.add(n);
+    }
+  }
+  return [...seen].sort((a, b) => a - b);
 }
 
 // ── 학생 한 명에 대한 작업을 batch에 담기 (한 명 작업과 일괄 작업이 같은 코드를 씀)
@@ -92,16 +113,15 @@ export default handler(async (req, body) => {
   const classSnap = await requireOwnClass(teacher.uid, classCode);
 
   if (action === 'createStudents') {
-    const count = Number(body.count);
-    if (!Number.isInteger(count) || count < 1 || count > 40) throw new HttpError(400, '1~40명까지 만들 수 있어요.');
-
-    const numbers = Array.from({ length: count }, (_, i) => i + 1);
+    const numbers = numbersFromRanges(body.ranges);
     const snaps = await db.getAll(...numbers.map((n) => db.doc(`students/${studentUid(classCode, n)}`)));
+    const taken = numbers.filter((_, i) => snaps[i].exists);
+    if (taken.length) throw new HttpError(400, `${taken.slice(0, 5).map((n) => `${n}번`).join(', ')}${taken.length > 5 ? ` 등 ${taken.length}명` : ''}은 이미 있어요.`);
+    const before = (await db.collection('students').where('classCode', '==', classCode).count().get()).data().count;
 
-    const batch = db.batch();
+    const batch = db.batch(); // 최대 99명 × 2건 + 1 = 199건 (batch 한도 500건 안)
     const created = [];
-    numbers.forEach((n, i) => {
-      if (snaps[i].exists) return; // 이미 있는 번호는 건너뜀
+    numbers.forEach((n) => {
       const uid = studentUid(classCode, n);
       const pin = newPin();
       batch.set(db.doc(`students/${uid}`), {
@@ -111,11 +131,11 @@ export default handler(async (req, body) => {
       created.push({ number: n, pin });
     });
     batch.update(classSnap.ref, {
-      studentCount: Math.max(count, classSnap.get('studentCount') || 0),
+      studentCount: before + created.length,
       updatedAt: FieldValue.serverTimestamp(),
     });
     await batch.commit();
-    return { classCode, created }; // 이미 있던 번호는 created에 없음
+    return { classCode, created };
   }
 
   if (action === 'bulk') {
@@ -123,7 +143,7 @@ export default handler(async (req, body) => {
     if (!BULK_OPS.includes(op)) throw new HttpError(400, '알 수 없는 작업이에요.');
     if (!Array.isArray(body.numbers) || !body.numbers.length) throw new HttpError(400, '학생을 골라 주세요.');
     const numbers = [...new Set(body.numbers.map(studentNumber))].sort((a, b) => a - b);
-    if (numbers.length > 40) throw new HttpError(400, '한 번에 40명까지 할 수 있어요.');
+    if (numbers.length > MAX_NUMBER) throw new HttpError(400, `한 번에 ${MAX_NUMBER}명까지 할 수 있어요.`);
 
     // 번호로 문서 ID를 만들기 때문에 다른 반 학생은 애초에 고를 수 없음 + classCode도 한 번 더 확인
     const refs = numbers.map((n) => db.doc(`students/${studentUid(classCode, n)}`));
@@ -136,7 +156,7 @@ export default handler(async (req, body) => {
       addStudentOp(batch, op, snap.ref);
       done++;
     });
-    if (done) await batch.commit(); // 최대 40명 × 2건 = 80건 (batch 한도 500건 안)
+    if (done) await batch.commit(); // 최대 99명 × 2건 = 198건 (batch 한도 500건 안)
     return { done, skipped };
   }
 

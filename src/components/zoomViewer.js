@@ -82,7 +82,7 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     status.hidden = true
     viewer.classList.add('is-ready')
     layoutFrame()
-    fitView()
+    homeView()
     renderMarks()
   })
   img.addEventListener('error', () => {
@@ -123,6 +123,20 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
     if (!W) return
     computeFit()
     s = fit
+    viewer.dataset.size = `${viewer.clientWidth}x${viewer.clientHeight}`
+    apply()
+  }
+
+  // 처음 화면: 포커스 영역이 꽉 차게 확대(최대 MAX_ZOOM배), 없으면 전체
+  let startRegion = null
+  function homeView() {
+    if (!W || !startRegion) return fitView()
+    computeFit()
+    const { cw, ch } = size()
+    const r = startRegion
+    s = Math.min(fit * MAX_ZOOM, Math.max(fit, Math.min(cw / (r.w * W), ch / (r.h * H))))
+    tx = cw / 2 - (r.x + r.w / 2) * W * s
+    ty = ch / 2 - (r.y + r.h / 2) * H * s
     viewer.dataset.size = `${viewer.clientWidth}x${viewer.clientHeight}`
     apply()
   }
@@ -456,8 +470,12 @@ export function createZoomViewer(container, { src, fallbackSrc, alt, onZoomIn, o
       layoutFrame()
       requestAnimationFrame(() => {
         layoutFrame()
-        fitView()
+        homeView()
       })
+    },
+    /** 처음 화면에 확대해 보여 줄 영역 (0~1 비율, null = 전체). setFrame 전에 부르면 그때 적용 */
+    setStartRegion(region) {
+      startRegion = region || null
     },
     fit: fitView,
     destroy() {

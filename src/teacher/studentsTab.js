@@ -1,5 +1,8 @@
-// [학생] 탭: 학생 일괄 만들기 → 로그인 카드 인쇄, 학생 목록과 관리 (기능명세 5-3)
-// 처음 비밀번호는 모두 1234 → 학생이 처음 들어올 때 새로 만듦. 비밀번호 칸 "1234 (아직 안 바꿈) / 학생이 바꿈" (students.pinChanged)
+// [학생] 탭: 학생 만들기(번호 묶음) → 로그인 카드 인쇄, 학생 목록과 관리 (기능명세 5-3)
+// - 번호 묶음 여러 줄: [시작 번호] 번부터 [인원] 명 (예: 1번부터 10명, 51번부터 10명), [+ 묶음 추가], 줄마다 [×]
+//   미리보기 "만들 번호: 1~10, 51~60 (모두 20명)". 이미 있는 번호·묶음끼리 겹침·1~99 밖이면 올리브색 굵은 글씨로 알리고 [만들기]를 막음
+//   이미 만든 반에도 같은 방법으로 더 추가(기존 학생은 그대로). 서버(teacher.mjs createStudents)도 한 번 더 검사
+// 처음 비밀번호는 모두 1234 → 그대로 들어올 수 있고, 학생이 [내 정보]에서 바꿈. 비밀번호 칸 "1234 (아직 안 바꿈) / 학생이 바꿈" (students.pinChanged)
 // 모든 작업은 서버 /api/teacher action "bulk" { classCode, numbers, op } (한 명이면 번호 하나)
 // - 줄마다: 상태 칸 오른쪽에 [1234로 되돌리기] [잠김 풀기] [들어오기 막기 / 막기 풀기]
 // - 표 위에 늘: [전체 잠김 풀기] [전체 비밀번호 1234로 되돌리기] + 잠김·막힘 차이 안내
@@ -11,6 +14,20 @@ import { callApi } from '../lib/api.js'
 import { listStudents } from '../lib/store.js'
 
 export const PRINT_KEY = 'gcn:printCards'
+const MIN_NO = 1
+const MAX_NO = 99 // 학생 번호 1~99 (netlify/lib/pin.mjs MAX_NUMBER)
+
+/** [1,2,3,5,51,52] → "1~3, 5, 51~52" */
+function spans(numbers, sep = ', ') {
+  const out = []
+  for (let i = 0; i < numbers.length; i++) {
+    let j = i
+    while (j + 1 < numbers.length && numbers[j + 1] === numbers[j] + 1) j++
+    out.push(i === j ? `${numbers[i]}` : `${numbers[i]}~${numbers[j]}`)
+    i = j
+  }
+  return out.join(sep)
+}
 const LONG_PRESS_MS = 500
 
 /** 번호를 인쇄 화면으로 넘기기 (카드에는 "처음 비밀번호: 1234"가 찍힘) */
@@ -63,10 +80,10 @@ export function numberList(numbers) {
 export const OPS = {
   resetPin: {
     label: '1234로 되돌리기',
-    tip: '비밀번호를 잊은 학생의 비밀번호를 1234로 되돌려요. 다음에 들어올 때 새로 만들어요.',
+    tip: '비밀번호를 잊은 학생의 비밀번호를 1234로 되돌려요. 학생은 1234로 들어와 [내 정보]에서 다시 바꿀 수 있어요.',
     ok: '되돌리기',
     ask: (who) => `${who}의 비밀번호를 1234로 되돌릴까요?`,
-    result: '학생은 다음에 들어올 때 새 비밀번호를 만들어요. 잠김도 함께 풀려요.',
+    result: '학생은 1234로 들어올 수 있어요. 잠김도 함께 풀려요.',
     done: '비밀번호를 1234로 되돌렸어요',
   },
   unlock: {
@@ -102,7 +119,7 @@ const ALL_OPS = {
   resetPin: {
     label: '전체 비밀번호 1234로 되돌리기',
     ask: (n) => `우리 반 학생 ${n}명 모두의 비밀번호를 1234로 되돌릴까요?`,
-    result: '학생들은 다음에 들어올 때 새 비밀번호를 만들어요.',
+    result: '학생들은 1234로 들어올 수 있어요.',
     ok: '모두 되돌리기',
   },
 }
@@ -119,15 +136,18 @@ export async function render(panel, ctx) {
 
     <section class="section">
       <h3>학생 만들기</h3>
-      <form class="row-form" id="make-students" novalidate>
-        <label for="st-count">인원 수</label>
-        <input id="st-count" type="number" inputmode="numeric" min="1" max="40" value="${esc(cls.studentCount || 25)}" />
-        <span>명</span>
-        <button type="submit" class="btn btn--primary">학생 만들고 카드 인쇄</button>
-        <span class="pin-hint">🔑 처음 비밀번호는 모두 <b>1234</b>예요. 학생이 처음 들어올 때 새로 만들어요.</span>
+      <form id="make-students" class="range-form" novalidate>
+        <ol class="range-list" data-ranges aria-label="번호 묶음"></ol>
+        <button type="button" class="btn btn--small" data-add-range>+ 묶음 추가</button>
+        <p class="range-preview" data-preview aria-live="polite"></p>
+        <p class="range-problem" data-problem role="alert" hidden></p>
+        <div class="row-form">
+          <button type="submit" class="btn btn--primary" data-make>학생 만들고 카드 인쇄</button>
+          <span class="pin-hint">🔑 처음 비밀번호는 모두 <b>1234</b>예요. 학생은 들어와서 [내 정보]에서 바꿀 수 있어요.</span>
+        </div>
       </form>
-      <p class="help">이미 있는 번호는 건너뛰어요. 비밀번호를 잊은 학생은 아래 표에서 [1234로 되돌리기]를 눌러 주세요.
-        아직 1234인 동안은 반 코드와 번호를 아는 친구가 대신 들어갈 수 있으니, 첫 시간에 모두 바꿨는지 확인해 주세요.</p>
+      <p class="help">번호는 1~99번. 이미 만든 반에도 묶음을 넣어 학생을 더 만들 수 있어요(있는 학생은 그대로). 비밀번호를 잊은 학생은 아래 표에서 [1234로 되돌리기]를 눌러 주세요.
+        아직 1234인 동안은 반 코드와 번호를 아는 친구가 대신 들어갈 수 있으니, 학생들에게 [내 정보]에서 바꾸도록 안내해 주세요.</p>
       <p class="form-error" data-error role="alert" hidden></p>
     </section>
 
@@ -269,8 +289,9 @@ export async function render(panel, ctx) {
     }
     for (const n of [...selected]) if (!students.some((s) => s.number === n)) selected.delete(n)
     panel.querySelector('[data-count]').textContent = `(${students.length}명)`
+    if (rangesReady) checkRanges()
     if (!students.length) {
-      listBox.innerHTML = '<p class="placeholder-text">아직 학생이 없어요. 위에서 인원 수를 넣고 만들어 주세요.</p>'
+      listBox.innerHTML = '<p class="placeholder-text">아직 학생이 없어요. 위에서 번호 묶음을 넣고 만들어 주세요.</p>'
       renderBars()
       return
     }
@@ -432,28 +453,130 @@ export async function render(panel, ctx) {
     syncChecks()
   })
 
-  panel.querySelector('#make-students').addEventListener('submit', async (e) => {
-    e.preventDefault()
-    showError('')
-    const count = Number(panel.querySelector('#st-count').value)
-    if (!Number.isInteger(count) || count < 1 || count > 40) return showError('인원 수는 1~40으로 넣어 주세요.')
-    const btn = e.submitter
-    if (btn) btn.disabled = true
-    try {
-      const { created } = await callApi('teacher', { action: 'createStudents', classCode: cls.classCode, count })
-      if (!created.length) {
-        ctx.notify('새로 만든 학생이 없어요. 1~' + count + '번 학생이 이미 모두 있어요.')
-        await loadList()
-      } else {
-        openPrintCards(cls, created)
+  // ══ 학생 만들기: 번호 묶음 ══
+  const form = panel.querySelector('#make-students')
+  const rangeList = form.querySelector('[data-ranges]')
+  const preview = form.querySelector('[data-preview]')
+  const problem = form.querySelector('[data-problem]')
+  const makeBtn = form.querySelector('[data-make]')
+  let rangesReady = false
+
+  function rangeRowHtml(start, count) {
+    return `<li class="range-row">
+      <input type="number" inputmode="numeric" min="${MIN_NO}" max="${MAX_NO}" data-start value="${esc(start)}" />
+      <span>번부터</span>
+      <input type="number" inputmode="numeric" min="1" max="${MAX_NO}" data-howmany value="${esc(count)}" />
+      <span>명</span>
+      <button type="button" class="range-row__x" data-remove-range>×</button>
+    </li>`
+  }
+
+  /** 줄마다 이름표(스크린 리더)와 [×] (한 줄뿐이면 [×] 숨김) */
+  function relabelRows() {
+    const rows = [...rangeList.children]
+    rows.forEach((row, i) => {
+      row.querySelector('[data-start]').setAttribute('aria-label', `${i + 1}번째 묶음 시작 번호`)
+      row.querySelector('[data-howmany]').setAttribute('aria-label', `${i + 1}번째 묶음 인원`)
+      const x = row.querySelector('[data-remove-range]')
+      x.setAttribute('aria-label', `${i + 1}번째 묶음 지우기`)
+      x.hidden = rows.length === 1
+    })
+  }
+
+  function addRange(start, count) {
+    rangeList.insertAdjacentHTML('beforeend', rangeRowHtml(start, count))
+    relabelRows()
+    checkRanges()
+  }
+
+  /** 지금 줄들을 읽어 { numbers, problems } (problems가 있으면 [만들기] 막음) */
+  function readRanges() {
+    const problems = []
+    const ranges = []
+    const owner = new Map() // 번호 → 몇 번째 묶음
+    ;[...rangeList.children].forEach((row, i) => {
+      const startText = row.querySelector('[data-start]').value.trim()
+      const countText = row.querySelector('[data-howmany]').value.trim()
+      const start = Number(startText)
+      const count = Number(countText)
+      if (!startText || !countText || !Number.isInteger(start) || !Number.isInteger(count) || count < 1) {
+        problems.push(`${i + 1}번째 묶음의 시작 번호와 인원을 넣어 주세요.`)
         return
       }
+      const end = start + count - 1
+      if (start < MIN_NO || end > MAX_NO) {
+        problems.push(`${start}번부터 ${count}명이면 ${end}번까지라 번호 범위(1~${MAX_NO}번)를 넘어요.`)
+        return
+      }
+      ranges.push({ start, count })
+      for (let n = start; n <= end; n++) {
+        if (owner.has(n)) problems.push(`${n}번이 ${owner.get(n) + 1}번째·${i + 1}번째 묶음에 함께 들어 있어요.`)
+        else owner.set(n, i)
+      }
+    })
+    const numbers = [...owner.keys()].sort((a, b) => a - b)
+    const have = new Set(students.map((s) => s.number))
+    const taken = numbers.filter((n) => have.has(n))
+    if (taken.length) problems.push(`${spans(taken)}번은 이미 있어요.`)
+    return { ranges, numbers, problems: [...new Set(problems)] }
+  }
+
+  function checkRanges() {
+    const { numbers, problems } = readRanges()
+    preview.innerHTML = numbers.length
+      ? `만들 번호: <b class="mono">${esc(spans(numbers, ', '))}</b> (모두 ${numbers.length}명)`
+      : '만들 번호가 없어요.'
+    problem.innerHTML = problems.slice(0, 4).map((p) => `<span>${esc(p)}</span>`).join('')
+    problem.hidden = !problems.length
+    makeBtn.disabled = !rangesReady || busy || !numbers.length || problems.length > 0
+    return { numbers, problems }
+  }
+
+  /** 처음 줄: 학생이 없으면 1번부터 (반 인원 또는 25)명, 있으면 마지막 번호 다음부터 1명 */
+  function initRanges() {
+    if (rangesReady) return checkRanges()
+    rangesReady = true
+    const max = students.reduce((m, s) => Math.max(m, s.number), 0)
+    if (!students.length) addRange(1, Math.min(MAX_NO, cls.studentCount || 25))
+    else addRange(Math.min(MAX_NO, max + 1), 1)
+  }
+
+  form.addEventListener('input', checkRanges)
+  form.querySelector('[data-add-range]').addEventListener('click', () => {
+    const { numbers } = readRanges()
+    const last = Math.max(0, ...numbers, ...students.map((s) => s.number))
+    addRange(Math.min(MAX_NO, last + 1), 1)
+    rangeList.lastElementChild.querySelector('[data-start]').focus()
+  })
+  rangeList.addEventListener('click', (e) => {
+    const x = e.target.closest('[data-remove-range]')
+    if (!x || rangeList.children.length === 1) return
+    const row = x.closest('.range-row')
+    const next = row.nextElementSibling ?? row.previousElementSibling
+    row.remove()
+    relabelRows()
+    checkRanges()
+    next?.querySelector('[data-start]')?.focus()
+  })
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    showError('')
+    const { ranges, problems } = readRanges()
+    if (problems.length || !ranges.length) return checkRanges()
+    makeBtn.disabled = true
+    try {
+      const { created } = await callApi('teacher', { action: 'createStudents', classCode: cls.classCode, ranges })
+      openPrintCards(cls, created)
+      return
     } catch (err) {
       console.error(err)
       showError(err.message)
+      await loadList() // 그 사이 다른 곳에서 만든 번호가 있으면 다시 검사
     }
-    if (btn) btn.disabled = false
+    checkRanges()
   })
 
   await loadList()
+  initRanges()
 }

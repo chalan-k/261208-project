@@ -1,5 +1,6 @@
-// 카드용 부분 영역 고르기: 미리보기 그림 위에서 사각형을 드래그(마우스·터치)
-// → cardCrop { x, y, w, h } (그림 원본 대비 0~1 비율), 옆에 학생 카드 모양 미리보기
+// [포커스 정하기]: 미리보기 그림 위에서 네모를 끌어 그리기(마우스·터치)
+// → focus { x, y, w, h } (그림 원본 대비 0~1 비율), 옆에 학생 카드 모양 미리보기
+// [자동으로 되돌리기] → isAuto() = true (저장할 때 focus = null)
 // 키보드: 사각형에 초점을 두고 화살표(이동), Shift+화살표(크기)
 import { fitCrop, normalizeCrop, DEFAULT_CROP } from '../lib/crop.js'
 import { sizedImage } from '../lib/image.js'
@@ -8,6 +9,9 @@ const MIN_SIZE = 0.05 // 이보다 작게 그리면 무시 (실수로 탭한 경
 
 export function createCropPicker(container, { onChange } = {}) {
   container.innerHTML = `
+    <div class="crop__head">
+      <p class="crop__title">포커스 정하기 <span class="crop__state" data-state></span></p>
+    </div>
     <div class="crop">
       <div class="crop__stage" data-stage hidden>
         <img class="crop__img" alt="작품 미리보기" draggable="false">
@@ -19,10 +23,10 @@ export function createCropPicker(container, { onChange } = {}) {
       <div class="crop__side">
         <p class="crop__label">학생 카드 미리보기</p>
         <div class="crop__card"><img alt="" draggable="false"></div>
-        <button type="button" class="btn btn--small" data-reset>가운데로 되돌리기</button>
+        <button type="button" class="btn btn--small" data-reset>자동으로 되돌리기</button>
       </div>
     </div>
-    <p class="help">그림 위를 끌어서(손가락도 돼요) 카드에 보일 부분을 네모로 그려 주세요. 학생은 처음에 이 부분만 보고 그림을 골라요.</p>`
+    <p class="help">그림 위를 끌어서(손가락도 돼요) 포커스를 네모로 그려 주세요. 학생 카드에는 이 부분이 다 보이고, ② 자세히 보기는 이 부분을 확대한 채로 시작해요.</p>`
 
   const stage = container.querySelector('[data-stage]')
   const empty = container.querySelector('[data-empty]')
@@ -33,9 +37,13 @@ export function createCropPicker(container, { onChange } = {}) {
   const cardImg = card.querySelector('img')
 
   let crop = { ...DEFAULT_CROP }
+  let auto = true
   let drag = null
+  const state = container.querySelector('[data-state]')
 
   function draw() {
+    state.textContent = auto ? '(자동: 가운데)' : '(선생님이 정함)'
+    container.classList.toggle('is-auto', auto)
     const pct = (v) => `${v * 100}%`
     rect.style.left = pct(crop.x)
     rect.style.top = pct(crop.y)
@@ -50,6 +58,7 @@ export function createCropPicker(container, { onChange } = {}) {
 
   function set(next, notify = true) {
     crop = normalizeCrop(next)
+    if (notify) auto = false // 그리거나 옮기면 선생님이 정한 포커스
     draw()
     if (notify) onChange?.(crop)
   }
@@ -113,7 +122,11 @@ export function createCropPicker(container, { onChange } = {}) {
     }
   })
 
-  container.querySelector('[data-reset]').addEventListener('click', () => set(DEFAULT_CROP))
+  container.querySelector('[data-reset]').addEventListener('click', () => {
+    set(DEFAULT_CROP)
+    auto = true
+    draw()
+  })
 
   const ro = new ResizeObserver(draw)
   ro.observe(card)
@@ -159,10 +172,12 @@ export function createCropPicker(container, { onChange } = {}) {
       img.src = sizedImage(url, 960)
       cardImg.src = sizedImage(url, 960)
     },
-    setCrop(next) {
+    setCrop(next, { auto: isAuto = false } = {}) {
+      auto = isAuto
       set(next ?? DEFAULT_CROP, false)
     },
     getCrop: () => ({ ...crop }),
+    isAuto: () => auto,
     setDisabled(disabled) {
       container.classList.toggle('is-disabled', disabled)
     },

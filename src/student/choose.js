@@ -1,6 +1,6 @@
 // ① 작품 고르기
 // - 보여 줄 작품은 반 설정(고른 작품만 / 내 작품 전체 / 무작위)에 따라 학생 화면이 정함 (src/lib/showArtworks.js)
-// - 카드: 교사가 정한 부분(cardCrop)만 보이는 카드 → 누르면 뒤집혀 전체 그림. 한 번에 8장까지
+// - 카드: 교사가 정한 포커스(focus, 예전 cardCrop)가 다 보이는 카드 → 누르면 뒤집혀 전체 그림. 한 번에 8장까지
 //   보여 줄 작품이 8점보다 많으면 학생 ID + 오늘 날짜 시드로 8장 → [다른 카드 8장 보기]로 다음 8장
 // - 목록: 8점보다 많거나 반 설정이 "카드 + 전체 목록"이면 [전체 목록에서 고르기]
 // - 제목·작가는 숨김 ("작품 1, 작품 2…")
@@ -15,7 +15,7 @@ import { choiceBox } from '../components/confirmBox.js'
 import { stepLabel, sawIntro, inClassArtworks } from '../lib/sessionState.js'
 import { seoulDayKey, toMs } from '../lib/seoulDay.js'
 import { sizedImage } from '../lib/image.js'
-import { fitCrop, normalizeCrop } from '../lib/crop.js'
+import { fitCrop, focusOf } from '../lib/crop.js'
 import { pickCards, MAX_CARDS } from '../lib/showArtworks.js'
 
 export const CHOOSING_KEY = 'gcn:startedAt'
@@ -174,7 +174,7 @@ export function mount(ctx) {
     art.querySelectorAll('.card').forEach((card) => {
       const a = artworks.find((x) => x.id === card.dataset.id)
       const img = card.querySelector('.card__crop')
-      if (a && img.complete) fitCrop(img.parentElement, img, normalizeCrop(a.cardCrop))
+      if (a && img.complete) fitCrop(img.parentElement, img, focusOf(a))
     })
   }
 
@@ -210,7 +210,7 @@ export function mount(ctx) {
     art.querySelectorAll('.card').forEach((card) => {
       const a = artworks.find((x) => x.id === card.dataset.id)
       const img = card.querySelector('.card__crop')
-      const refit = () => fitCrop(img.parentElement, img, normalizeCrop(a.cardCrop))
+      const refit = () => fitCrop(img.parentElement, img, focusOf(a))
       img.addEventListener('load', refit)
       img.addEventListener('error', () => card.classList.add('is-broken'))
       if (img.complete) refit()

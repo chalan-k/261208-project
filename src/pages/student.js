@@ -18,6 +18,7 @@ import { sessionMarks } from '../lib/marks.js'
 import { pickFrame } from '../lib/frame.js'
 import { displayTitle } from '../lib/artwork.js'
 import { createZoomViewer } from '../components/zoomViewer.js'
+import { focusOf, isAutoFocus } from '../lib/crop.js'
 import { setStep } from '../components/stepper.js'
 import { initTopbar } from '../components/topbar.js'
 import { confirmBox } from '../components/confirmBox.js'
@@ -294,6 +295,8 @@ async function doRenderActivity() {
     const plate = sawIntro(ctx.session)
       ? { title: displayTitle(a), who: [a.artist, a.year].filter(Boolean).join(' · ') }
       : { title: '이 그림의 이름은?', who: '소개 글에서 알 수 있어요' }
+    // ② 자세히 보기 처음 화면: 교사가 정한 포커스를 확대해서 시작 (자동이면 전체)
+    viewer.setStartRegion(step === 2 && !isAutoFocus(a) ? focusOf(a) : null)
     viewer.setFrame([2, 4, 6].includes(step) ? pickFrame(a) : null, plate)
   }
   ctx.viewer = viewer
@@ -473,9 +476,32 @@ async function init() {
     onMarkTap: null,
     onSessionUpdate: null,
   }
-  // 위 막대: 로고 → 홈(활동 중이면 저장 + 확인), 오른쪽 위 "3번 별명 | 끝내기"
-  initTopbar({ who: { role: 'student', ...student }, onLogo: leaveToHome, beforeLogout: saveBeforeLogout })
+  // 위 막대: 로고 → 홈(활동 중이면 저장 + 확인), 오른쪽 위 "3번 별명 | [내 정보] [끝내기]"
+  const barReady = initTopbar({ who: { role: 'student', ...student }, onLogo: leaveToHome, beforeLogout: saveBeforeLogout })
+  initPinBand(student, barReady)
   await renderHome()
+}
+
+// 홈 맨 위 안내 띠: PIN이 아직 1234면 "바꾸면 더 안전해요 [지금 바꾸기] [닫기]"
+// [닫기]는 그날(브라우저 세션 동안) 다시 보이지 않음 (sessionStorage). PIN을 바꾸면('pin-changed') 바로 숨김
+const PIN_BAND_KEY = 'gcn:pinBandClosed'
+function initPinBand(student, barReady) {
+  const band = document.querySelector('[data-pin-band]')
+  if (!band) return
+  let closed = false
+  try {
+    closed = sessionStorage.getItem(PIN_BAND_KEY) === '1'
+  } catch {}
+  band.hidden = student.pinChanged !== false || closed
+  band.querySelector('[data-pin-now]').addEventListener('click', async () => (await barReady).openMyInfo({ pin: true }))
+  band.querySelector('[data-pin-close]').addEventListener('click', () => {
+    band.hidden = true
+    try {
+      sessionStorage.setItem(PIN_BAND_KEY, '1')
+    } catch {}
+    el.home.querySelector('h1')?.focus()
+  })
+  window.addEventListener('pin-changed', () => (band.hidden = true))
 }
 
 // 로고·[처음 화면]: 감상 활동 중이면 쓰던 글을 먼저 저장하고 확인 상자 → 홈

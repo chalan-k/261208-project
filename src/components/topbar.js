@@ -4,7 +4,8 @@
 //   학생 → /student.html(홈)   교사 → /teacher.html(첫 탭)   로그인 안 함 → /(index.html)
 //   ※ 예전에는 로고가 모두 "/"로 가서, index.html이 로그인 상태를 보지 않고 늘 로그인 첫 화면을 보여 줬음
 //     (실제로 로그아웃되지는 않았지만 그렇게 보였고, 거기서 다시 학생 입장을 하면 그때 로그아웃됐음)
-// 계정: 학생 "3번 별명 | 끝내기", 교사 "○○ 선생님 | 로그아웃"
+// 계정: 학생 "3번 별명 | [내 정보] [끝내기]", 교사 "○○ 선생님 | 로그아웃"
+//   [내 정보]: 번호·별명 보기 + PIN 바꾸기 (src/components/myInfo.js). bar.openMyInfo({ pin: true })로 바로 PIN 바꾸기
 //   → 화면 안 확인 상자 → (저장 안 된 글이 있으면 먼저 저장) → 로그아웃 → 이 기기의 임시 저장 글 지움 → index.html
 //
 // 쓰는 법 (각 페이지):
@@ -97,6 +98,7 @@ export async function initTopbar({ who, onLogo, beforeLogout } = {}) {
     account.innerHTML = `
       <span class="account__who">${esc(whoLabel(current))}</span>
       <span class="account__sep" aria-hidden="true">|</span>
+      ${current.role === 'student' ? '<button type="button" class="nbtn account__info" data-myinfo>내 정보</button>' : ''}
       <button type="button" class="nbtn account__out" data-logout>${text.button}</button>`
   }
 
@@ -108,7 +110,14 @@ export async function initTopbar({ who, onLogo, beforeLogout } = {}) {
     goHomeOf(current)
   })
 
+  async function openMyInfo(opts) {
+    if (current?.role !== 'student') return
+    const { openMyInfo: open } = await import('./myInfo.js')
+    await open(current, opts)
+  }
+
   account?.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-myinfo]')) return openMyInfo()
     const btn = e.target.closest('[data-logout]')
     if (!btn || busy || !current) return
     const text = LOGOUT_TEXT[current.role]
@@ -138,5 +147,7 @@ export async function initTopbar({ who, onLogo, beforeLogout } = {}) {
       current = next
       render()
     },
+    /** 학생 [내 정보] 창 열기 (opts.pin: PIN 바꾸기를 펼친 채로) */
+    openMyInfo,
   }
 }

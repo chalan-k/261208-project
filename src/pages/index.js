@@ -1,16 +1,15 @@
 // 첫 화면
 // - 선생님 로그인 → 구글 로그인 → teacher.html
-// - 학생 입장 → 반 코드 → 번호(1~40) → 비밀번호 4자리 → /api/student-login → 맞춤 토큰 로그인
-//   → (처음 비밀번호 1234로 들어왔으면) 나만의 비밀번호 만들기 → /api/student-pin   ※ 건너뛸 수 없음
-//   → (별명이 없으면) 별명 정하기 → student.html
-// - 다른 화면에서 "아직 1234"인 학생을 /?pin=1 로 돌려보내면 바로 비밀번호 만들기 화면을 보여 줌
+// - 학생 입장 → 반 코드 → 번호(그 반에 실제 있는 번호만, /api/student-login action 'numbers') → 비밀번호 4자리
+//   → /api/student-login → 맞춤 토큰 로그인 → (별명이 없으면) 별명 정하기 → student.html
+//   처음 비밀번호 1234로도 바로 들어감. PIN 바꾸기는 학생 화면 맨 위 [내 정보]에서 골라서 (결정사항 30)
 import '../styles/base.css'
 import '../styles/home.css'
 import '../styles/theme.css' // 화이트 큐브 미술관 모양 (마지막에 불러와 덮어씀)
 import { isFirebaseConfigured } from '../lib/firebase.js'
 import { signInWithGoogle, signInStudent, signOutUser, authErrorMessage } from '../lib/auth.js'
 import { callApi } from '../lib/api.js'
-import { setNickname, getCurrentStudent, getClass } from '../lib/store.js'
+import { setNickname, getClass } from '../lib/store.js'
 import { clearLocalDrafts } from '../lib/autosave.js'
 import { whoAmI, goHomeOf } from '../components/topbar.js'
 
@@ -98,14 +97,12 @@ function createKeypad(view, { onComplete }) {
 // ── 학생 입장
 const entry = { classCode: '', number: null, uid: null, needsNickname: false }
 const FLOW = ['class', 'number', 'pin']
-const NO_BACK = ['newpin', 'nickname'] // 로그인한 뒤의 화면: 뒤로 갈 수 없음
+const NO_BACK = ['nickname'] // 로그인한 뒤의 화면: 뒤로 갈 수 없음
 let current = 'class'
 
 const pinView = $('[data-view="pin"]')
-const newPinView = $('[data-view="newpin"]')
 const loginPad = createKeypad(pinView, { onComplete: login })
-const newPad = createKeypad(newPinView, { onComplete: onNewPinEntered })
-const padOf = { pin: loginPad, newpin: newPad }
+const padOf = { pin: loginPad }
 
 function showEntryView(view) {
   current = view
@@ -160,24 +157,37 @@ codeInput.addEventListener('input', () => {
   codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '')
   codeInput.setSelectionRange(pos, pos)
 })
-$('#class-form').addEventListener('submit', (e) => {
+$('#class-form').addEventListener('submit', async (e) => {
   e.preventDefault()
   const code = codeInput.value.trim().toUpperCase()
+  const error = $('#class-error')
+  setError(error, '')
   if (!/^[A-Z0-9]{4,8}$/.test(code)) {
     codeInput.focus()
     codeInput.classList.add('is-invalid')
     return
   }
   codeInput.classList.remove('is-invalid')
-  entry.classCode = code
-  showEntryView('number')
+  const btn = e.submitter
+  if (btn) btn.disabled = true
+  try {
+    // ② 번호: 그 반에 실제 있는 번호만 순서대로 (예: 1~10, 51~60)
+    const { numbers } = await callApi('student-login', { action: 'numbers', classCode: code })
+    if (!numbers.length) {
+      setError(error, '반 코드를 다시 확인해 주세요.')
+      codeInput.focus()
+      return
+    }
+    entry.classCode = code
+    $('.number-grid').innerHTML = numbers.map((n) => `<button type="button" class="num" data-num="${n}">${n}</button>`).join('')
+    showEntryView('number')
+  } catch (err) {
+    console.error(err)
+    setError(error, err.status ? err.message : '인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
+  } finally {
+    if (btn) btn.disabled = false
+  }
 })
-
-// ② 번호 1~40
-$('.number-grid').innerHTML = Array.from(
-  { length: 40 },
-  (_, i) => `<button type="button" class="num" data-num="${i + 1}">${i + 1}</button>`,
-).join('')
 $('.number-grid').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-num]')
   if (!btn) return
@@ -194,7 +204,7 @@ async function login(pin) {
   try {
     // 다른 사람이 쓰던 로그인이 남아 있으면 먼저 정리 (공용 크롬북)
     await signOutUser().catch(() => {})
-    const { token, needsPinChange, needsNickname } = await callApi('student-login', {
+    const { token, needsNickname } = await callApi('student-login', {
       classCode: entry.classCode,
       number: entry.number,
       pin,
@@ -202,8 +212,7 @@ async function login(pin) {
     const user = await signInStudent(token)
     entry.uid = user.uid
     entry.needsNickname = needsNickname
-    if (needsPinChange) startNewPin()
-    else afterPin()
+    afterPin() // 1234로도 바로 (PIN 바꾸기는 학생 화면 [내 정보])
   } catch (err) {
     console.error(err)
     loginPad.reset()
@@ -216,61 +225,6 @@ async function login(pin) {
 function afterPin() {
   if (entry.needsNickname) showEntryView('nickname')
   else location.href = '/student.html'
-}
-
-// ③-2 나만의 비밀번호 만들기: 두 번 눌러 같은지 확인
-let firstNewPin = null
-function weakPinReason(pin) {
-  // 서버(netlify/lib/pin.mjs)와 같은 검사. 최종 확인은 서버가 함
-  if (/^(\d)\1{3}$/.test(pin)) return '같은 숫자 4개는 쓸 수 없어요. 다른 숫자를 섞어 주세요.'
-  if (pin === '1234' || pin === '4321') return '1234나 4321은 너무 쉬워요. 다른 숫자로 만들어 주세요.'
-  return null
-}
-
-function startNewPin() {
-  firstNewPin = null
-  $('[data-newpin-step]').textContent = '새 비밀번호를 눌러 주세요.'
-  setError($('#newpin-error'), '')
-  newPad.reset()
-  showEntryView('newpin')
-}
-
-async function onNewPinEntered(pin) {
-  const error = $('#newpin-error')
-  if (!firstNewPin) {
-    const weak = weakPinReason(pin)
-    if (weak) {
-      setError(error, weak)
-      newPad.reset()
-      return
-    }
-    firstNewPin = pin
-    setError(error, '')
-    $('[data-newpin-step]').textContent = '한 번 더 똑같이 눌러 주세요.'
-    newPad.reset()
-    return
-  }
-  if (pin !== firstNewPin) {
-    setError(error, '두 번 누른 비밀번호가 달라요. 처음부터 다시 만들어요.')
-    firstNewPin = null
-    $('[data-newpin-step]').textContent = '새 비밀번호를 눌러 주세요.'
-    newPad.reset()
-    return
-  }
-  newPad.setBusy(true)
-  $('[data-newpin-step]').textContent = '저장하는 중이에요…'
-  try {
-    await callApi('student-pin', { newPin: pin })
-    afterPin()
-  } catch (err) {
-    console.error(err)
-    setError(error, err.status ? err.message : '인터넷이 잠깐 끊겼어요. 다시 만들어 볼까요?')
-    firstNewPin = null
-    $('[data-newpin-step]').textContent = '새 비밀번호를 눌러 주세요.'
-    newPad.reset()
-  } finally {
-    newPad.setBusy(false)
-  }
 }
 
 // ④ 별명
@@ -318,10 +272,9 @@ async function showResume() {
 
   $('#resume-continue').onclick = () => {
     if (who.role === 'teacher') return goHomeOf(who)
-    // 학생: 아직 1234면 새 비밀번호, 별명이 없으면 별명부터 (student.html도 같은 검사를 함)
+    // 학생: 별명이 없으면 별명부터
     entry.uid = who.uid
     entry.needsNickname = !who.nickname
-    if (who.pinChanged === false) return startNewPin()
     afterPin()
   }
   const switchBtn = $('#resume-switch')
@@ -336,19 +289,7 @@ async function showResume() {
   }
 }
 
-if (isFirebaseConfigured && !new URLSearchParams(location.search).has('pin')) {
+if (isFirebaseConfigured) {
+  if (new URLSearchParams(location.search).has('pin')) history.replaceState(null, '', '/') // 예전 주소 /?pin=1
   showResume().catch((err) => console.error(err))
-}
-
-// 다른 화면이 "아직 비밀번호를 바꾸지 않은 학생"을 돌려보낸 경우 (/?pin=1)
-if (isFirebaseConfigured && new URLSearchParams(location.search).has('pin')) {
-  history.replaceState(null, '', '/')
-  getCurrentStudent()
-    .then((student) => {
-      if (!student || student.pinChanged !== false) return
-      entry.uid = student.uid
-      entry.needsNickname = !student.nickname
-      startNewPin()
-    })
-    .catch((err) => console.error(err))
 }

@@ -22,6 +22,11 @@
 
       <!-- 홈 -->
       <main class="home-view" id="home" aria-labelledby="home-title">
+        <div class="pin-band" data-pin-band role="status" hidden>
+          <p class="pin-band__text">PIN이 아직 1234예요. 바꾸면 내 감상을 더 안전하게 지킬 수 있어요.</p>
+          <button type="button" class="nbtn nbtn--dark pin-band__btn" data-pin-now>지금 바꾸기</button>
+          <button type="button" class="nbtn pin-band__btn" data-pin-close>닫기</button>
+        </div>
         <div class="home-view__hello">
           <img src="/lumi.svg" alt="" width="88" height="88" />
           <div>

@@ -92,7 +92,7 @@ export async function listStudents(classCode) {
 
 const ARTWORK_FIELDS = [
   'title', 'titleKo', 'titleOriginal', 'artist', 'year', 'collection', 'imageUrl', 'thumbUrl', 'license', 'sourceUrl', 'credit',
-  'cardCrop', 'aiContext', 'aiContextDefault', 'intro', 'description', 'presetId', 'tags', 'region', 'note', 'frame',
+  'cardCrop', 'focus', 'aiContext', 'aiContextDefault', 'intro', 'description', 'presetId', 'tags', 'region', 'note', 'frame',
 ]
 
 function pickArtworkFields(data) {
@@ -157,7 +157,7 @@ export async function setNickname(studentUid, nickname) {
 
 /**
  * 지금 학생. 학생으로 로그인했으면 { uid, classCode, number, nickname, pinChanged }, 아니면 null
- * pinChanged === false 이면 아직 처음 비밀번호(1234) → 새 비밀번호부터 만들어야 함 (예전에 만든 학생은 값 없음)
+ * pinChanged === false 이면 아직 처음 비밀번호(1234) → 학생 홈에 PIN 바꾸기 안내 띠 (예전에 만든 학생은 값 없음)
  */
 export async function getCurrentStudent() {
   if (!isFirebaseConfigured) return null
@@ -167,15 +167,11 @@ export async function getCurrentStudent() {
   return { ...claims, nickname: data.nickname ?? '', pinChanged: data.pinChanged }
 }
 
-/** 학생 화면들의 공통 문지기: 로그인 안 했으면 첫 화면, 아직 1234면 새 비밀번호 만들기로. 통과하면 학생 정보 */
+/** 학생 화면들의 공통 문지기: 로그인 안 했으면 첫 화면. 통과하면 학생 정보 (1234여도 들어감, 결정사항 30) */
 export async function requireReadyStudent() {
   const student = await getCurrentStudent()
   if (!student) {
     location.replace('/')
-    return null
-  }
-  if (student.pinChanged === false) {
-    location.replace('/?pin=1')
     return null
   }
   return student

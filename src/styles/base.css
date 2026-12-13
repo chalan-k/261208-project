@@ -721,3 +721,34 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
   .pf-detail { grid-template-columns: 1fr; overflow-y: auto; }
   .pf-detail__img .marked__img { max-height: 50vh; }
 }
+
+/* ── 학생 [내 정보] 창 (src/components/myInfo.js) */
+.account__info { white-space: nowrap; }
+.myinfo { width: min(420px, calc(100vw - 32px)); }
+.myinfo [hidden] { display: none; }
+.myinfo__list { display: grid; gap: 6px; margin: 4px 0 14px; }
+.myinfo__list > div { display: flex; gap: 12px; }
+.myinfo__list dt { width: 3.5em; color: var(--muted); }
+.myinfo__list dd { margin: 0; font-weight: 700; }
+.myinfo__form { display: grid; gap: 10px; margin-top: 4px; }
+.myinfo__f { display: grid; gap: 4px; }
+.myinfo__f label { font-weight: 700; }
+.myinfo__pin { width: 8em; min-height: var(--tap); padding: 6px 10px; font-size: 22px; letter-spacing: 0.3em; border: 2px solid var(--ink); border-radius: var(--radius); }
+.myinfo__note { margin: 0; font-size: 14px; color: var(--muted); }
+.myinfo__done { margin: 10px 0 0; font-weight: 700; }
+
+/* ── 학생 홈 맨 위 얇은 안내 띠: PIN이 아직 1234 */
+.pin-band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+  padding: 8px 12px;
+  background: var(--plate);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+}
+.pin-band[hidden] { display: none; }
+.pin-band__text { flex: 1 1 280px; margin: 0; font-weight: 700; }
+.pin-band__btn { min-height: 40px; padding: 4px 14px; font-size: 15px; }
