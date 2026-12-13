@@ -209,6 +209,9 @@ async function startSession(artworkId, chooseMethod, { fresh = false } = {}) {
       firstEssay: '',
       finalEssay: '',
       addedSentences: [],
+      importedFromChat: 0, // ④에서 불러온 루미 대화 문장 수 (연구 기록)
+      importedFromMarks: 0, // ④에서 불러온 표시 메모 수
+      importedFirst: false, // ⑥에서 첫 감상을 불러왔는지
       revisions: [],
       favorite: false,
       timing: { startedAt: store.fromMillis(startedAt), lookingAt: store.stamp() },

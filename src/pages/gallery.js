@@ -14,7 +14,7 @@ import * as store from '../lib/store.js'
 import { esc } from '../lib/dom.js'
 import { galleryCardHtml, displayName } from '../components/galleryCard.js'
 import { bindMarkedImages } from '../components/markLayer.js'
-import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
+import { createDayToggle, emptyTodayHtml, moreButtonHtml } from '../components/dayToggle.js'
 import { displayTitle } from '../lib/artwork.js'
 
 const $ = (sel) => document.querySelector(sel)
@@ -205,14 +205,8 @@ function renderGrid() {
       })
   }
   const today = toggle.value === 'today'
-  // [전체]: 날짜가 바뀌는 곳마다 구분 줄 (기준 시각 recordAt = 감상을 마친 시각)
-  $('#grid').innerHTML = today
-    ? list.map(cardHtml).join('')
-    : withDayDividers(list, {
-        timeOf: (item) => item.recordAt ?? item.createdAt,
-        itemHtml: cardHtml,
-        dividerHtml: (label) => `<p class="day-divider g-divider">${esc(label)}</p>`,
-      }).html
+  // [오늘]·[전체] 모두 최신순(recordAt = 감상을 마친 시각)으로 빈칸 없이 이어서 (날짜는 카드 안에만)
+  $('#grid').innerHTML = list.map(cardHtml).join('')
   $('#grid-more').innerHTML = page.hasMore ? moreButtonHtml() : ''
   bindMarkedImages($('#grid'))
   const msg = $('#msg')

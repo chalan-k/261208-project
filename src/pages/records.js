@@ -20,7 +20,7 @@ import { sessionMarks } from '../lib/marks.js'
 import { bindMarkedImages } from '../components/markLayer.js'
 import { displayTitle } from '../lib/artwork.js'
 import { initTopbar } from '../components/topbar.js'
-import { createDayToggle, emptyTodayHtml, withDayDividers, moreButtonHtml } from '../components/dayToggle.js'
+import { createDayToggle, emptyTodayHtml, moreButtonHtml } from '../components/dayToggle.js'
 import { portfolioCardHtml, portfolioDetailHtml } from '../components/portfolio.js'
 import { confirmBox } from '../components/confirmBox.js'
 
@@ -105,14 +105,9 @@ function renderList() {
   let html
   if (!page.items.length) {
     html = today ? `<li class="records-msg pf-grid__msg">${emptyTodayHtml()}</li>` : '<li class="records-msg pf-grid__msg">아직 마친 감상이 없어요. 처음 화면에서 [새 감상 시작]을 눌러 보세요.</li>'
-  } else if (today) {
-    html = page.items.map(cardHtml).join('')
   } else {
-    html = withDayDividers(page.items, {
-      timeOf: (s) => s.recordAt ?? s.updatedAt,
-      itemHtml: cardHtml,
-      dividerHtml: (label) => `<li class="day-divider">${esc(label)}</li>`,
-    }).html
+    // [오늘]·[전체] 모두 최신순으로 빈칸 없이 이어서 (날짜는 카드 안에만)
+    html = page.items.map(cardHtml).join('')
   }
   $('#list').innerHTML = html
   $('#list-more').innerHTML = page.hasMore ? moreButtonHtml() : ''

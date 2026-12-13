@@ -65,7 +65,7 @@
 /* 카드 격자 */
 .g-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* 최신순으로 왼쪽→오른쪽 빈칸 없이 */
   gap: 16px;
 }
 .g-card {
@@ -213,7 +213,7 @@
   padding: 0;
   border: 0;
   border-radius: var(--radius-lg);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-card);
 }
 .revise::backdrop { background: rgba(30, 20, 15, 0.45); }
 .revise__form {
@@ -266,7 +266,7 @@
 }
 
 /* [전체] 보기의 날짜 구분 줄: 카드 칸 전체 폭 */
-.g-divider { grid-column: 1 / -1; margin: 4px 0 -4px; }
+.g-card__date { margin-left: auto; font-size: 13px; color: var(--muted); } /* 날짜는 카드 안에만 (격자에 날짜 구분 줄 없음) */
 
 /* 내 글 카드: 감상 고치기는 나의 갤러리에서 */
 .g-card__fix { font-size: 15px; color: var(--n-muted); text-decoration: underline; }

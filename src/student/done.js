@@ -3,21 +3,19 @@
 // - 갤러리 화면 자체는 다음 단계(gallery.html)에서 만듦
 import { esc, paragraphs } from '../lib/dom.js'
 import * as store from '../lib/store.js'
-import { addedPart } from './writeFinal.js'
 import { displayTitle } from '../lib/artwork.js'
 
 export function mount(ctx) {
   const { activity, session, artwork, cls, student } = ctx
-  const first = session.firstEssay ?? ''
-  const added = addedPart(first, session.finalEssay)
+  // 완성 감상 전체 (⑥에서 첫 감상을 불러와 고치고 더해 쓴 글)
+  const finalEssay = session.finalEssay || session.firstEssay || ''
 
   activity.innerHTML = `
     <h2 tabindex="-1">⑦ 감상문 완성!</h2>
     <p class="activity__lead">🎉 그림 속 근거를 찾아 쓴 나만의 감상문이에요.</p>
     <p class="art-title art-title--small">「${esc(displayTitle(artwork))}」 ${esc(artwork.artist)}</p>
     <article class="final-essay" aria-label="완성한 감상문">
-      <div class="final-essay__first">${paragraphs(first)}</div>
-      ${added ? `<div class="final-essay__added">${paragraphs(added)}</div>` : ''}
+      <div class="final-essay__first">${paragraphs(finalEssay)}</div>
     </article>
     <div class="gallery-box" aria-live="polite"></div>
     <div class="activity__actions">

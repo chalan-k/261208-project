@@ -52,8 +52,9 @@
   --radius: 4px;
   --radius-lg: 4px;
   --shadow: 0 1px 2px rgba(27, 27, 25, 0.12);              /* 작은 떠 있는 버튼 */
-  --shadow-card: 14px 14px 0 var(--shadow-color);           /* 카드·패널: 오른쪽 아래 딱딱한 그림자(흐림 없음) */
-  --shadow-card-hover: 14px 14px 0 var(--ink);
+  --shadow-card: 4px 4px 0 rgba(27, 27, 25, 0.08);          /* 카드·패널: 오른쪽 아래 작고 연한 그림자(흐림 없음) — 그림자는 모두 이 변수로 */
+  --shadow-card-hover: 4px 4px 0 rgba(27, 27, 25, 0.2);
+  --shadow-frame: 0 6px 12px -4px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.12); /* 액자 */
   --card-border: 2px solid var(--ink);
   --rule-strong: 2px solid var(--ink);                       /* 메뉴 줄 아래, 표 위, 큰 구역 사이 */
   --gap: 16px;
@@ -355,7 +356,7 @@ a { color: var(--ink); text-underline-offset: 3px; }
   background: var(--plate);
   border: 1.5px solid var(--ink);
   border-radius: var(--radius);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-card);
 }
 .confirm-box::backdrop { background: rgba(0, 0, 0, 0.45); }
 .confirm-box__q { margin: 0 0 8px; font-size: 20px; font-weight: 800; line-height: 1.45; }
@@ -603,13 +604,12 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
 /* ══ 나의 갤러리 카드·크게 보기 (src/components/portfolio.js) — 학생 나의 갤러리, 교사 학생 기록 보기 ══ */
 .pf-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* 최신순으로 왼쪽→오른쪽 빈칸 없이 */
   gap: 16px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.pf-grid > .day-divider { grid-column: 1 / -1; }
 .pf-card {
   position: relative;
   display: flex;
@@ -617,7 +617,7 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
   background: var(--n-paper);
   border: 1px solid var(--n-line-soft);
   border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .pf-card__open {
@@ -659,7 +659,7 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
 .pf-state--hidden { color: var(--n-note-ink); }
 .pf-card__actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr; /* 카드가 좁아도(200px) 버튼 글자가 잘리지 않게 위아래로 */
   gap: 6px;
   padding: 0 12px 12px;
 }
@@ -672,7 +672,7 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
   padding: 0;
   border: 0;
   border-radius: 12px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-card);
 }
 .pf-dialog::backdrop { background: rgba(0, 0, 0, 0.45); }
 .pf-dialog__close { position: absolute; top: 10px; right: 10px; z-index: 2; }

@@ -4,6 +4,7 @@ import { sizedImage } from '../lib/image.js'
 import { splitSentences } from '../lib/metrics.js'
 import { displayTitle } from '../lib/artwork.js'
 import { markedImageHtml } from './markLayer.js'
+import { seoulDayLabel, toMs } from '../lib/seoulDay.js'
 
 /** 반 설정(nameDisplay)에 따른 이름: 별명 / 번호 / 표시 안 함 */
 export function displayName(item, nameDisplay) {
@@ -52,6 +53,7 @@ export function galleryCardHtml(item, { artwork, name, showTitle, mine, pickable
           <span class="g-card__name">${esc(name)}${mine ? ' (나)' : ''}</span>
           ${item.revisedAt ? '<span class="badge">고쳐 씀</span>' : ''}
           ${item.hidden ? '<span class="badge badge--off">숨김</span>' : ''}
+          ${toMs(item.recordAt ?? item.createdAt) ? `<span class="g-card__date mono">${esc(seoulDayLabel(toMs(item.recordAt ?? item.createdAt)))}</span>` : ''}
         </p>
         ${showTitle && artwork ? `<p class="g-card__title">${title}</p>` : ''}
         <div class="g-card__essay" data-from="${esc(name)}">${sentencesHtml(item.finalEssay, pickable && !mine)}</div>

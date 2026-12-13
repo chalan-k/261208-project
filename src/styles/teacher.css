@@ -764,7 +764,7 @@ mark {
   background: var(--plate);
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-sm);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-card);
 }
 .bulk-bar__count { margin-right: 6px; color: var(--ink); }
 .bulk-bar__spacer { flex: 1; }
@@ -1075,7 +1075,7 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: var(--plate); background: va
   background: var(--plate);
   border: 1.5px solid var(--ink);
   border-radius: var(--radius-sm);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-card);
 }
 
 /* 비밀번호·상태 칸 */
@@ -1182,7 +1182,7 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: var(--plate); background: va
   padding: 14px 20px 12px;
   background: var(--n-paper);
   border-bottom: 1.5px solid var(--n-ink);
-  box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-card);
 }
 .aw-shelf__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .aw-shelf__title { margin: 0; font-size: 18px; font-weight: 800; color: var(--n-ink); white-space: nowrap; }
@@ -1378,7 +1378,7 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: var(--plate); background: va
   color: var(--n-ink);
   background: var(--n-paper);
   border-left: 1.5px solid var(--n-ink);
-  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-card);
 }
 .aw-drawer__head {
   display: flex;

@@ -33,7 +33,7 @@ export function exportHeader({ withNickname }) {
   return [
     '세션ID', '반코드', '학년수준', '번호', ...(withNickname ? ['별명'] : []), '날짜', '작품ID', '작품제목', '선택방식',
     '표시수', '표시메모', '확대횟수', '대화턴수', '대화전체(JSON)', '학생반응유형들',
-    '첫감상', '완성감상', '추가된문장',
+    '첫감상', '완성감상', '추가된문장', '불러온대화문장수', '불러온표시메모수', '첫감상불러옴',
     '첫감상_근거문장수', '완성_근거문장수', '첫감상_미술용어', '완성_미술용어',
     '고쳐쓰기횟수', '최종고친글',
     ...STEP_COLUMNS.map((c) => c[0]), '소요_소개글읽기(초)', '소요_전체(초)',
@@ -67,6 +67,7 @@ export function exportRow(s, { artworkTitle = '', nickname = '', withNickname = 
     noted.length, noted.map((m) => `${m.note.trim()}(${m.place})`).join(' | '), s.zoomCount ?? 0,
     (s.turnCount?.first ?? 0) + (s.turnCount?.connect ?? 0), chat, responseTypes.join('|'),
     s.firstEssay ?? '', s.status === 'done' ? (s.finalEssay ?? '') : '', (s.addedSentences ?? []).join(' | '),
+    s.importedFromChat ?? 0, s.importedFromMarks ?? 0, s.importedFirst ? 'Y' : '',
     m1?.evidenceSentences ?? '', m2?.evidenceSentences ?? '', (m1?.artTerms ?? []).join(', '), (m2?.artTerms ?? []).join(', '),
     revisions.length, revisions.at(-1)?.text ?? '',
     ...STEP_COLUMNS.map(([, a, b]) => seconds(t[a], t[b])),

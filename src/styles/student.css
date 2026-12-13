@@ -229,7 +229,7 @@
   background: var(--primary-soft);
   border: 2px solid var(--primary);
   border-radius: var(--radius);
-  box-shadow: 0 -4px 16px rgba(59, 47, 42, 0.12);
+  box-shadow: var(--shadow-card);
 }
 .confirm p { font-weight: 700; }
 
@@ -1071,3 +1071,24 @@
 .art-info h3 { margin: 0 0 8px; font-size: 17px; color: var(--n-ink-2); }
 .art-info .art-meta { font-size: 16px; }
 .recap .desc__lead p, .recap .qa__a { font-size: 17px; }
+
+/* ── ④ [루미와 나눈 이야기 불러오기], ⑥ [첫 감상 다시 불러오기] (src/student/importBox.js, writeFinal.js) */
+.import-row { display: flex; justify-content: flex-end; }
+.essay-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.import-box { width: min(560px, calc(100vw - 32px)); }
+.import-box__list { max-height: min(56vh, 460px); overflow-y: auto; margin: 4px 0 8px; }
+.import-box__list ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.import-box__group { margin: 10px 0 6px; font-weight: 800; }
+.import-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: var(--tap);
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+}
+.import-item input { flex: none; width: 22px; height: 22px; margin-top: 2px; accent-color: var(--ink); }
+.import-item__body { display: flex; flex-direction: column; gap: 2px; }
+.import-item__q { font-size: 13px; line-height: 1.4; color: var(--muted); } /* 루미 질문·표시 자리: 회색 작게 */
+.import-item__a { line-height: 1.5; }

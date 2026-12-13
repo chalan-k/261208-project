@@ -1,6 +1,9 @@
-// ⑥ 감상 더해 쓰기
-// - 첫 감상은 회색 바탕으로 고정(고칠 수 없음), 그 아래 흰 칸에 이어 쓰기 (결정사항 3)
-// - finalEssay = 첫 감상 + 줄바꿈 + 새로 쓴 부분
+// ⑥ 감상 더해 쓰기 (마무리)
+// - 글 칸이 비어 있으면 첫 감상을 미리 넣어 두고 "첫 감상을 불러왔어요. 이어서 더 써 보세요." (결정사항 27)
+//   커서는 글 맨 끝. 학생이 자유롭게 고치고 더해 씀 → finalEssay = 글 칸 전체
+// - [첫 감상 다시 불러오기]: 빈 칸이면 바로, 쓴 글이 있으면 묻고 맨 끝에 붙임(덮어쓰지 않음). importedFirst = true
+// - 첫 감상과 똑같이 두고(새 문장 없음) [감상문 완성]을 누르면 한 번 더 써 보기를 권함 (그래도 마칠 수 있음)
+// - 첫 감상(firstEssay)은 따로 그대로 저장되어 있음 (④에서 저장 뒤 고칠 수 없음)
 // - 완성할 때 첫 감상/완성 감상 지표와 추가된 문장을 계산해 저장
 // - (선택) 루미에게 물어보기: /api/lumi-chat phase "connect", 최대 connectTurns(기본 3)번
 import { esc, paragraphs } from '../lib/dom.js'
@@ -12,14 +15,8 @@ import { lumiStart } from '../lib/lumi.js'
 import { introFor } from './readIntro.js'
 import { descriptionHtml, bindDescription } from '../components/descriptionView.js'
 
-const MIN_ADDED = 5
-
-export const composeFinal = (first, added) => (added ? `${first}\n${added}` : first)
-
-/** 저장된 finalEssay에서 새로 쓴 부분만 꺼내기 */
-export function addedPart(first, finalEssay = '') {
-  return finalEssay.startsWith(first) ? finalEssay.slice(first.length).replace(/^\n/, '') : ''
-}
+const MIN_LENGTH = 5
+const IMPORTED_MSG = '첫 감상을 불러왔어요. 이어서 더 써 보세요.'
 
 export function mount(ctx) {
   const { activity, session, artwork } = ctx
@@ -38,12 +35,16 @@ export function mount(ctx) {
            </details>`
         : ''
     }
-    <section class="first-essay" aria-labelledby="first-essay-label">
-      <p class="first-essay__label" id="first-essay-label">🔒 내 첫 감상 (고칠 수 없어요)</p>
-      <div class="first-essay__text">${paragraphs(first)}</div>
-    </section>
-    <label for="added-essay" class="essay-label">이어서 쓰기</label>
-    <textarea id="added-essay" class="essay" placeholder="소개 글에서 알게 된 내용과, 그것을 확인할 수 있는 그림 속 부분을 이어서 써 보세요.">${esc(addedPart(first, session.finalEssay))}</textarea>
+    <details class="recap first-essay-recap">
+      <summary>🔒 내 첫 감상 보기 (처음 쓴 그대로 남아 있어요)</summary>
+      <div class="recap__body first-essay__text">${paragraphs(first)}</div>
+    </details>
+    <div class="essay-head">
+      <label for="final-essay" class="essay-label">나의 감상 글</label>
+      <button type="button" class="chip" data-reimport>📄 첫 감상 다시 불러오기</button>
+    </div>
+    <p class="notice" data-imported-msg aria-live="polite" hidden>${IMPORTED_MSG}</p>
+    <textarea id="final-essay" class="essay" placeholder="소개 글에서 알게 된 내용과, 그것을 확인할 수 있는 그림 속 부분을 더해 써 보세요.">${esc(session.finalEssay ?? '')}</textarea>
     <div class="activity__actions activity__actions--row">
       <span class="char-count" aria-live="polite"></span>
       <span class="row">
@@ -62,7 +63,8 @@ export function mount(ctx) {
       <div class="chat-box" data-ask-chat></div>
     </section>`
 
-  const essay = activity.querySelector('#added-essay')
+  const essay = activity.querySelector('#final-essay')
+  const importedMsg = activity.querySelector('[data-imported-msg]')
   const charCount = activity.querySelector('.char-count')
   const confirmHost = activity.querySelector('.confirm-host')
 
@@ -123,29 +125,79 @@ export function mount(ctx) {
   }
   updateAskButton()
 
-  const updateCount = () => (charCount.textContent = `더 쓴 글 ${essay.value.trim().length}자`)
+  const updateCount = () => {
+    const n = addedSentences(first, essay.value).length
+    charCount.textContent = `${essay.value.trim().length}자 · 새로 더한 문장 ${n}개`
+  }
+  const cursorToEnd = () => {
+    essay.setSelectionRange(essay.value.length, essay.value.length)
+    essay.scrollTop = essay.scrollHeight
+  }
 
   essay.addEventListener('input', () => {
-    ctx.save({ finalEssay: composeFinal(first, essay.value) })
+    ctx.save({ finalEssay: essay.value })
     updateCount()
   })
 
+  // 글 칸이 비어 있으면 첫 감상을 미리 넣어 둠 (커서는 맨 끝)
+  if (!essay.value.trim() && first.trim()) {
+    essay.value = first
+    importedMsg.hidden = false
+    ctx.save({ finalEssay: first, importedFirst: true })
+    cursorToEnd()
+  } else if (ctx.session.importedFirst && essay.value.startsWith(first)) {
+    importedMsg.hidden = false
+  }
+
+  async function reimportFirst() {
+    if (!first.trim()) return
+    if (essay.value.trim()) {
+      const ok = await askConfirm(confirmHost, { message: '지금 쓴 글 뒤에 첫 감상을 붙일까요?', yes: '붙일래요', no: '아니요' })
+      if (!ok) return
+      essay.value = `${essay.value.replace(/\s+$/, '')}\n${first}`
+    } else essay.value = first
+    importedMsg.hidden = false
+    ctx.save({ finalEssay: essay.value, importedFirst: true })
+    updateCount()
+    essay.focus()
+    cursorToEnd()
+  }
+
+  let nudged = false // "한 문장이라도 더 써 볼까요?"는 한 번만
   activity.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-reimport]')) return reimportFirst()
     if (!e.target.closest('[data-done]')) return
-    const added = essay.value.trim()
-    if (added.length < MIN_ADDED) {
-      ctx.notify('알게 된 내용을 한 문장 이상 더 써 볼까요?')
+    const text = essay.value.trim()
+    if (text.length < MIN_LENGTH) {
+      ctx.notify('감상을 조금 더 써 볼까요?')
       essay.focus()
       return
     }
-    const ok = await askConfirm(confirmHost, {
-      message: '감상문을 완성할까요? 완성하면 고칠 수 없어요.',
-      yes: '완성할래요',
-      no: '더 쓸래요',
-    })
+    let ok
+    if (!nudged && addedSentences(first, text).length === 0) {
+      // 첫 감상과 똑같이 두고 아무것도 더하지 않음 → 한 번 권하기 (그래도 마칠 수 있음)
+      nudged = true
+      const more = await askConfirm(confirmHost, {
+        message: '한 문장이라도 더 써 볼까요? 소개 글에서 알게 된 것이나 새로 든 생각을 더해 보세요.',
+        yes: '더 써 볼래요',
+        no: '이대로 마칠래요',
+      })
+      if (more) {
+        essay.focus()
+        cursorToEnd()
+        return
+      }
+      ok = true
+    } else {
+      ok = await askConfirm(confirmHost, {
+        message: '감상문을 완성할까요? 완성하면 고칠 수 없어요.',
+        yes: '완성할래요',
+        no: '더 쓸래요',
+      })
+    }
     if (!ok) return
 
-    const finalEssay = composeFinal(first, added)
+    const finalEssay = text
     const marks = sessionMarks(ctx.session)
     ctx.advance('done', {
       finalEssay,

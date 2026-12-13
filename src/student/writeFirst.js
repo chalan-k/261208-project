@@ -2,9 +2,12 @@
 // - 작품 정보(제목·작가·소개 글)는 이 단계까지 절대 보이지 않음
 // - 도움말 3개 접기·펴기, 문장 틀 버튼(3~4학년 기본 켜짐)은 커서 위치에 넣기
 // - "첫 감상 저장" 뒤에는 고칠 수 없음
+// - [💬 루미와 나눈 이야기 불러오기]: 내가 쓴 말·표시 메모를 골라 커서 자리(없으면 맨 끝)에 넣기 (importBox.js)
+//   불러온 수는 importedFromChat·importedFromMarks에 더함
 import { esc, insertAtCursor } from '../lib/dom.js'
 import { askConfirm } from '../components/confirm.js'
 import { renderChatItems } from './chat.js'
+import { openImportBox } from './importBox.js'
 
 const MIN_LENGTH = 10
 
@@ -44,6 +47,10 @@ export function mount(ctx) {
       </div>
     </div>
 
+    <div class="import-row">
+      <button type="button" class="chip" data-import>💬 루미와 나눈 이야기 불러오기</button>
+    </div>
+
     <label for="first-essay" class="visually-hidden">첫 감상</label>
     <textarea id="first-essay" class="essay" placeholder="그림에서 본 것, 그렇게 생각한 까닭, 느낌을 써 보세요.">${esc(session.firstEssay ?? '')}</textarea>
 
@@ -60,6 +67,27 @@ export function mount(ctx) {
   const confirmHost = activity.querySelector('.confirm-host')
 
   const updateCount = () => (charCount.textContent = `${essay.value.trim().length}자`)
+
+  // 학생이 글 칸에 커서를 둔 적이 있는지 (없으면 불러온 말은 맨 끝에)
+  let cursorSet = false
+  for (const type of ['focus', 'click', 'keyup', 'select']) essay.addEventListener(type, () => (cursorSet = true))
+
+  async function importFromChat() {
+    // 창을 열기 전 커서 자리를 기억 (창이 닫히며 포커스가 돌아올 때 브라우저가 커서를 옮길 수 있음)
+    const end = essay.value.length
+    if (document.activeElement === essay) cursorSet = true
+    const [start, stop] = cursorSet ? [essay.selectionStart ?? end, essay.selectionEnd ?? end] : [end, end]
+    const picked = await openImportBox(ctx.session)
+    if (!picked) return
+    essay.setSelectionRange(start, stop)
+    const after = essay.value.slice(stop)
+    insertAtCursor(essay, picked.text + (after && !/^\s/.test(after) ? ' ' : '')) // 커서 자리에 넣고 input → 저장
+    // 연구 기록: 불러온 문장 수 (대화 / 표시 메모)
+    ctx.save({
+      importedFromChat: (ctx.session.importedFromChat ?? 0) + picked.chatCount,
+      importedFromMarks: (ctx.session.importedFromMarks ?? 0) + picked.markCount,
+    })
+  }
 
   essay.addEventListener('input', () => {
     ctx.save({ firstEssay: essay.value })
@@ -81,6 +109,7 @@ export function mount(ctx) {
       framesToggle.setAttribute('aria-pressed', String(on))
       return
     }
+    if (e.target.closest('[data-import]')) return importFromChat()
     const frame = e.target.closest('[data-frame]')
     if (frame) return insertAtCursor(essay, frame.dataset.frame)
 
