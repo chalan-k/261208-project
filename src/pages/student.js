@@ -348,6 +348,7 @@ el.switchArt.addEventListener('click', async () => {
 function showView(view) {
   const home = view === 'home'
   el.shell.classList.toggle('is-home', home)
+  document.body.classList.toggle('museum-bg', home) // 미술관 액자 배경은 홈(학생 메뉴)에만 (theme.css .museum-bg)
   el.home.hidden = !home
   el.stepper.hidden = home
   el.workspace.hidden = home
