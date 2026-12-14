@@ -114,6 +114,7 @@ export async function initTopbar({ who, onLogo, beforeLogout } = {}) {
     if (current?.role !== 'student') return
     const { openMyInfo: open } = await import('./myInfo.js')
     await open(current, opts)
+    render() // 별명을 바꿨으면 "3번 새 별명"
   }
 
   account?.addEventListener('click', async (e) => {
@@ -136,6 +137,13 @@ export async function initTopbar({ who, onLogo, beforeLogout } = {}) {
       console.error(err)
     }
     await logoutAndLeave()
+  })
+
+  // [내 정보]에서 별명을 바꾸면 바로 "3번 새 별명"
+  window.addEventListener('nickname-changed', (e) => {
+    if (current?.role !== 'student') return
+    current.nickname = e.detail
+    render()
   })
 
   render()

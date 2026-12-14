@@ -464,6 +464,10 @@ async function init() {
   state.student = student
   initTopbar({ who: { role: 'student', ...student } }) // 로고 → 홈, "3번 별명 | 끝내기"
   $('#pf-title').textContent = `${student.nickname || `${student.number}번`}의 갤러리`
+  window.addEventListener('nickname-changed', (e) => {
+    student.nickname = e.detail
+    $('#pf-title').textContent = `${e.detail}의 갤러리`
+  })
   const [sessions, gallery] = await Promise.all([store.listMySessions(student.uid), store.listMyGallery(student.uid).catch(() => new Map())])
   state.sessions = sessions
   state.gallery = gallery

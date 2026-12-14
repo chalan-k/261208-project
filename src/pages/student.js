@@ -505,6 +505,12 @@ function initPinBand(student, barReady) {
     el.home.querySelector('h1')?.focus()
   })
   window.addEventListener('pin-changed', () => (band.hidden = true))
+  // [내 정보]에서 별명을 바꾸면 홈 인사도 새 별명으로
+  window.addEventListener('nickname-changed', (e) => {
+    ctx.student.nickname = e.detail
+    const nick = el.home.querySelector('[data-nick]')
+    if (nick) nick.textContent = e.detail
+  })
 }
 
 // 로고·[처음 화면]: 감상 활동 중이면 쓰던 글을 먼저 저장하고 확인 상자 → 홈

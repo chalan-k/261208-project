@@ -10,6 +10,7 @@ import { isFirebaseConfigured } from '../lib/firebase.js'
 import { signInWithGoogle, signInStudent, signOutUser, authErrorMessage } from '../lib/auth.js'
 import { callApi } from '../lib/api.js'
 import { setNickname, getClass } from '../lib/store.js'
+import { cleanName, nicknameProblem } from '../lib/nickname.js'
 import { clearLocalDrafts } from '../lib/autosave.js'
 import { whoAmI, goHomeOf } from '../components/topbar.js'
 
@@ -231,22 +232,27 @@ function afterPin() {
 $('#nick-form').addEventListener('submit', async (e) => {
   e.preventDefault()
   const input = $('#nickname')
-  const nickname = input.value.trim()
+  const nickname = cleanName(input.value)
   const error = $('#nick-error')
-  if (nickname.length < 2 || nickname.length > 8) {
-    setError(error, '별명은 2~8자로 써 주세요.')
+  const problem = nicknameProblem(nickname)
+  if (problem) {
+    setError(error, problem)
     input.focus()
     return
   }
   const btn = e.submitter
   if (btn) btn.disabled = true
   try {
-    await setNickname(entry.uid, nickname)
+    // 서버가 같은 반 중복·쓸 수 없는 낱말을 검사 (netlify/functions/student-profile.mjs)
+    await setNickname(nickname)
     location.href = '/student.html'
   } catch (err) {
     console.error(err)
-    setError(error, '인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
+    // 선생님이 별명을 정해 주는 반이면(별명 바꾸기 막기) 그냥 들어감
+    if (err.status === 403 && /선생님이 별명/.test(err.message)) return (location.href = '/student.html')
+    setError(error, err.status ? err.message : '인터넷이 잠깐 끊겼어요. 다시 눌러 볼까요?')
     if (btn) btn.disabled = false
+    input.focus()
   }
 })
 
@@ -258,8 +264,9 @@ async function showResume() {
   // 그 사이 학생이 입장 단계를 시작했으면 방해하지 않음
   if (!$('#view-entry').hidden) return
   let text
+  let cls = null
   if (who.role === 'student') {
-    const cls = await getClass(who.classCode).catch(() => null)
+    cls = await getClass(who.classCode).catch(() => null)
     const className = cls?.name ? cls.name : `${who.classCode}반`
     text = `${className} ${who.number}번${who.nickname ? `(${who.nickname})` : ''}으로 들어와 있어요.`
   } else {
@@ -274,7 +281,7 @@ async function showResume() {
     if (who.role === 'teacher') return goHomeOf(who)
     // 학생: 별명이 없으면 별명부터
     entry.uid = who.uid
-    entry.needsNickname = !who.nickname
+    entry.needsNickname = !who.nickname && cls?.nicknameLocked !== true // 선생님이 정해 주는 반이면 건너뜀
     afterPin()
   }
   const switchBtn = $('#resume-switch')

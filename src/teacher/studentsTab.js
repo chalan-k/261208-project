@@ -1,21 +1,31 @@
 // [학생] 탭: 학생 목록과 관리 (기능명세 5-3)
 // - 학생 번호는 [반 설정] > 새 반 만들기에서 정함 (반과 학생이 한 번에 만들어짐)
-// - 표 맨 아래 [+ 학생 추가]: 번호 칸(비어 있는 다음 번호) — "26", "26-28", "30, 32"처럼 (src/lib/numberList.js) → 서버 createStudents { numbers }
-//   추가된 줄은 1초 동안 올리브색으로 깜빡임
-// - 줄마다 [빼기](전학 등): 확인 상자("이 학생의 감상 n개도 지워져요") → 서버 removeStudent (감상·갤러리 글·로그인 계정까지)
+// - 표 열: [체크칸] | 번호 | 선생님 메모 이름 | 별명 | 비밀번호(PIN 상태) | 마지막 입장 | 상태 | 관리
+// - 메모 이름·별명 칸을 누르면 그 자리에서 고침: Enter·칸 밖 클릭 = 저장, Esc = 취소, 저장되면 ✓ 1초
+//   · 메모 이름(선택, 10자): 교사 화면에만. classes/{반}/private/roster { 학생uid: 이름 } (학생·갤러리·OpenAI로 보내지 않음)
+//   · 별명(1~10자): 서버 teacher setNickname (같은 반 중복·금칙어·Moderation, 갤러리 글 별명도 바뀜, nicknameHistory 기록)
+// - [메모 이름 한꺼번에 넣기]: "번호 이름" 여러 줄 (src/teacher/rosterBulkDialog.js)
+// - 표 맨 아래 줄 [+ 학생 추가] [− 학생 빼기]
+//   · [+ 학생 추가]: 번호 칸(비어 있는 다음 번호) — "26", "26-28", "30, 32"처럼 (src/lib/numberList.js) → 서버 createStudents { numbers }
+//     추가된 줄은 1초 동안 올리브색으로 깜빡임
+//   · [− 학생 빼기](전학 등) → 빼기 모드: 체크칸으로 고르고(머리줄 = 전체), 아래 줄 "n명 선택 [선택한 학생 빼기] [취소]"
+//     그동안 칸 고치기·학생 추가·줄 버튼·표 위 버튼은 막음. Esc·[취소] = 체크를 모두 풀고 원래 표로
+//     [선택한 학생 빼기] → 확인 창(src/teacher/removeStudentsDialog.js) → 서버 removeStudents (감상·갤러리 글·로그인 계정·메모 이름까지)
 // - [로그인 카드 인쇄]: 아직 1234인 학생의 카드
 // 처음 비밀번호는 모두 1234 → 그대로 들어올 수 있고, 학생이 [내 정보]에서 바꿈. 비밀번호 칸 "1234 (아직 안 바꿈) / 학생이 바꿈" (students.pinChanged)
 // 관리 작업은 서버 /api/teacher action "bulk" { classCode, numbers, op } (한 명이면 번호 하나)
-// - 줄마다: 상태 칸 오른쪽에 [1234로 되돌리기] [잠김 풀기] [들어오기 막기 / 막기 풀기] [빼기]
+// - 줄마다: 상태 칸 오른쪽에 [1234로 되돌리기] [잠김 풀기] [들어오기 막기 / 막기 풀기]
 // - 표 위에 늘: [전체 잠김 풀기] [전체 비밀번호 1234로 되돌리기] + 잠김·막힘 차이 안내
-// - 체크박스로 고르면 도구 막대 "○명 선택됨 …"
+// - 체크박스로 고르면 도구 막대 "○명 선택됨 …" (빼기 모드에서는 같은 체크칸으로 뺄 학생을 고름)
 // 잠김 = 학생이 비밀번호를 5번 틀려 5분 동안 저절로 막힘 (students.locked + lockedUntil, 서버만 씀)
 // 막힘 = 선생님이 일부러 막아 둠 (students.active = false)
 import { esc } from '../lib/dom.js'
 import { callApi } from '../lib/api.js'
-import { listStudents, countStudentSessions } from '../lib/store.js'
+import { listStudents, getRoster, setRosterLabels } from '../lib/store.js'
 import { parseNumberList, spans, MAX_NUMBER } from '../lib/numberList.js'
-import { confirmBox as confirmDialog } from '../components/confirmBox.js'
+import { cleanName, nicknameProblem, labelProblem, NICK_MAX, LABEL_MAX } from '../lib/nickname.js'
+import { openRemoveStudentsDialog } from './removeStudentsDialog.js'
+import { openRosterBulkDialog } from './rosterBulkDialog.js'
 
 export const PRINT_KEY = 'gcn:printCards'
 const LONG_PRESS_MS = 500
@@ -127,7 +137,10 @@ export async function render(panel, ctx) {
     <section class="section">
       <div class="st-head">
         <h3>학생 목록 <span class="sub" data-count></span></h3>
-        <button type="button" class="nbtn nbtn--small" data-print hidden>로그인 카드 인쇄</button>
+        <div class="st-head__btns">
+          <button type="button" class="nbtn nbtn--small" data-roster-bulk hidden>메모 이름 한꺼번에 넣기</button>
+          <button type="button" class="nbtn nbtn--small" data-print hidden>로그인 카드 인쇄</button>
+        </div>
       </div>
       <p class="help">처음 비밀번호는 모두 <b>1234</b>예요. 학생은 들어와서 [내 정보]에서 바꿀 수 있어요. 아직 1234인 동안은 반 코드와 번호를 아는 친구가 대신 들어갈 수 있으니 바꾸도록 안내해 주세요.</p>
       <p class="form-error" data-error role="alert" hidden></p>
@@ -139,6 +152,7 @@ export async function render(panel, ctx) {
       <div class="bulk-bar" data-bulk hidden></div>
       <div class="table-wrap" data-list><p class="placeholder-text">불러오는 중이에요…</p></div>
       <div class="st-add" data-add-row></div>
+      <p class="visually-hidden" data-remove-live aria-live="polite"></p>
     </section>
 
     <div class="st-tip" data-tip-box role="tooltip" hidden></div>
@@ -166,8 +180,10 @@ export async function render(panel, ctx) {
   }
 
   let students = []
+  let roster = {} // 선생님 메모 이름 { uid: 이름 }
   const selected = new Set() // 고른 번호
   let busy = false
+  let removeMode = false // [− 학생 빼기]를 누른 동안
 
   // ── 확인 상자 (화면 안): 누른 버튼에 따라 true/false
   function ask({ question, result = '', ok }) {
@@ -210,6 +226,12 @@ export async function render(panel, ctx) {
 
   // ── 표 위: 전체 버튼(늘) + 고른 학생이 있으면 도구 막대
   function renderBars() {
+    if (removeMode) {
+      allBar.hidden = true
+      bulkBar.hidden = true
+      renderAddRow()
+      return
+    }
     allBar.hidden = !students.length
     allBar.querySelectorAll('button').forEach((b) => (b.disabled = busy))
     bulkBar.hidden = !selected.size
@@ -244,21 +266,36 @@ export async function render(panel, ctx) {
   function rowButtons(s) {
     const locked = isLocked(s)
     const blockOp = s.active === false ? 'enable' : 'disable'
+    const off = removeMode ? ' disabled' : ''
     const btn = (op, extra = '') =>
       `<button type="button" class="st-btn" data-row-op="${op}" data-num="${s.number}" data-tip="${esc(OPS[op].tip)}"
-               aria-label="${s.number}번 ${OPS[op].label}"${extra}>${OPS[op].label}</button>`
+               aria-label="${s.number}번 ${OPS[op].label}"${extra}${off}>${OPS[op].label}</button>`
     return `<div class="st-actions">
       ${btn('resetPin')}
       ${btn('unlock', locked ? '' : ' aria-disabled="true"')}
       ${btn(blockOp)}
-      <button type="button" class="st-btn st-btn--remove" data-remove="${s.number}" aria-label="${s.number}번 학생 빼기"
-              data-tip="전학 간 학생처럼 반에서 빼요. 이 학생의 감상 기록과 로그인 계정도 지워져요.">빼기</button>
     </div>`
+  }
+
+  // 메모 이름·별명 칸 (누르면 그 자리에서 고침)
+  function editCell(s, kind) {
+    const value = kind === 'label' ? roster[s.uid] ?? '' : s.nickname ?? ''
+    const what = kind === 'label' ? '선생님 메모 이름' : '별명'
+    const empty = kind === 'label' ? '—' : '아직 없음'
+    return `<button type="button" class="st-cell" data-edit="${kind}" data-uid="${esc(s.uid)}" aria-label="${s.number}번 ${what}: ${esc(value || '없음')} (눌러서 고치기)"${removeMode ? ' disabled' : ''}>${
+      value ? esc(value) : `<span class="muted">${empty}</span>`
+    }</button><span class="st-saved" aria-hidden="true" hidden>✓</span>`
   }
 
   async function loadList() {
     try {
-      students = await listStudents(cls.classCode)
+      ;[students, roster] = await Promise.all([
+        listStudents(cls.classCode),
+        getRoster(cls.classCode).catch((err) => {
+          console.error('메모 이름을 읽지 못함 (Firestore 보안 규칙을 게시했는지 확인)', err)
+          return {}
+        }),
+      ])
     } catch (err) {
       console.error(err)
       listBox.innerHTML = `<p class="form-error">학생 목록을 불러오지 못했어요. ${
@@ -270,7 +307,16 @@ export async function render(panel, ctx) {
     }
     for (const n of [...selected]) if (!students.some((s) => s.number === n)) selected.delete(n)
     panel.querySelector('[data-count]').textContent = `(${students.length}명)`
+    if (!students.length && removeMode) removeMode = false
+    renderTable()
+  }
+
+  function renderTable() {
     printBtn.hidden = !students.some((s) => s.pinChanged !== true)
+    rosterBtn.hidden = !students.length
+    printBtn.disabled = removeMode
+    rosterBtn.disabled = removeMode
+    panel.querySelector('.section').classList.toggle('is-removing', removeMode)
     renderAddRow()
     if (!students.length) {
       listBox.innerHTML = '<p class="placeholder-text">아직 학생이 없어요. 아래 [+ 학생 추가]로 번호를 넣어 주세요.</p>'
@@ -281,7 +327,7 @@ export async function render(panel, ctx) {
       <table class="table students-table">
         <thead><tr>
           <th scope="col" class="pick-cell"><label class="pick"><input type="checkbox" data-pick-all /><span class="visually-hidden">전체 선택</span></label></th>
-          <th scope="col">번호</th><th scope="col">별명</th><th scope="col" class="st-time">마지막 입장</th><th scope="col">비밀번호</th><th scope="col">상태</th>
+          <th scope="col">번호</th><th scope="col">선생님 메모 이름</th><th scope="col">별명</th><th scope="col">비밀번호</th><th scope="col" class="st-time">마지막 입장</th><th scope="col">상태</th>
           <th scope="col">관리</th>
         </tr></thead>
         <tbody>
@@ -290,9 +336,10 @@ export async function render(panel, ctx) {
               (s) => `<tr data-row="${s.number}" class="${s.active === false ? 'is-disabled' : ''}${isLocked(s) ? ' is-locked' : ''}${justAdded.has(s.number) ? ' is-new' : ''}">
                 <td class="pick-cell"><label class="pick"><input type="checkbox" data-pick="${s.number}" /><span class="visually-hidden">${s.number}번 선택</span></label></td>
                 <td class="num-cell">${s.number}</td>
-                <td>${s.nickname ? esc(s.nickname) : '<span class="muted">아직 없음</span>'}</td>
-                <td class="st-time">${formatTime(s.lastLoginAt)}</td>
+                <td class="st-edit-cell">${editCell(s, 'label')}</td>
+                <td class="st-edit-cell">${editCell(s, 'nick')}</td>
                 <td>${pinText(s)}</td>
+                <td class="st-time">${formatTime(s.lastLoginAt)}</td>
                 <td class="st-status-cell">${statusText(s)}</td>
                 <td class="st-actions-cell">${rowButtons(s)}</td>
               </tr>`,
@@ -413,7 +460,6 @@ export async function render(panel, ctx) {
           { question: a.ask(students.length), result: a.result ?? OPS[op].result, ok: a.ok },
         )
       }
-      if (btn.dataset.remove) return removeStudent(Number(btn.dataset.remove), btn)
       if (btn.dataset.op) return runOp(btn.dataset.op, [...selected].sort((x, y) => x - y))
       if (btn.hasAttribute('data-clear')) {
         selected.clear()
@@ -436,6 +482,107 @@ export async function render(panel, ctx) {
     syncChecks()
   })
 
+  // ══ 메모 이름·별명 칸 고치기 ══
+  let editing = null // { td, kind, uid, input, saving }
+  listBox.addEventListener('click', (e) => {
+    const cell = e.target.closest('[data-edit]')
+    if (!cell || removeMode || busy || cell.disabled) return
+    startEdit(cell)
+  })
+
+  function startEdit(cell) {
+    if (editing) finishEdit(false)
+    const td = cell.closest('td')
+    const kind = cell.dataset.edit
+    const uid = cell.dataset.uid
+    const s = students.find((x) => x.uid === uid)
+    if (!s) return
+    const value = kind === 'label' ? roster[uid] ?? '' : s.nickname ?? ''
+    const what = kind === 'label' ? '선생님 메모 이름' : '별명'
+    td.innerHTML = `<input type="text" class="st-edit" maxlength="${kind === 'label' ? LABEL_MAX : NICK_MAX}" autocomplete="off" spellcheck="false"
+      aria-label="${s.number}번 ${what}" value="${esc(value)}" /><span class="st-edit__msg" role="alert"></span>`
+    const input = td.querySelector('input')
+    editing = { td, kind, uid, s, input, saving: false, before: value }
+    input.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') {
+        ev.preventDefault()
+        commitEdit()
+      } else if (ev.key === 'Escape') {
+        ev.preventDefault()
+        ev.stopPropagation()
+        finishEdit(false, true)
+      }
+    })
+    input.addEventListener('blur', () => setTimeout(() => editing?.input === input && !editing.saving && commitEdit(), 0))
+    input.focus()
+    input.select()
+  }
+
+  /** 칸을 원래 모양으로 (saved면 ✓ 1초) */
+  function finishEdit(saved, refocus = false) {
+    if (!editing) return
+    const { td, kind, s } = editing
+    editing = null
+    td.innerHTML = editCell(s, kind)
+    if (saved) {
+      const mark = td.querySelector('.st-saved')
+      mark.hidden = false
+      setTimeout(() => (mark.hidden = true), 1000)
+    }
+    if (refocus) td.querySelector('[data-edit]')?.focus()
+  }
+
+  async function commitEdit() {
+    if (!editing || editing.saving) return
+    const ed = editing
+    const value = cleanName(ed.input.value)
+    const msg = ed.td.querySelector('.st-edit__msg')
+    if (value === ed.before) return finishEdit(false)
+    // 별명은 비울 수 없음(1~10자) → 빈칸이면 취소
+    if (ed.kind === 'nick' && !value) return finishEdit(false)
+    const problem = ed.kind === 'label' ? labelProblem(value) : nicknameProblem(value)
+    if (problem) {
+      msg.textContent = problem
+      return ed.input.focus()
+    }
+    ed.saving = true
+    ed.input.disabled = true
+    msg.textContent = ''
+    try {
+      if (ed.kind === 'label') {
+        await setRosterLabels(cls.classCode, { [ed.uid]: value })
+        if (value) roster[ed.uid] = value
+        else delete roster[ed.uid]
+      } else {
+        const res = await callApi('teacher', { action: 'setNickname', classCode: cls.classCode, number: ed.s.number, nickname: value })
+        ed.s.nickname = res.nickname
+      }
+      if (editing === ed) finishEdit(true, true)
+    } catch (err) {
+      console.error(err)
+      ed.saving = false
+      ed.input.disabled = false
+      if (editing !== ed) return
+      msg.textContent = err.status
+        ? err.message
+        : err?.code === 'permission-denied'
+          ? '저장하지 못했어요. Firestore 보안 규칙(docs/firestore.rules)을 게시했는지 확인해 주세요.'
+          : '저장하지 못했어요. 다시 해 볼까요?'
+      ed.input.focus()
+    }
+  }
+
+  // ══ [메모 이름 한꺼번에 넣기] ══
+  const rosterBtn = panel.querySelector('[data-roster-bulk]')
+  rosterBtn.addEventListener('click', async () => {
+    if (removeMode) return
+    const next = await openRosterBulkDialog(cls, students, roster)
+    if (!next) return
+    roster = next
+    renderTable()
+    ctx.notify('메모 이름을 넣었어요.')
+  })
+
   // ══ [+ 학생 추가]: 표 맨 아래 얇은 줄 → 번호 칸 ══
   const addRow = panel.querySelector('[data-add-row]')
   const printBtn = panel.querySelector('[data-print]')
@@ -452,8 +599,29 @@ export async function render(panel, ctx) {
   }
 
   function renderAddRow() {
+    if (removeMode) {
+      const n = selected.size
+      const had = addRow.querySelector('[data-remove-ok]')
+      if (had) {
+        // 체크할 때마다 막대를 다시 그리지 않음 (포커스 유지)
+        addRow.querySelector('[data-remove-count]').textContent = `${n}명 선택`
+        had.disabled = !n || busy
+      } else {
+        addRow.innerHTML = `
+          <div class="st-remove-bar">
+            <span class="st-remove-bar__count"><b data-remove-count>${n}명 선택</b><span class="st-remove-bar__hint">뺄 학생을 체크해 주세요</span></span>
+            <button type="button" class="nbtn st-remove-bar__ok" data-remove-ok${!n || busy ? ' disabled' : ''}>선택한 학생 빼기</button>
+            <button type="button" class="nbtn" data-remove-cancel>취소</button>
+          </div>`
+      }
+      return
+    }
     if (!addOpen) {
-      addRow.innerHTML = `<button type="button" class="st-add__open" data-add-open>+ 학생 추가</button>`
+      addRow.innerHTML = `
+        <div class="st-foot">
+          <button type="button" class="st-add__open" data-add-open>+ 학생 추가</button>
+          <button type="button" class="st-remove__open" data-remove-open${students.length ? '' : ' disabled'}>− 학생 빼기</button>
+        </div>`
       return
     }
     addRow.innerHTML = `
@@ -488,6 +656,9 @@ export async function render(panel, ctx) {
   }
 
   addRow.addEventListener('click', (e) => {
+    if (e.target.closest('[data-remove-open]')) return enterRemoveMode()
+    if (e.target.closest('[data-remove-cancel]')) return leaveRemoveMode(true)
+    if (e.target.closest('[data-remove-ok]')) return removeChosen()
     if (e.target.closest('[data-add-open]')) {
       addOpen = true
       return renderAddRow()
@@ -500,7 +671,7 @@ export async function render(panel, ctx) {
   })
   addRow.addEventListener('input', checkAdd)
   addRow.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && addOpen) addRow.querySelector('[data-add-cancel]')?.click()
+    if (e.key === 'Escape' && addOpen && !removeMode) addRow.querySelector('[data-add-cancel]')?.click()
   })
   addRow.addEventListener('submit', async (e) => {
     e.preventDefault()
@@ -533,36 +704,55 @@ export async function render(panel, ctx) {
     }
   })
 
-  // ══ [빼기]: 학생 한 명을 반에서 (감상·갤러리 글·로그인 계정까지) ══
-  async function removeStudent(n, btn) {
-    const s = students.find((x) => x.number === n)
-    if (!s || busy) return
-    let count = null
-    try {
-      count = await countStudentSessions(cls.classCode, s.uid)
-    } catch (err) {
-      console.error(err)
-    }
-    const ok = await confirmDialog({
-      title: `${n}번 학생을 반에서 뺄까요?`,
-      message: `이 학생의 감상 ${count ?? '기록'}${count == null ? '' : '개'}도 지워져요. 로그인 계정도 함께 지워지고, 되돌릴 수 없어요.`,
-      ok: '빼기',
-      cancel: '취소',
-    })
-    if (!ok) return
+  // ══ [− 학생 빼기]: 빼기 모드 ══
+  function enterRemoveMode() {
+    if (busy || !students.length) return
+    if (editing) finishEdit(false)
+    hideTip()
+    addOpen = false
+    removeMode = true
+    selected.clear()
+    renderTable()
+    panel.querySelector('[data-remove-live]').textContent = '빼기 모드: 뺄 학생을 체크해 주세요. Esc를 누르면 취소돼요.'
+    listBox.querySelector('[data-pick-all]')?.focus()
+  }
+
+  function leaveRemoveMode(refocus = false) {
+    if (!removeMode) return
+    removeMode = false
+    selected.clear()
+    renderTable()
+    panel.querySelector('[data-remove-live]').textContent = ''
+    if (refocus) addRow.querySelector('[data-remove-open]')?.focus()
+  }
+
+  // Esc = 취소 (확인 창이 열려 있을 때는 창이 먼저 닫힘)
+  const onKey = (e) => {
+    if (!panel.isConnected) return document.removeEventListener('keydown', onKey)
+    if (e.key === 'Escape' && removeMode && !busy && !document.querySelector('dialog[open]')) leaveRemoveMode(true)
+  }
+  document.addEventListener('keydown', onKey)
+
+  async function removeChosen() {
+    const chosen = students.filter((s) => selected.has(s.number))
+    if (!chosen.length || busy) return
+    const res = await openRemoveStudentsDialog(cls, chosen)
+    if (!res) return
     busy = true
-    btn.disabled = true
     try {
-      const res = await callApi('teacher', { action: 'removeStudent', classCode: cls.classCode, number: n })
-      selected.delete(n)
-      ctx.notify(`${n}번 학생을 뺐어요. (감상 ${res.deleted.sessions}개, 갤러리 글 ${res.deleted.gallery}개도 지움)`)
-    } catch (err) {
-      console.error(err)
-      showError(err.message)
+      ctx.notify(`${res.removed}명을 뺐어요. (감상 ${res.sessions}개, 갤러리 글 ${res.gallery}개도 지움)`)
+      // "내 반" 학생 수 (다음에 [반 설정]을 열 때도 실제 수를 다시 셈)
+      cls.studentCount = res.studentCount
+      const listed = ctx.classes?.find((c) => c.classCode === cls.classCode)
+      if (listed) listed.studentCount = res.studentCount
+      removeMode = false
+      selected.clear()
+      panel.querySelector('[data-remove-live]').textContent = ''
     } finally {
       busy = false
-      await loadList()
     }
+    await loadList()
+    addRow.querySelector('[data-remove-open]')?.focus()
   }
 
   // ══ [로그인 카드 인쇄]: 아직 처음 비밀번호(1234)인 학생 ══

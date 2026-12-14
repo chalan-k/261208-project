@@ -93,21 +93,27 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── 선생님 메모 이름 (classes/{반}/private/roster = { 학생uid: "이름" }): 그 반 교사만. 학생·갤러리에는 보이지 않음
+    match /classes/{classCode}/private/{docId} {
+      allow read, write: if ownsClass(classCode);
+    }
+
+    // ── 별명 기록: 서버 함수만 씀, 그 반 교사만 읽음
+    match /nicknameHistory/{id} {
+      allow read: if ownsClass(resource.data.classCode);
+      allow write: if false;
+    }
+
     // ── 학생 기본 정보: 서버 함수가 만듦
     //    pinChanged(처음 비밀번호 1234를 바꿨는지), locked·lockedUntil(잠김 표시)은 서버 함수만 씀
-    //    → 아래 학생·교사 규칙의 changedOnly 목록에 넣지 않음 (학생·교사가 직접 바꾸면 거절)
+    //    별명(nickname)도 서버 함수만 씀 (/api/student-profile, /api/teacher setNickname: 1~10자·같은 반 중복·금칙어·하루 3번 검사)
+    //    → 아래 교사 규칙의 changedOnly 목록에 넣지 않음 (학생·교사가 직접 바꾸면 거절)
     match /students/{studentUid} {
       allow read: if (isStudent() && request.auth.uid == studentUid)
         || ownsClass(resource.data.classCode);
-      // 학생: 자기 별명만 (2~8자)
-      allow update: if isStudent() && request.auth.uid == studentUid
-        && changedOnly(['nickname'])
-        && request.resource.data.nickname is string
-        && request.resource.data.nickname.size() >= 2
-        && request.resource.data.nickname.size() <= 8;
-      // 교사: 사용 중지, 별명 고치기
+      // 교사: 사용 중지
       allow update: if ownsClass(resource.data.classCode)
-        && changedOnly(['active', 'nickname']);
+        && changedOnly(['active']);
       allow create, delete: if false;
     }
 

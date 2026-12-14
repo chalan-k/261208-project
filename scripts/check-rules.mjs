@@ -132,13 +132,26 @@ try {
   await expect('교사: 비밀번호 상태(pinChanged) 직접 바꾸기', false, () => updateDoc(doc(t, 'students', S_UID), { pinChanged: true }))
   await expect('다른 교사: 남의 반 학생 목록', false, () => getDocs(query(collection(other.db, 'students'), where('classCode', '==', CODE))))
   await expect('교사: studentSecrets 읽기', false, () => getDoc(doc(t, 'studentSecrets', S_UID)))
+  await expect('교사: 별명을 브라우저에서 직접 바꾸기 (서버 함수 teacher setNickname만)', false, () => updateDoc(doc(t, 'students', S_UID), { nickname: '직접' }))
+  // 선생님 메모 이름 (classes/{반}/private/roster)
+  await expect('교사: 메모 이름 저장 (setRosterLabels)', true, async () => {
+    await setDoc(doc(t, 'classes', CODE, 'private', 'roster'), { [S_UID]: '메모' }, { merge: true })
+    track(`classes/${CODE}/private/roster`)
+  })
+  await expect('교사: 메모 이름 읽기 (getRoster)', true, () => getDoc(doc(t, 'classes', CODE, 'private', 'roster')))
+  await expect('다른 교사: 남의 반 메모 이름 읽기', false, () => getDoc(doc(other.db, 'classes', CODE, 'private', 'roster')))
+  await expect('다른 교사: 남의 반 메모 이름 쓰기', false, () => setDoc(doc(other.db, 'classes', CODE, 'private', 'roster'), { x: 'y' }, { merge: true }))
+  await expect('교사: 별명 기록 쿼리 (nicknameHistory)', true, () => getDocs(query(collection(t, 'nicknameHistory'), where('classCode', '==', CODE))))
+  await expect('교사: 별명 기록 직접 쓰기', false, () => addDoc(collection(t, 'nicknameHistory'), { classCode: CODE }))
 
   // ── 학생 (서버 함수 student-login이 만드는 토큰과 같은 클레임)
   const student = await clientAs('student', await adminAuth.createCustomToken(S_UID, { role: 'student', classCode: CODE, number: 1 }))
   const s = student.db
   await expect('학생: 내 학생 문서 읽기 (getCurrentStudent)', true, () => getDoc(doc(s, 'students', S_UID)))
-  await expect('학생: 별명 정하기 (setNickname)', true, () => updateDoc(doc(s, 'students', S_UID), { nickname: '규칙점검' }))
-  await expect('학생: 별명 1자', false, () => updateDoc(doc(s, 'students', S_UID), { nickname: '가' }))
+  await expect('학생: 별명을 Firestore에 직접 쓰기 (서버 함수 student-profile만)', false, () => updateDoc(doc(s, 'students', S_UID), { nickname: '규칙점검' }))
+  await adminDb.doc(`students/${S_UID}`).update({ nickname: '규칙점검' }) // 서버 함수가 하는 일
+  await expect('학생: 선생님 메모 이름 읽기', false, () => getDoc(doc(s, 'classes', CODE, 'private', 'roster')))
+  await expect('학생: 별명 기록 읽기', false, () => getDocs(query(collection(s, 'nicknameHistory'), where('classCode', '==', CODE))))
   await expect('학생: 비밀번호 상태(pinChanged) 직접 바꾸기', false, () => updateDoc(doc(s, 'students', S_UID), { pinChanged: true }))
   await expect('학생: 잠김 표시(locked) 직접 바꾸기', false, () => updateDoc(doc(s, 'students', S_UID), { locked: true, nickname: '규칙점검2' }))
   await expect('학생: 내 반 읽기 (getClass)', true, () => getDoc(doc(s, 'classes', CODE)))

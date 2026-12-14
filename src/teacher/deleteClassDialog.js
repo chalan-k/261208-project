@@ -13,11 +13,15 @@ import { seoulDayKey, toMs } from '../lib/seoulDay.js'
 
 const STATUS_TEXT = { done: '마침', dropped: '그만둠' }
 
-/** 감상 기록 CSV (그만둔 감상은 빼고, 번호 → 날짜 순) */
-async function downloadClassCsv(cls) {
+/**
+ * 감상 기록 CSV (그만둔 감상은 빼고, 번호 → 날짜 순). [학생] 탭 [− 학생 빼기] 확인 창도 씀
+ * @param opts.uids 이 학생들의 감상만 (없으면 반 전체)
+ */
+export async function downloadClassCsv(cls, { uids = null } = {}) {
   const [students, sessions] = await Promise.all([listStudents(cls.classCode), listClassSessions(cls.classCode)])
   const nick = new Map(students.map((s) => [s.uid, s.nickname ?? '']))
-  const list = sessions.filter((s) => s.status !== 'dropped')
+  const only = uids ? new Set(uids) : null
+  const list = sessions.filter((s) => s.status !== 'dropped' && (!only || only.has(s.studentUid)))
   const artworks = new Map((await listArtworksByIds([...new Set(list.map((s) => s.artworkId).filter(Boolean))])).map((a) => [a.id, a]))
   const when = (s) => toMs(s.recordAt ?? s.timing?.doneAt ?? s.updatedAt)
   list.sort((a, b) => (a.number ?? 0) - (b.number ?? 0) || when(a) - when(b))
@@ -31,7 +35,8 @@ async function downloadClassCsv(cls) {
     when(s) ? seoulDayKey(when(s)) : '',
   ])
   const header = ['번호', '별명', '작품', '첫 감상', '마무리 감상', '상태', '날짜']
-  downloadCsv(`감상기록_${cls.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${cls.classCode}.csv`, toCsv(header, rows))
+  const who = only ? '_선택한학생' : ''
+  downloadCsv(`감상기록_${cls.name.replace(/[\\/:*?"<>|\s]+/g, '_')}_${cls.classCode}${who}.csv`, toCsv(header, rows))
   return rows.length
 }
 

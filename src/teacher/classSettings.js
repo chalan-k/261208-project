@@ -1,5 +1,6 @@
 // [반 설정] 왼쪽 칸: 지금 고른 반의 설정 (기능명세 5-2)
-// ① 작품 고르기 화면(카드만 / 카드+전체 목록) ② 우리 반 갤러리(스위치, 켜면 올리기 방식·이름 표시) ③ 루미 대화 횟수
+// ① 작품 고르기 화면(카드만 / 카드+전체 목록) ② 우리 반 갤러리(스위치, 켜면 올리기 방식·이름 표시)
+// ②-1 별명: [별명 바꾸기 막기] 스위치 (classes.nicknameLocked — 켜면 학생은 별명을 못 바꾸고 선생님이 [학생] 표에서 정해 줌) ③ 루미 대화 횟수
 // ④ 아래쪽 저장 막대 (바꾸면 "저장하지 않은 변경이 있어요" → [되돌리기] [설정 저장])
 // 상자마다 굵은 제목 + 회색 한 줄 설명, 긴 설명은 (?)를 누르면 펼쳐짐
 // 학생에게 보여 줄 작품은 [작품] 탭에서 (여기서는 다루지 않음)
@@ -70,6 +71,16 @@ export async function renderClassSettings(host, ctx) {
             ${seg('nameDisplay', 'none', gallery.nameDisplay === 'none', '표시 안 함')}
           </div>
         </div>
+      </fieldset>
+
+      <fieldset class="cs-card">
+        <legend class="cs-card__title">별명</legend>
+        ${desc('학생은 [내 정보]에서 별명을 하루 3번까지 바꿀 수 있어요.', '막으면 학생 화면에는 "선생님이 별명을 정해 줘요"만 보이고, 처음 들어올 때 별명 정하기도 건너뛰어요. 별명은 [학생] 탭의 학생 표에서 칸을 눌러 정해 주세요.')}
+        <label class="switch">
+          <input type="checkbox" role="switch" name="nicknameLocked" ${cls.nicknameLocked === true ? 'checked' : ''}>
+          <span class="switch__track" aria-hidden="true"></span>
+          <span class="switch__label">별명 바꾸기 막기</span>
+        </label>
       </fieldset>
 
       <fieldset class="cs-card">
@@ -152,6 +163,7 @@ export async function renderClassSettings(host, ctx) {
           nameDisplay: ['nickname', 'number', 'none'].includes(f.nameDisplay.value) ? f.nameDisplay.value : 'nickname',
         },
         lumi: { ...lumi, minTurns, maxTurns },
+        nicknameLocked: f.nicknameLocked.checked,
       })
     } catch (err) {
       console.error(err)

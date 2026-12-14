@@ -4,9 +4,13 @@
 //   action: "createStudents" { classCode, numbers: [1, 2, 3, 51] } → 그 번호의 학생 만들기 (PIN 1234)
 //        [반 설정] 새 반 만들기(반과 함께), [학생] 탭 [+ 학생 추가]가 부름. 번호는 1~99
 //        번호가 겹치거나 이미 있는 번호가 있으면 하나도 만들지 않고 400 ("12번은 이미 있어요")
-//   action: "removeStudent"  { classCode, number }         → 학생 한 명 빼기 (전학 등): 그 학생의 감상 세션·갤러리 글 → 학생 문서·PIN 해시 → 로그인 계정
+//   action: "removeStudents" { classId, uids: ["LUMI4B_05", …] } → 고른 학생 빼기 (전학 등, [학생] 탭 [− 학생 빼기])
+//        학생마다 감상 세션(표시·대화·고친 글 포함)·갤러리 글·별명 기록 → 학생 문서·PIN 해시 → 로그인 계정 → roster의 선생님 메모 이름
+//        다른 반 학생 uid는 건너뜀. 응답: { removed, sessions, gallery, numbers, studentCount }
+//   action: "setNickname"    { classCode, number, nickname } → 선생님이 별명 정하기·고치기 ([학생] 표 별명 칸)
+//        1~10자, 같은 반 중복, 금칙어 + Moderation (netlify/lib/nickname.mjs). 하루 횟수 제한 없음. nicknameHistory에 by: "teacher"
 //   action: "deleteClass"    { classId, confirmName }      → 반 영구 삭제 (반 이름을 그대로 넣어야 함, 주인 교사만)
-//        지우는 순서: 감상 세션(표시·대화·고친 글은 세션 문서 안의 칸) → 갤러리 글 → 학생 문서·PIN 해시 → 학생 로그인 계정(Auth) → 반 문서
+//        지우는 순서: 감상 세션(표시·대화·고친 글은 세션 문서 안의 칸) → 갤러리 글 → 별명 기록 → 학생 문서·PIN 해시 → 학생 로그인 계정(Auth) → 선생님 메모 이름(roster) → 반 문서
 //        Firestore는 500개씩 batch. 시작할 때 반 문서에 deleting: true → 중간에 실패해도 다시 부르면 이어서 지움(그동안 학생 로그인 막힘)
 //        응답: { ok: true, deleted: { students, sessions, gallery } }. 작품 라이브러리(artworks)는 그대로. 반 코드는 지운 뒤 다른 반이 다시 쓸 수 있음
 //   action: "resetPin"       { classCode, number }         → 비밀번호를 1234로 되돌리기
@@ -29,6 +33,10 @@
 import { timingSafeEqual } from 'node:crypto';
 import { db, adminAuth, FieldValue, handler, HttpError, requireUser, requireTeacher } from '../lib/admin.mjs';
 import { studentUid, secretFor, DEFAULT_PIN, CLASS_CODE_RE, isStudentNumber, MAX_NUMBER } from '../lib/pin.mjs';
+import { cleanNickname, checkNickname, saveNickname } from '../lib/nickname.mjs';
+
+/** 선생님 메모 이름 문서 (교사만 읽고 씀, 학생·갤러리·OpenAI로 보내지 않음) */
+const rosterRef = (classCode) => db.doc(`classes/${classCode}/private/roster`);
 
 // 처음 비밀번호는 모든 학생이 1234 (학생이 처음 들어올 때 새로 만듦)
 function newPin() {
@@ -110,6 +118,40 @@ async function deleteWhere(collectionName, field, value, extraRefs = () => []) {
   }
 }
 
+/** 고른 학생 빼기: 반 삭제와 같은 순서를 학생마다 (deleteWhere를 그대로 씀) */
+async function removeStudents(classCode, classSnap, list) {
+  if (!Array.isArray(list) || !list.length) throw new HttpError(400, '뺄 학생을 골라 주세요.');
+  const uids = [...new Set(list.map(String))];
+  if (uids.length > MAX_NUMBER) throw new HttpError(400, `한 번에 ${MAX_NUMBER}명까지 뺄 수 있어요.`);
+  const snaps = await db.getAll(...uids.map((uid) => db.doc(`students/${uid}`)));
+  // 이 반 학생만 (다른 반 uid는 건너뜀)
+  const mine = snaps.filter((s) => s.exists && s.get('classCode') === classCode);
+  let sessions = 0;
+  let gallery = 0;
+  for (const s of mine) {
+    sessions += await deleteWhere('sessions', 'studentUid', s.id);
+    gallery += await deleteWhere('gallery', 'studentUid', s.id);
+    await deleteWhere('nicknameHistory', 'studentUid', s.id);
+  }
+  const batch = db.batch(); // 최대 99명 × 2건
+  for (const s of mine) {
+    batch.delete(s.ref);
+    batch.delete(db.doc(`studentSecrets/${s.id}`));
+  }
+  await batch.commit();
+  if (mine.length) {
+    const result = await adminAuth.deleteUsers(mine.map((s) => s.id));
+    const real = result.errors.filter((e) => e.error?.code !== 'auth/user-not-found');
+    if (real.length) console.error('학생 로그인 계정 지우기 실패', real.map((e) => e.error?.message));
+    const roster = await rosterRef(classCode).get();
+    const labels = mine.filter((s) => roster.get(s.id) !== undefined);
+    if (labels.length) await roster.ref.update(Object.fromEntries(labels.map((s) => [s.id, FieldValue.delete()])));
+  }
+  const studentCount = await syncStudentCount(classSnap, classCode);
+  const numbers = mine.map((s) => s.get('number')).sort((a, b) => a - b);
+  return { removed: mine.length, sessions, gallery, numbers, studentCount };
+}
+
 async function deleteClass(teacherUid, classCode, classSnap, confirmName) {
   const name = String(classSnap.get('name') ?? '');
   if (String(confirmName ?? '') !== name) throw new HttpError(400, `반 이름 '${name}'을 그대로 넣어 주세요.`);
@@ -124,6 +166,8 @@ async function deleteClass(teacherUid, classCode, classSnap, confirmName) {
   const sessions = await deleteWhere('sessions', 'classCode', classCode);
   // 2) 갤러리 글
   const gallery = await deleteWhere('gallery', 'classCode', classCode);
+  // 2-1) 별명 기록
+  await deleteWhere('nicknameHistory', 'classCode', classCode);
   // 3) 학생 문서 + PIN 해시
   const students = await deleteWhere('students', 'classCode', classCode, (d) => [db.doc(`studentSecrets/${d.id}`)]);
   // 4) 학생 로그인 계정 (맞춤 토큰으로 들어온 적이 있으면 Auth 사용자가 있음. 없는 uid는 그냥 넘어감)
@@ -135,7 +179,8 @@ async function deleteClass(teacherUid, classCode, classSnap, confirmName) {
       throw new HttpError(500, '학생 로그인 계정을 다 지우지 못했어요. [반 삭제]를 다시 누르면 이어서 지워요.');
     }
   }
-  // 5) 마지막에 반 문서
+  // 5) 선생님 메모 이름, 마지막에 반 문서
+  await rosterRef(classCode).delete();
   await classSnap.ref.delete();
   return { students, sessions, gallery };
 }
@@ -168,6 +213,10 @@ export default handler(async (req, body) => {
     // 학생 uid 목록을 다시 모으므로, 이어서 지울 때(deleting: true)는 이미 지운 학생 계정은 빠짐 → 남은 것만 지움
     const deleted = await deleteClass(teacher.uid, classCode, classSnap, body.confirmName);
     return { ok: true, deleted };
+  }
+
+  if (action === 'removeStudents') {
+    return { ok: true, ...(await removeStudents(classCode, classSnap, body.uids)) };
   }
 
   if (action === 'createStudents') {
@@ -223,19 +272,12 @@ export default handler(async (req, body) => {
   const studentSnap = await db.doc(`students/${uid}`).get();
   if (!studentSnap.exists) throw new HttpError(404, '그 번호의 학생이 없어요.');
 
-  if (action === 'removeStudent') {
-    // 반 삭제(deleteClass)와 같은 순서를 학생 한 명에게: 감상 세션(표시·대화·고친 글 포함) → 갤러리 글 → 학생 문서·PIN 해시 → 로그인 계정
-    const sessions = await deleteWhere('sessions', 'studentUid', uid);
-    const gallery = await deleteWhere('gallery', 'studentUid', uid);
-    const batch = db.batch();
-    batch.delete(studentSnap.ref);
-    batch.delete(db.doc(`studentSecrets/${uid}`));
-    await batch.commit();
-    await adminAuth.deleteUser(uid).catch((e) => {
-      if (e?.code !== 'auth/user-not-found') throw e;
-    });
-    const studentCount = await syncStudentCount(classSnap, classCode);
-    return { ok: true, number, deleted: { sessions, gallery }, studentCount };
+  if (action === 'setNickname') {
+    const nick = cleanNickname(body.nickname);
+    if (nick === String(studentSnap.get('nickname') ?? '')) return { ok: true, nickname: nick, same: true };
+    await checkNickname(classCode, uid, nick);
+    await saveNickname(studentSnap, nick, 'teacher');
+    return { ok: true, nickname: nick };
   }
 
   if (action === 'resetPin' || action === 'unlock') {

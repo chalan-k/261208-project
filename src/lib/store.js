@@ -17,6 +17,7 @@ import { normalizeArtworkShow, showArtworkIds } from './showArtworks.js'
 import { getDb, isFirebaseConfigured } from './firebase.js'
 import { waitForUser, getStudentClaims } from './auth.js'
 import { sessionMarks } from './marks.js'
+import { callApi } from './api.js'
 
 const db = () => getDb()
 const ms = (ts) => ts?.toMillis?.() ?? (typeof ts === 'number' ? ts : 0)
@@ -82,20 +83,34 @@ export async function countStudents(classCode) {
   return (await getCountFromServer(query(collection(db(), 'students'), where('classCode', '==', classCode)))).data().count
 }
 
-/** 학생 한 명의 감상 수 ([학생] 탭 [빼기] 확인 상자) */
-export async function countStudentSessions(classCode, studentUid) {
-  const q = query(collection(db(), 'sessions'), where('classCode', '==', classCode), where('studentUid', '==', studentUid))
-  return (await getCountFromServer(q)).data().count
+/** 학생 한 명의 감상 수·갤러리 글 수 ([학생] 탭 [− 학생 빼기] 확인 창) */
+export async function countStudentData(classCode, studentUid) {
+  const count = async (name) =>
+    (await getCountFromServer(query(collection(db(), name), where('classCode', '==', classCode), where('studentUid', '==', studentUid)))).data().count
+  const [sessions, gallery] = await Promise.all([count('sessions'), count('gallery')])
+  return { sessions, gallery }
+}
+
+/** 교사: 선생님 메모 이름 { 학생uid: "이름" } (classes/{반}/private/roster, 교사만 읽고 씀. 학생·갤러리·OpenAI로 보내지 않음) */
+export async function getRoster(classCode) {
+  return (await getDoc(doc(db(), 'classes', classCode, 'private', 'roster'))).data() ?? {}
+}
+
+/** 교사: 메모 이름 저장. labels = { 학생uid: "이름" } — 빈 글자면 그 학생 메모 이름을 지움 */
+export async function setRosterLabels(classCode, labels) {
+  const data = Object.fromEntries(Object.entries(labels).map(([uid, name]) => [uid, name ? name : deleteField()]))
+  await setDoc(doc(db(), 'classes', classCode, 'private', 'roster'), data, { merge: true })
 }
 
 /** 반 설정 저장 (작품 보여 주기 방식, 고르기 방식, 갤러리, 루미 대화 횟수). 예전 필드 artworkIds는 artworkShow로 옮기고 지움 */
-/** 반 설정 저장 ([반 설정] 탭: 작품 고르기 화면·갤러리·루미). 넘긴 값만 바꿈 */
-export async function updateClassSettings(classCode, { artworkShow, chooseMode, gallery, lumi }) {
+/** 반 설정 저장 ([반 설정] 탭: 작품 고르기 화면·갤러리·별명·루미). 넘긴 값만 바꿈 */
+export async function updateClassSettings(classCode, { artworkShow, chooseMode, gallery, lumi, nicknameLocked }) {
   const data = { updatedAt: serverTimestamp() }
   if (artworkShow !== undefined) Object.assign(data, showFields(artworkShow))
   if (chooseMode !== undefined) data.chooseMode = chooseMode
   if (gallery !== undefined) data.gallery = gallery
   if (lumi !== undefined) data.lumi = lumi
+  if (nicknameLocked !== undefined) data.nicknameLocked = nicknameLocked
   await updateDoc(doc(db(), 'classes', classCode), data)
 }
 
@@ -177,9 +192,12 @@ export async function deleteArtwork(artworkId) {
 
 // ══ 학생 ══
 
-/** 학생: 별명 정하기 (2~8자, 보안 규칙도 같은 검사) */
-export async function setNickname(studentUid, nickname) {
-  await updateDoc(doc(db(), 'students', studentUid), { nickname })
+/**
+ * 학생: 별명 정하기·바꾸기 (서버 /api/student-profile: 1~10자, 같은 반 중복, 금칙어·Moderation, 하루 3번)
+ * @returns { nickname, left } left = 오늘 더 바꿀 수 있는 횟수
+ */
+export async function setNickname(nickname) {
+  return callApi('student-profile', { action: 'setNickname', nickname })
 }
 
 /**

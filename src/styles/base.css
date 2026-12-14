@@ -59,6 +59,7 @@
   --zone-bg: #e9e6df;   /* 벽색보다 한 단계 진한 따뜻한 회색 */
   --zone-line: #b9b4a8;
   --danger: #9b3b2a;    /* 흐린 벽돌색: 지우기 버튼에만 */
+  --danger-soft: #f4e9e6; /* 빼기 모드에서 고른 줄 바탕 */
   --card-border: 2px solid var(--ink);
   --rule-strong: 2px solid var(--ink);                       /* 메뉴 줄 아래, 표 위, 큰 구역 사이 */
   --gap: 16px;
@@ -740,6 +741,14 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
 .myinfo__pin { width: 8em; min-height: var(--tap); padding: 6px 10px; font-size: 22px; letter-spacing: 0.3em; border: 2px solid var(--ink); border-radius: var(--radius); }
 .myinfo__note { margin: 0; font-size: 14px; color: var(--muted); }
 .myinfo__done { margin: 10px 0 0; font-weight: 700; }
+/* 내 별명: ○○ [바꾸기] (글자 버튼) / 선생님이 정해 주는 반이면 회색 안내 */
+.myinfo__nick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.myinfo__change { min-height: 32px; padding: 2px 4px; font: inherit; font-weight: 700; color: var(--accent); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.myinfo__change:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.myinfo__locked { font-size: 14px; font-weight: 400; color: var(--muted); }
+.myinfo__text { width: 100%; min-height: var(--tap); padding: 6px 10px; font-size: 20px; border: 2px solid var(--ink); border-radius: var(--radius); }
+#myinfo-nick { margin-bottom: 14px; }
+#myinfo-nick + .myinfo__done { margin: 0 0 14px; }
 
 /* ── 학생 홈 맨 위 얇은 안내 띠: PIN이 아직 1234 */
 .pin-band {

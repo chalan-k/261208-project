@@ -1,6 +1,7 @@
 // netlify/functions/student-login.mjs
 // 학생 입장: 반 코드 + 번호 + PIN 4자리 → Firebase 맞춤 토큰 발급
 // 응답: { token, needsNickname } — 처음 비밀번호 1234로도 바로 들어감 (PIN 바꾸기는 학생 화면 [내 정보]에서 골라서)
+//   needsNickname: 별명이 없고, 반 설정 [별명 바꾸기 막기](nicknameLocked)가 꺼져 있을 때만 true (켜져 있으면 선생님이 정해 줌)
 // 브라우저: const { token } = await post('/api/student-login', { classCode, number, pin });
 //           await signInWithCustomToken(auth, token);
 // 보관한 반(archived)·지우는 중인 반(deleting)은 403 "이 반은 지금 쓰지 않아요. 선생님께 물어보세요." (번호 목록·로그인 모두)
@@ -26,6 +27,7 @@ const CLOSED_MSG = '이 반은 지금 쓰지 않아요. 선생님께 물어보�
 async function requireOpenClass(classCode) {
   const c = await db.doc(`classes/${classCode}`).get();
   if (c.exists && (c.get('archived') === true || c.get('deleting') === true)) throw new HttpError(403, CLOSED_MSG);
+  return c;
 }
 
 export default handler(async (req, body) => {
@@ -46,7 +48,7 @@ export default handler(async (req, body) => {
     throw new HttpError(400, FAIL_MSG);
   }
 
-  await requireOpenClass(classCode);
+  const classSnap = await requireOpenClass(classCode);
   const uid = studentUid(classCode, number);
   const studentRef = db.doc(`students/${uid}`);
   const secretRef = db.doc(`studentSecrets/${uid}`);
@@ -83,7 +85,7 @@ export default handler(async (req, body) => {
 
   // 토큰 안의 값은 보안 규칙에서 request.auth.token.role / classCode / number 로 쓰임
   const token = await adminAuth.createCustomToken(uid, { role: 'student', classCode, number });
-  return { token, needsNickname: !result.nickname };
+  return { token, needsNickname: !result.nickname && classSnap.get('nicknameLocked') !== true };
 });
 
 export const config = { path: '/api/student-login' };
