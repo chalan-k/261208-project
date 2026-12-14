@@ -24,20 +24,17 @@
 #go-home[hidden] { display: none; }
 
 /* ══ 홈 ══ */
-.app-shell.is-home { grid-template-rows: auto minmax(0, 1fr); }
-/* 위 메뉴 줄을 뺀 나머지 높이에서 인사말 + 입장권 4장이 한 덩어리로 가운데.
-   낮은 화면에서는 margin-block: auto라 위가 잘리지 않고 위부터 차례로 보이며 스크롤 */
+/* 인사말 + 입장권 4장: 헤더 바로 아래에서 시작(가로는 가운데). 페이지 틀은 theme.css body.t-student .app-shell.is-home */
 .home-view {
-  min-height: 0;
-  overflow: auto;
+  flex: 1;
   display: flex;
   flex-direction: column;
+  justify-content: flex-start;
   align-items: center;
-  padding: 16px 24px 30px;
+  padding: 44px 24px 30px;
 }
 .home-view__center {
   width: 100%;
-  margin-block: auto;
   display: flex;
   flex-direction: column;
   align-items: center;

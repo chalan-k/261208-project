@@ -206,6 +206,15 @@ body.t-student .app-shell {
     var(--wall);
 }
 body.t-student .app-shell--simple { min-height: 100vh; height: auto; }
+/* 학생 메뉴(홈): 페이지 = min-height 100vh 세로 flex, 가운데 내용(.home-view) flex: 1
+   → 내용이 짧아도 바닥 띠가 화면 맨 아래에, 내용이 길면 내용 다음에 (홈 안에서 따로 스크롤하지 않음) */
+body.t-student .app-shell.is-home {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 
 /* 작품 카드·갤러리 카드 아래 글: 미술관 이름표 (흰 작은 상자, 제목 굵게 1줄, 화가·연도 회색 1줄) */
 .pf-card__body,
@@ -344,8 +353,8 @@ body.t-teacher .panel.tab-panel {
 .records-section + .records-section,
 .section + .section { margin-top: 8px; }
 
-/* ══ 미술관 액자 배경: 로그인(index.html 학생 입장·선생님 로그인)·학생 메뉴(홈)에만 (public/bg/gallery-wall.svg) ══
-   - 가장 바깥 칸(body)에 .museum-bg (학생 홈은 src/pages/student.js showView가 홈일 때만 붙임). 다른 화면은 --wall 단색 그대로
+/* ══ 미술관 액자 배경: 로그인 화면(index.html 학생 입장·선생님 로그인)에만 (public/bg/gallery-wall.svg) ══
+   - 가장 바깥 칸(body)에 .museum-bg. 학생 메뉴(홈)를 포함한 다른 화면은 --wall 단색 + 38번 바닥 띠
    - CSS 배경으로만 넣음(화면 읽기 프로그램이 읽지 않음)
    - 배경 진하기: --museum-veil(0~1)만큼 --wall 색 막을 덮음 (예: 0.3이면 더 연하게) */
 :root { --museum-veil: 0; }
@@ -356,11 +365,6 @@ body.t-teacher .panel.tab-panel {
   background: var(--wall) url("/bg/gallery-wall.svg") center center / contain no-repeat fixed;
   min-height: 100vh;
 }
-/* 학생 메뉴 전용: 가운데가 빈, 양옆에만 액자가 있는 그림(public/bg/gallery-edge.svg) + 아주 옅게(막 .5)
-   → 인사말·입장권 뒤로 액자가 겹치지 않음. 로그인 화면은 gallery-wall.svg·막 0 그대로 (student.js showView가 홈일 때 붙임) */
-.museum-bg.museum-bg--edge { background-image: url("/bg/gallery-edge.svg"); --museum-veil: .5; }
-/* 위 메뉴 줄(64px)이 있는 학생 메뉴: 그림을 메뉴 줄 높이의 절반만큼 내려, 메뉴 줄 아래 남은 칸의 가운데에 */
-body.museum-bg:has(.topbar) { background-position: center calc(50% + 32px); }
 .museum-bg::before {
   content: '';
   position: fixed;
@@ -370,17 +374,14 @@ body.museum-bg:has(.topbar) { background-position: center calc(50% + 32px); }
   opacity: var(--museum-veil);
   pointer-events: none;
 }
-/* 액자 배경 화면에서는 38번 걸레받이·나무 바닥 띠와 위에서 비추는 조명을 숨김 (액자만 보이게) */
+/* 액자 배경 화면(로그인)에서는 38번 걸레받이·나무 바닥 띠와 위에서 비추는 조명을 숨김 (액자만 보이게) */
 body.museum-bg .app-shell {
   padding-bottom: 0;
   background: transparent;
 }
-body.museum-bg main,
-body.museum-bg .home-view {
+body.museum-bg main {
   background-image: none;
 }
-/* 학생 메뉴의 위 메뉴 줄은 흰 바탕 */
-.museum-bg .topbar { background: var(--plate); }
 /* 카드는 거의 불투명한 흰 바탕 (테두리·그림자는 그대로). 학생 메뉴 입장권은 student.css .ticket */
 .museum-bg .entry__box { background-color: rgba(255, 255, 255, 0.97); }
 /* 카드 밖 제목·안내 글: 글 뒤에 옅은 벽색 띠 */
@@ -391,20 +392,13 @@ body.museum-bg .home-view {
   padding: 4px 12px;
   background: rgba(244, 243, 239, 0.85);
 }
-/* 학생 메뉴 인사말(루미 + 제목 + 한 줄): 배경이 옅어서 뒤 바탕 띠 없음(투명) */
-.museum-bg .home-view__hello {
-  padding: 8px 22px 8px 12px;
-  background: transparent;
-}
 .museum-bg .home__title,
 .museum-bg .home__lead,
 .museum-bg .resume__who { margin-inline: auto; }
-.museum-bg .home-view__hello p { margin-top: 2px; }
 .museum-bg .entry__top .btn--ghost { background: rgba(244, 243, 239, 0.85); }
 /* 크롬북 세로·작은 화면: fixed 배경이 끊기지 않게 scroll (위치는 가운데 그대로) */
 @media (max-width: 700px), (orientation: portrait) {
-  .museum-bg,
-  body.museum-bg:has(.topbar) {
+  .museum-bg {
     background-attachment: scroll;
     background-position: center center;
   }
