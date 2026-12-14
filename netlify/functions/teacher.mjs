@@ -5,6 +5,10 @@
 //        예: [{ start: 1, count: 10 }, { start: 51, count: 10 }] → 1~10, 51~60번. 번호는 1~99
 //        묶음끼리 겹치거나 이미 있는 번호가 있으면 하나도 만들지 않고 400 ("12번은 이미 있어요")
 //        이미 만든 반에도 더 추가할 수 있음(기존 학생은 그대로)
+//   action: "deleteClass"    { classId, confirmName }      → 반 영구 삭제 (반 이름을 그대로 넣어야 함, 주인 교사만)
+//        지우는 순서: 감상 세션(표시·대화·고친 글은 세션 문서 안의 칸) → 갤러리 글 → 학생 문서·PIN 해시 → 학생 로그인 계정(Auth) → 반 문서
+//        Firestore는 500개씩 batch. 시작할 때 반 문서에 deleting: true → 중간에 실패해도 다시 부르면 이어서 지움(그동안 학생 로그인 막힘)
+//        응답: { ok: true, deleted: { students, sessions, gallery } }. 작품 라이브러리(artworks)는 그대로. 반 코드는 지운 뒤 다른 반이 다시 쓸 수 있음
 //   action: "resetPin"       { classCode, number }         → 비밀번호를 1234로 되돌리기
 //   action: "unlock"         { classCode, number }         → 잠금 풀기
 //   action: "bulk"           { classCode, numbers: [1, 2, 5…], op } → 여러 학생 한꺼번에 (최대 99명, batch 한 번에 저장)
@@ -23,7 +27,7 @@
 // - PIN 재발급·잠금 풀기: 번호가 숫자가 아니어도 그대로 진행했음 → 1~40 검사
 
 import { timingSafeEqual } from 'node:crypto';
-import { db, FieldValue, handler, HttpError, requireUser, requireTeacher } from '../lib/admin.mjs';
+import { db, adminAuth, FieldValue, handler, HttpError, requireUser, requireTeacher } from '../lib/admin.mjs';
 import { studentUid, secretFor, DEFAULT_PIN, CLASS_CODE_RE, isStudentNumber, MAX_NUMBER } from '../lib/pin.mjs';
 
 // 처음 비밀번호는 모든 학생이 1234 (학생이 처음 들어올 때 새로 만듦)
@@ -88,6 +92,52 @@ function addStudentOp(batch, op, studentRef) {
   }
 }
 
+// ── 반 삭제: 쿼리 결과를 500개씩 지우기 (batch 한도). 지운 개수를 돌려줌
+async function deleteWhere(collectionName, field, value, extraRefs = () => []) {
+  let deleted = 0;
+  for (;;) {
+    const snap = await db.collection(collectionName).where(field, '==', value).limit(250).get();
+    if (snap.empty) return deleted;
+    const batch = db.batch();
+    for (const d of snap.docs) {
+      batch.delete(d.ref);
+      for (const ref of extraRefs(d)) batch.delete(ref); // 학생 문서 + PIN 해시(studentSecrets) → 250 × 2 = 500
+    }
+    await batch.commit();
+    deleted += snap.size;
+  }
+}
+
+async function deleteClass(teacherUid, classCode, classSnap, confirmName) {
+  const name = String(classSnap.get('name') ?? '');
+  if (String(confirmName ?? '') !== name) throw new HttpError(400, `반 이름 '${name}'을 그대로 넣어 주세요.`);
+  // 표시: 지우는 중 (학생 로그인 막힘, 실패하면 다시 눌러 이어서)
+  await classSnap.ref.update({ deleting: true, deletingAt: FieldValue.serverTimestamp() });
+
+  // 학생 uid 목록은 학생 문서를 지우기 전에 모아 둠 (로그인 계정 지우기용)
+  const studentSnap = await db.collection('students').where('classCode', '==', classCode).select().get();
+  const uids = studentSnap.docs.map((d) => d.id);
+
+  // 1) 감상 세션 (표시 marks · 루미 대화 chat · 고친 글 revisions는 세션 문서 안의 칸이라 함께 지워짐)
+  const sessions = await deleteWhere('sessions', 'classCode', classCode);
+  // 2) 갤러리 글
+  const gallery = await deleteWhere('gallery', 'classCode', classCode);
+  // 3) 학생 문서 + PIN 해시
+  const students = await deleteWhere('students', 'classCode', classCode, (d) => [db.doc(`studentSecrets/${d.id}`)]);
+  // 4) 학생 로그인 계정 (맞춤 토큰으로 들어온 적이 있으면 Auth 사용자가 있음. 없는 uid는 그냥 넘어감)
+  for (let i = 0; i < uids.length; i += 1000) {
+    const result = await adminAuth.deleteUsers(uids.slice(i, i + 1000));
+    const real = result.errors.filter((e) => e.error?.code !== 'auth/user-not-found');
+    if (real.length) {
+      console.error('학생 로그인 계정 지우기 실패', real.map((e) => e.error?.message));
+      throw new HttpError(500, '학생 로그인 계정을 다 지우지 못했어요. [반 삭제]를 다시 누르면 이어서 지워요.');
+    }
+  }
+  // 5) 마지막에 반 문서
+  await classSnap.ref.delete();
+  return { students, sessions, gallery };
+}
+
 export default handler(async (req, body) => {
   const { action } = body;
 
@@ -109,8 +159,14 @@ export default handler(async (req, body) => {
   }
 
   const teacher = await requireTeacher(req);
-  const classCode = String(body.classCode || '').trim().toUpperCase();
+  const classCode = String(body.classCode || body.classId || '').trim().toUpperCase();
   const classSnap = await requireOwnClass(teacher.uid, classCode);
+
+  if (action === 'deleteClass') {
+    // 학생 uid 목록을 다시 모으므로, 이어서 지울 때(deleting: true)는 이미 지운 학생 계정은 빠짐 → 남은 것만 지움
+    const deleted = await deleteClass(teacher.uid, classCode, classSnap, body.confirmName);
+    return { ok: true, deleted };
+  }
 
   if (action === 'createStudents') {
     const numbers = numbersFromRanges(body.ranges);

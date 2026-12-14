@@ -38,6 +38,7 @@ const TAB_RENDERERS = {
 const ctx = {
   user: null,
   classes: [],
+  archivedClasses: [],
   currentClass: null,
   notify,
   reloadClasses,
@@ -142,9 +143,13 @@ async function load() {
 }
 
 // ── 반 고르기
-async function reloadClasses(selectCode) {
-  ctx.classes = await listMyClasses(ctx.user.uid)
-  const code = ctx.classes.some((c) => c.classCode === selectCode) ? selectCode : ctx.classes.at(-1)?.classCode
+async function reloadClasses(selectCode, { first = false } = {}) {
+  const all = await listMyClasses(ctx.user.uid)
+  // 보관한 반은 [반 설정] 아래 "보관한 반 (n)"에만 (위 "우리 반 ▼"·다른 탭에는 없음)
+  ctx.classes = all.filter((c) => c.archived !== true)
+  ctx.archivedClasses = all.filter((c) => c.archived === true)
+  const fallback = first ? ctx.classes[0]?.classCode : ctx.classes.at(-1)?.classCode // 반을 지운 뒤에는 남은 첫 반
+  const code = ctx.classes.some((c) => c.classCode === selectCode) ? selectCode : fallback
   const select = $('#class-select')
   select.innerHTML = ctx.classes
     .map((c) => `<option value="${esc(c.classCode)}">${esc(c.name)} (${esc(c.classCode)})</option>`)

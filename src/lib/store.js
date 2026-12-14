@@ -61,6 +61,22 @@ export async function createClass({ classCode, name, gradeLevel, teacherUid }) {
   })
 }
 
+/** 반 보관하기 / 되살리기 (데이터는 그대로. 보관한 반은 학생이 들어올 수 없음 — student-login) */
+export async function setClassArchived(classCode, archived) {
+  await updateDoc(doc(db(), 'classes', classCode), {
+    archived,
+    archivedAt: archived ? serverTimestamp() : null,
+    updatedAt: serverTimestamp(),
+  })
+}
+
+/** 반 삭제 확인 창: 지워질 개수 { students, sessions, gallery } (count 집계) */
+export async function countClassData(classCode) {
+  const count = async (name) => (await getCountFromServer(query(collection(db(), name), where('classCode', '==', classCode)))).data().count
+  const [students, sessions, gallery] = await Promise.all([count('students'), count('sessions'), count('gallery')])
+  return { students, sessions, gallery }
+}
+
 /** 반 설정 저장 (작품 보여 주기 방식, 고르기 방식, 갤러리, 루미 대화 횟수). 예전 필드 artworkIds는 artworkShow로 옮기고 지움 */
 /** 반 설정 저장 ([반 설정] 탭: 작품 고르기 화면·갤러리·루미). 넘긴 값만 바꿈 */
 export async function updateClassSettings(classCode, { artworkShow, chooseMode, gallery, lumi }) {

@@ -436,11 +436,13 @@ function showFatal(err) {
 }
 
 async function init() {
-  // 로그인 안 했으면 첫 화면, 아직 처음 비밀번호(1234)면 새 비밀번호 만들기로
+  // 로그인 안 했으면 첫 화면
   const student = await store.requireReadyStudent()
   if (!student) return
   const cls = await store.getClass(student.classCode)
   if (!cls) throw new Error('반 정보를 찾을 수 없어요. 선생님께 알려 주세요.')
+  // 보관한 반·지우는 중인 반 (로그인은 서버가 막지만, 이미 들어와 있던 경우)
+  if (cls.archived === true || cls.deleting === true) throw new Error('이 반은 지금 쓰지 않아요. 선생님께 물어보세요.')
   // 보여 줄 작품 (반 설정: 고른 작품만 / 내 작품 전체 / 무작위 — 규칙은 src/lib/showArtworks.js)
   const { artworks, mode: showMode, sampled: showSampled } = await store.listShowArtworks(cls, student.uid)
 

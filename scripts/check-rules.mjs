@@ -115,6 +115,10 @@ try {
     lumi: { minTurns: 3, maxTurns: 7, connectTurns: 3 }, updatedAt: serverTimestamp(),
   }))
   await expect('다른 교사: 남의 반 설정 바꾸기', false, () => updateDoc(doc(other.db, 'classes', CODE), { name: 'x' }))
+  await expect('교사: 반 보관하기 (archiveClass)', true, () => updateDoc(doc(t, 'classes', CODE), { archived: true, archivedAt: serverTimestamp() }))
+  await expect('교사: 반 되살리기 (unarchiveClass)', true, () => updateDoc(doc(t, 'classes', CODE), { archived: false, archivedAt: null }))
+  await expect('교사: 지우는 중 표시(deleting) 직접 바꾸기', false, () => updateDoc(doc(t, 'classes', CODE), { deleting: true }))
+  await expect('교사: 반 문서를 브라우저에서 직접 지우기 (삭제는 서버 함수 deleteClass만)', false, () => deleteDoc(doc(t, 'classes', CODE)))
 
   // 서버 함수(teacher createStudents)가 하는 일
   await adminDb.doc(`students/${S_UID}`).set({ classCode: CODE, number: 1, nickname: '', active: true, pinChanged: false, locked: false, lockedUntil: null, createdAt: new Date() }); track(`students/${S_UID}`)
@@ -123,6 +127,7 @@ try {
   await expect('교사: 반 학생 목록 쿼리 (listStudents)', true, () => getDocs(query(collection(t, 'students'), where('classCode', '==', CODE))))
   await expect('교사: 학생 사용 중지를 브라우저에서 직접 (지금은 서버 함수 bulk가 함)', true, () => updateDoc(doc(t, 'students', S_UID), { active: true }))
   await expect('교사: 잠김 표시(locked) 직접 바꾸기', false, () => updateDoc(doc(t, 'students', S_UID), { locked: true }))
+  await expect('교사: 학생 문서를 브라우저에서 직접 지우기 (삭제는 서버 함수 deleteClass만)', false, () => deleteDoc(doc(t, 'students', S_UID)))
   await expect('교사: 잠김 시각(lockedUntil) 직접 바꾸기', false, () => updateDoc(doc(t, 'students', S_UID), { lockedUntil: new Date() }))
   await expect('교사: 비밀번호 상태(pinChanged) 직접 바꾸기', false, () => updateDoc(doc(t, 'students', S_UID), { pinChanged: true }))
   await expect('다른 교사: 남의 반 학생 목록', false, () => getDocs(query(collection(other.db, 'students'), where('classCode', '==', CODE))))

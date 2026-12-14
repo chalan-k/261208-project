@@ -3,6 +3,7 @@
 // 응답: { token, needsNickname } — 처음 비밀번호 1234로도 바로 들어감 (PIN 바꾸기는 학생 화면 [내 정보]에서 골라서)
 // 브라우저: const { token } = await post('/api/student-login', { classCode, number, pin });
 //           await signInWithCustomToken(auth, token);
+// 보관한 반(archived)·지우는 중인 반(deleting)은 403 "이 반은 지금 쓰지 않아요. 선생님께 물어보세요." (번호 목록·로그인 모두)
 // 번호 목록: { action: 'numbers', classCode } → { numbers: [1, 2, 3, 51, 52] } (로그인 화면 번호 고르기, 실제 있는 번호만)
 //   이름·별명은 주지 않음. 사용 중지한 학생도 번호는 보임(누르면 "선생님께 말씀드려 주세요")
 //
@@ -19,11 +20,20 @@ const LOCK_MINUTES = 5;
 const FAIL_MSG = '반 코드, 번호, 비밀번호를 다시 확인해 주세요.';
 const LOCK_MSG = `잠깐 쉬었다가 ${LOCK_MINUTES}분 뒤에 다시 해 봐요. 선생님께 말해도 돼요.`;
 
+const CLOSED_MSG = '이 반은 지금 쓰지 않아요. 선생님께 물어보세요.';
+
+/** 보관한 반(archived)·지우는 중인 반(deleting)은 학생이 들어올 수 없음 */
+async function requireOpenClass(classCode) {
+  const c = await db.doc(`classes/${classCode}`).get();
+  if (c.exists && (c.get('archived') === true || c.get('deleting') === true)) throw new HttpError(403, CLOSED_MSG);
+}
+
 export default handler(async (req, body) => {
   const classCode = String(body.classCode || '').trim().toUpperCase();
 
   if (body.action === 'numbers') {
     if (!CLASS_CODE_RE.test(classCode)) throw new HttpError(400, '반 코드를 확인해 주세요.');
+    await requireOpenClass(classCode);
     const snap = await db.collection('students').where('classCode', '==', classCode).select('number').get();
     const numbers = snap.docs.map((d) => d.get('number')).filter(isStudentNumber).sort((a, b) => a - b);
     return { numbers };
@@ -36,6 +46,7 @@ export default handler(async (req, body) => {
     throw new HttpError(400, FAIL_MSG);
   }
 
+  await requireOpenClass(classCode);
   const uid = studentUid(classCode, number);
   const studentRef = db.doc(`students/${uid}`);
   const secretRef = db.doc(`studentSecrets/${uid}`);

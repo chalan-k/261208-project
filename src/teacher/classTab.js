@@ -3,10 +3,14 @@
 // - 오른쪽: 반 관리
 //   · 내 반: 지금 반은 이름·학년·반 코드(크게, 복사)·학생 수, 반이 여러 개면 목록 → 누르면 그 반 설정이 왼쪽에 열림
 //   · + 새 반 만들기: 접혀 있다가 누르면 펼쳐짐. 반을 만들면 자동으로 접히고 새 반이 선택됨
+//   · 목록 맨 아래 "보관한 반 (n)": 누르면 펼쳐짐 → [되살리기] [반 삭제]
+// - 왼쪽 설정 칸 맨 아래 "반 정리": [보관하기](목록에서 숨김, 되살릴 수 있음) [반 삭제](확인 창 → 서버 teacher deleteClass, deleteClassDialog.js)
 // 학생에게 보여 줄 작품은 [작품] 탭에서
 import { esc } from '../lib/dom.js'
-import { createClass } from '../lib/store.js'
+import { createClass, setClassArchived } from '../lib/store.js'
 import { renderClassSettings } from './classSettings.js'
+import { openDeleteClassDialog } from './deleteClassDialog.js'
+import { confirmBox } from '../components/confirmBox.js'
 
 // 학생이 헷갈리는 글자(0/O, 1/I/L)를 뺀 영문 대문자+숫자
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
@@ -31,13 +35,32 @@ function switchClass(code) {
 
 export function render(panel, ctx) {
   const { classes } = ctx
+  const archived = ctx.archivedClasses ?? []
   const cur = ctx.currentClass
   let newOpen = !classes.length // 반이 하나도 없으면 처음부터 펼쳐 둠
 
   panel.innerHTML = `
     <h2>반 설정</h2>
     <div class="cs-layout">
-      <div class="cs-main" data-settings></div>
+      <div class="cs-main">
+        <div data-settings></div>
+        ${
+          cur
+            ? `<section class="cs-cleanup" aria-labelledby="cs-cleanup-title">
+                 <h3 class="cs-cleanup__title" id="cs-cleanup-title">반 정리</h3>
+                 ${cur.deleting ? '<p class="cs-cleanup__warn">반 삭제가 끝나지 않았어요. [반 삭제]를 다시 누르면 남은 것을 이어서 지워요. 그동안 학생은 들어올 수 없어요.</p>' : ''}
+                 <div class="cs-cleanup__row">
+                   <button type="button" class="nbtn" data-archive="${esc(cur.classCode)}">보관하기</button>
+                   <p class="cs-desc">학년이 끝난 반을 목록에서 숨겨요. 언제든 되살릴 수 있어요.</p>
+                 </div>
+                 <div class="cs-cleanup__row">
+                   <button type="button" class="nbtn cs-delete" data-delete="${esc(cur.classCode)}">반 삭제</button>
+                   <p class="cs-desc">반과 학생, 감상 기록을 모두 지워요. 되돌릴 수 없어요.</p>
+                 </div>
+               </section>`
+            : ''
+        }
+      </div>
 
       <aside class="cs-side" aria-label="반 관리">
         <section class="cs-box" aria-labelledby="cs-my-title">
@@ -67,6 +90,29 @@ export function render(panel, ctx) {
                      )
                      .join('')}
                  </ul>`
+              : ''
+          }
+          ${
+            archived.length
+              ? `<div class="cs-archived">
+                   <button type="button" class="cs-archived__toggle" data-archived-toggle aria-expanded="false" aria-controls="cs-archived-list">
+                     <span aria-hidden="true">▸</span> 보관한 반 (${archived.length})
+                   </button>
+                   <ul class="cs-archived__list" id="cs-archived-list" hidden>
+                     ${archived
+                       .map(
+                         (c) => `<li class="cs-archived__item">
+                           <span class="cs-class__name">${esc(c.name)}</span>
+                           <span class="cs-class__meta">${esc(c.gradeLevel)}학년 · <span class="mono">${esc(c.classCode)}</span> · ${esc(c.studentCount ?? 0)}명</span>
+                           <span class="cs-archived__actions">
+                             <button type="button" class="nbtn nbtn--small" data-unarchive="${esc(c.classCode)}">되살리기</button>
+                             <button type="button" class="nbtn nbtn--small cs-delete" data-delete="${esc(c.classCode)}">반 삭제</button>
+                           </span>
+                         </li>`,
+                       )
+                       .join('')}
+                   </ul>
+                 </div>`
               : ''
           }
         </section>
@@ -138,6 +184,64 @@ export function render(panel, ctx) {
     }
   })
   panel.querySelectorAll('[data-class]').forEach((b) => b.addEventListener('click', () => switchClass(b.dataset.class)))
+
+  // ── 반 정리: 보관하기 · 되살리기 · 반 삭제
+  const findClass = (code) => [...classes, ...archived].find((c) => c.classCode === code)
+  panel.querySelector('[data-archived-toggle]')?.addEventListener('click', (e) => {
+    const btn = e.currentTarget
+    const list = panel.querySelector('#cs-archived-list')
+    list.hidden = !list.hidden
+    btn.setAttribute('aria-expanded', String(!list.hidden))
+    btn.querySelector('span').textContent = list.hidden ? '▸' : '▾'
+  })
+  panel.querySelectorAll('[data-archive]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const c = findClass(b.dataset.archive)
+      const ok = await confirmBox({
+        title: `「${c.name}」 반을 보관할까요?`,
+        message: '목록에서 숨기고, 그동안 학생은 들어올 수 없어요. 기록은 지우지 않아요. [반 설정] 아래 "보관한 반"에서 언제든 되살릴 수 있어요.',
+        ok: '보관하기',
+      })
+      if (!ok) return
+      b.disabled = true
+      try {
+        await setClassArchived(c.classCode, true)
+        ctx.notify(`「${c.name}」 반을 보관했어요.`)
+        ctx.setLeaveGuard?.(null)
+        await ctx.reloadClasses(null)
+      } catch (err) {
+        console.error(err)
+        ctx.notify('보관하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')
+        b.disabled = false
+      }
+    }),
+  )
+  panel.querySelectorAll('[data-unarchive]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const c = findClass(b.dataset.unarchive)
+      b.disabled = true
+      try {
+        await setClassArchived(c.classCode, false)
+        ctx.notify(`「${c.name}」 반을 되살렸어요.`)
+        ctx.setLeaveGuard?.(null)
+        await ctx.reloadClasses(c.classCode)
+      } catch (err) {
+        console.error(err)
+        ctx.notify('되살리지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')
+        b.disabled = false
+      }
+    }),
+  )
+  panel.querySelectorAll('[data-delete]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const c = findClass(b.dataset.delete)
+      const result = await openDeleteClassDialog(c, ctx)
+      if (!result) return
+      ctx.notify(`${c.name}을(를) 삭제했어요`)
+      ctx.setLeaveGuard?.(null)
+      await ctx.reloadClasses(null, { first: true }) // 남은 첫 반 (없으면 [새 반 만들기]가 펼쳐짐)
+    }),
+  )
 
   codeInput.addEventListener('input', () => {
     codeInput.value = codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '')

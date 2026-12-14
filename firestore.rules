@@ -87,8 +87,10 @@ service cloud.firestore {
       allow create: if isTeacher()
         && request.resource.data.teacherUid == request.auth.uid
         && request.resource.data.classCode == classCode;
-      allow update: if ownsClass(classCode) && unchanged(['teacherUid', 'classCode']);
-      allow delete: if ownsClass(classCode);
+      // 보관하기(archived, archivedAt)·되살리기는 교사가 직접. deleting은 서버 함수만 씀
+      allow update: if ownsClass(classCode) && unchanged(['teacherUid', 'classCode', 'deleting', 'deletingAt']);
+      // 반 삭제는 서버 함수(teacher action "deleteClass")만: 학생·감상·갤러리·로그인 계정을 함께 지워야 해서 브라우저에서는 막음(교사도)
+      allow delete: if false;
     }
 
     // ── 학생 기본 정보: 서버 함수가 만듦
