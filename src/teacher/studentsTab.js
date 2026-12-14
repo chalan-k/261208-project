@@ -1,37 +1,27 @@
-// [학생] 탭: 학생 만들기(번호 묶음) → 로그인 카드 인쇄, 학생 목록과 관리 (기능명세 5-3)
-// - 번호 묶음 여러 줄: [시작 번호] 번부터 [인원] 명 (예: 1번부터 10명, 51번부터 10명), [+ 묶음 추가], 줄마다 [×]
-//   미리보기 "만들 번호: 1~10, 51~60 (모두 20명)". 이미 있는 번호·묶음끼리 겹침·1~99 밖이면 올리브색 굵은 글씨로 알리고 [만들기]를 막음
-//   이미 만든 반에도 같은 방법으로 더 추가(기존 학생은 그대로). 서버(teacher.mjs createStudents)도 한 번 더 검사
+// [학생] 탭: 학생 목록과 관리 (기능명세 5-3)
+// - 학생 번호는 [반 설정] > 새 반 만들기에서 정함 (반과 학생이 한 번에 만들어짐)
+// - 표 맨 아래 [+ 학생 추가]: 번호 칸(비어 있는 다음 번호) — "26", "26-28", "30, 32"처럼 (src/lib/numberList.js) → 서버 createStudents { numbers }
+//   추가된 줄은 1초 동안 올리브색으로 깜빡임
+// - 줄마다 [빼기](전학 등): 확인 상자("이 학생의 감상 n개도 지워져요") → 서버 removeStudent (감상·갤러리 글·로그인 계정까지)
+// - [로그인 카드 인쇄]: 아직 1234인 학생의 카드
 // 처음 비밀번호는 모두 1234 → 그대로 들어올 수 있고, 학생이 [내 정보]에서 바꿈. 비밀번호 칸 "1234 (아직 안 바꿈) / 학생이 바꿈" (students.pinChanged)
-// 모든 작업은 서버 /api/teacher action "bulk" { classCode, numbers, op } (한 명이면 번호 하나)
-// - 줄마다: 상태 칸 오른쪽에 [1234로 되돌리기] [잠김 풀기] [들어오기 막기 / 막기 풀기]
+// 관리 작업은 서버 /api/teacher action "bulk" { classCode, numbers, op } (한 명이면 번호 하나)
+// - 줄마다: 상태 칸 오른쪽에 [1234로 되돌리기] [잠김 풀기] [들어오기 막기 / 막기 풀기] [빼기]
 // - 표 위에 늘: [전체 잠김 풀기] [전체 비밀번호 1234로 되돌리기] + 잠김·막힘 차이 안내
 // - 체크박스로 고르면 도구 막대 "○명 선택됨 …"
 // 잠김 = 학생이 비밀번호를 5번 틀려 5분 동안 저절로 막힘 (students.locked + lockedUntil, 서버만 씀)
 // 막힘 = 선생님이 일부러 막아 둠 (students.active = false)
 import { esc } from '../lib/dom.js'
 import { callApi } from '../lib/api.js'
-import { listStudents } from '../lib/store.js'
+import { listStudents, countStudentSessions } from '../lib/store.js'
+import { parseNumberList, spans, MAX_NUMBER } from '../lib/numberList.js'
+import { confirmBox as confirmDialog } from '../components/confirmBox.js'
 
 export const PRINT_KEY = 'gcn:printCards'
-const MIN_NO = 1
-const MAX_NO = 99 // 학생 번호 1~99 (netlify/lib/pin.mjs MAX_NUMBER)
-
-/** [1,2,3,5,51,52] → "1~3, 5, 51~52" */
-function spans(numbers, sep = ', ') {
-  const out = []
-  for (let i = 0; i < numbers.length; i++) {
-    let j = i
-    while (j + 1 < numbers.length && numbers[j + 1] === numbers[j] + 1) j++
-    out.push(i === j ? `${numbers[i]}` : `${numbers[i]}~${numbers[j]}`)
-    i = j
-  }
-  return out.join(sep)
-}
 const LONG_PRESS_MS = 500
 
-/** 번호를 인쇄 화면으로 넘기기 (카드에는 "처음 비밀번호: 1234"가 찍힘) */
-function openPrintCards(cls, cards) {
+/** 번호를 인쇄 화면으로 넘기기 (카드에는 "처음 비밀번호: 1234"가 찍힘). [반 설정] 새 반 만들기도 씀 */
+export function openPrintCards(cls, cards) {
   sessionStorage.setItem(
     PRINT_KEY,
     JSON.stringify({ classCode: cls.classCode, className: cls.name, url: `${location.origin}/`, cards }),
@@ -135,24 +125,12 @@ export async function render(panel, ctx) {
     <h2>학생 <span class="sub">${esc(cls.name)} · <span class="mono">${esc(cls.classCode)}</span></span></h2>
 
     <section class="section">
-      <h3>학생 만들기</h3>
-      <form id="make-students" class="range-form" novalidate>
-        <ol class="range-list" data-ranges aria-label="번호 묶음"></ol>
-        <button type="button" class="btn btn--small" data-add-range>+ 묶음 추가</button>
-        <p class="range-preview" data-preview aria-live="polite"></p>
-        <p class="range-problem" data-problem role="alert" hidden></p>
-        <div class="row-form">
-          <button type="submit" class="btn btn--primary" data-make>학생 만들고 카드 인쇄</button>
-          <span class="pin-hint">🔑 처음 비밀번호는 모두 <b>1234</b>예요. 학생은 들어와서 [내 정보]에서 바꿀 수 있어요.</span>
-        </div>
-      </form>
-      <p class="help">번호는 1~99번. 이미 만든 반에도 묶음을 넣어 학생을 더 만들 수 있어요(있는 학생은 그대로). 비밀번호를 잊은 학생은 아래 표에서 [1234로 되돌리기]를 눌러 주세요.
-        아직 1234인 동안은 반 코드와 번호를 아는 친구가 대신 들어갈 수 있으니, 학생들에게 [내 정보]에서 바꾸도록 안내해 주세요.</p>
+      <div class="st-head">
+        <h3>학생 목록 <span class="sub" data-count></span></h3>
+        <button type="button" class="nbtn nbtn--small" data-print hidden>로그인 카드 인쇄</button>
+      </div>
+      <p class="help">처음 비밀번호는 모두 <b>1234</b>예요. 학생은 들어와서 [내 정보]에서 바꿀 수 있어요. 아직 1234인 동안은 반 코드와 번호를 아는 친구가 대신 들어갈 수 있으니 바꾸도록 안내해 주세요.</p>
       <p class="form-error" data-error role="alert" hidden></p>
-    </section>
-
-    <section class="section">
-      <h3>학생 목록 <span class="sub" data-count></span></h3>
       <div class="st-all" data-all-bar hidden>
         <button type="button" class="st-btn" data-all-op="unlock" data-tip="${esc(OPS.unlock.tip)}">${ALL_OPS.unlock.label}</button>
         <button type="button" class="st-btn" data-all-op="resetPin" data-tip="${esc(OPS.resetPin.tip)}">${ALL_OPS.resetPin.label}</button>
@@ -160,6 +138,7 @@ export async function render(panel, ctx) {
       </div>
       <div class="bulk-bar" data-bulk hidden></div>
       <div class="table-wrap" data-list><p class="placeholder-text">불러오는 중이에요…</p></div>
+      <div class="st-add" data-add-row></div>
     </section>
 
     <div class="st-tip" data-tip-box role="tooltip" hidden></div>
@@ -272,6 +251,8 @@ export async function render(panel, ctx) {
       ${btn('resetPin')}
       ${btn('unlock', locked ? '' : ' aria-disabled="true"')}
       ${btn(blockOp)}
+      <button type="button" class="st-btn st-btn--remove" data-remove="${s.number}" aria-label="${s.number}번 학생 빼기"
+              data-tip="전학 간 학생처럼 반에서 빼요. 이 학생의 감상 기록과 로그인 계정도 지워져요.">빼기</button>
     </div>`
   }
 
@@ -289,9 +270,10 @@ export async function render(panel, ctx) {
     }
     for (const n of [...selected]) if (!students.some((s) => s.number === n)) selected.delete(n)
     panel.querySelector('[data-count]').textContent = `(${students.length}명)`
-    if (rangesReady) checkRanges()
+    printBtn.hidden = !students.some((s) => s.pinChanged !== true)
+    renderAddRow()
     if (!students.length) {
-      listBox.innerHTML = '<p class="placeholder-text">아직 학생이 없어요. 위에서 번호 묶음을 넣고 만들어 주세요.</p>'
+      listBox.innerHTML = '<p class="placeholder-text">아직 학생이 없어요. 아래 [+ 학생 추가]로 번호를 넣어 주세요.</p>'
       renderBars()
       return
     }
@@ -305,7 +287,7 @@ export async function render(panel, ctx) {
         <tbody>
           ${students
             .map(
-              (s) => `<tr class="${s.active === false ? 'is-disabled' : ''}${isLocked(s) ? ' is-locked' : ''}">
+              (s) => `<tr data-row="${s.number}" class="${s.active === false ? 'is-disabled' : ''}${isLocked(s) ? ' is-locked' : ''}${justAdded.has(s.number) ? ' is-new' : ''}">
                 <td class="pick-cell"><label class="pick"><input type="checkbox" data-pick="${s.number}" /><span class="visually-hidden">${s.number}번 선택</span></label></td>
                 <td class="num-cell">${s.number}</td>
                 <td>${s.nickname ? esc(s.nickname) : '<span class="muted">아직 없음</span>'}</td>
@@ -431,6 +413,7 @@ export async function render(panel, ctx) {
           { question: a.ask(students.length), result: a.result ?? OPS[op].result, ok: a.ok },
         )
       }
+      if (btn.dataset.remove) return removeStudent(Number(btn.dataset.remove), btn)
       if (btn.dataset.op) return runOp(btn.dataset.op, [...selected].sort((x, y) => x - y))
       if (btn.hasAttribute('data-clear')) {
         selected.clear()
@@ -453,130 +436,141 @@ export async function render(panel, ctx) {
     syncChecks()
   })
 
-  // ══ 학생 만들기: 번호 묶음 ══
-  const form = panel.querySelector('#make-students')
-  const rangeList = form.querySelector('[data-ranges]')
-  const preview = form.querySelector('[data-preview]')
-  const problem = form.querySelector('[data-problem]')
-  const makeBtn = form.querySelector('[data-make]')
-  let rangesReady = false
+  // ══ [+ 학생 추가]: 표 맨 아래 얇은 줄 → 번호 칸 ══
+  const addRow = panel.querySelector('[data-add-row]')
+  const printBtn = panel.querySelector('[data-print]')
+  const justAdded = new Set() // 방금 추가한 번호 (1초 깜빡임)
+  let addOpen = false
 
-  function rangeRowHtml(start, count) {
-    return `<li class="range-row">
-      <input type="number" inputmode="numeric" min="${MIN_NO}" max="${MAX_NO}" data-start value="${esc(start)}" />
-      <span>번부터</span>
-      <input type="number" inputmode="numeric" min="1" max="${MAX_NO}" data-howmany value="${esc(count)}" />
-      <span>명</span>
-      <button type="button" class="range-row__x" data-remove-range>×</button>
-    </li>`
+  /** 비어 있는 다음 번호 (마지막 번호 다음, 99를 넘으면 비어 있는 가장 작은 번호) */
+  function nextFree() {
+    const have = new Set(students.map((x) => x.number))
+    const last = students.reduce((m, x) => Math.max(m, x.number), 0)
+    if (last < MAX_NUMBER) return last + 1
+    for (let n = 1; n <= MAX_NUMBER; n++) if (!have.has(n)) return n
+    return ''
   }
 
-  /** 줄마다 이름표(스크린 리더)와 [×] (한 줄뿐이면 [×] 숨김) */
-  function relabelRows() {
-    const rows = [...rangeList.children]
-    rows.forEach((row, i) => {
-      row.querySelector('[data-start]').setAttribute('aria-label', `${i + 1}번째 묶음 시작 번호`)
-      row.querySelector('[data-howmany]').setAttribute('aria-label', `${i + 1}번째 묶음 인원`)
-      const x = row.querySelector('[data-remove-range]')
-      x.setAttribute('aria-label', `${i + 1}번째 묶음 지우기`)
-      x.hidden = rows.length === 1
-    })
-  }
-
-  function addRange(start, count) {
-    rangeList.insertAdjacentHTML('beforeend', rangeRowHtml(start, count))
-    relabelRows()
-    checkRanges()
-  }
-
-  /** 지금 줄들을 읽어 { numbers, problems } (problems가 있으면 [만들기] 막음) */
-  function readRanges() {
-    const problems = []
-    const ranges = []
-    const owner = new Map() // 번호 → 몇 번째 묶음
-    ;[...rangeList.children].forEach((row, i) => {
-      const startText = row.querySelector('[data-start]').value.trim()
-      const countText = row.querySelector('[data-howmany]').value.trim()
-      const start = Number(startText)
-      const count = Number(countText)
-      if (!startText || !countText || !Number.isInteger(start) || !Number.isInteger(count) || count < 1) {
-        problems.push(`${i + 1}번째 묶음의 시작 번호와 인원을 넣어 주세요.`)
-        return
-      }
-      const end = start + count - 1
-      if (start < MIN_NO || end > MAX_NO) {
-        problems.push(`${start}번부터 ${count}명이면 ${end}번까지라 번호 범위(1~${MAX_NO}번)를 넘어요.`)
-        return
-      }
-      ranges.push({ start, count })
-      for (let n = start; n <= end; n++) {
-        if (owner.has(n)) problems.push(`${n}번이 ${owner.get(n) + 1}번째·${i + 1}번째 묶음에 함께 들어 있어요.`)
-        else owner.set(n, i)
-      }
-    })
-    const numbers = [...owner.keys()].sort((a, b) => a - b)
-    const have = new Set(students.map((s) => s.number))
-    const taken = numbers.filter((n) => have.has(n))
-    if (taken.length) problems.push(`${spans(taken)}번은 이미 있어요.`)
-    return { ranges, numbers, problems: [...new Set(problems)] }
-  }
-
-  function checkRanges() {
-    const { numbers, problems } = readRanges()
-    preview.innerHTML = numbers.length
-      ? `만들 번호: <b class="mono">${esc(spans(numbers, ', '))}</b> (모두 ${numbers.length}명)`
-      : '만들 번호가 없어요.'
-    problem.innerHTML = problems.slice(0, 4).map((p) => `<span>${esc(p)}</span>`).join('')
-    problem.hidden = !problems.length
-    makeBtn.disabled = !rangesReady || busy || !numbers.length || problems.length > 0
-    return { numbers, problems }
-  }
-
-  /** 처음 줄: 학생이 없으면 1번부터 (반 인원 또는 25)명, 있으면 마지막 번호 다음부터 1명 */
-  function initRanges() {
-    if (rangesReady) return checkRanges()
-    rangesReady = true
-    const max = students.reduce((m, s) => Math.max(m, s.number), 0)
-    if (!students.length) addRange(1, Math.min(MAX_NO, cls.studentCount || 25))
-    else addRange(Math.min(MAX_NO, max + 1), 1)
-  }
-
-  form.addEventListener('input', checkRanges)
-  form.querySelector('[data-add-range]').addEventListener('click', () => {
-    const { numbers } = readRanges()
-    const last = Math.max(0, ...numbers, ...students.map((s) => s.number))
-    addRange(Math.min(MAX_NO, last + 1), 1)
-    rangeList.lastElementChild.querySelector('[data-start]').focus()
-  })
-  rangeList.addEventListener('click', (e) => {
-    const x = e.target.closest('[data-remove-range]')
-    if (!x || rangeList.children.length === 1) return
-    const row = x.closest('.range-row')
-    const next = row.nextElementSibling ?? row.previousElementSibling
-    row.remove()
-    relabelRows()
-    checkRanges()
-    next?.querySelector('[data-start]')?.focus()
-  })
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault()
-    showError('')
-    const { ranges, problems } = readRanges()
-    if (problems.length || !ranges.length) return checkRanges()
-    makeBtn.disabled = true
-    try {
-      const { created } = await callApi('teacher', { action: 'createStudents', classCode: cls.classCode, ranges })
-      openPrintCards(cls, created)
+  function renderAddRow() {
+    if (!addOpen) {
+      addRow.innerHTML = `<button type="button" class="st-add__open" data-add-open>+ 학생 추가</button>`
       return
+    }
+    addRow.innerHTML = `
+      <form class="st-add__form" data-add-form novalidate>
+        <label for="st-add-num">번호</label>
+        <input id="st-add-num" class="st-add__input mono" type="text" inputmode="numeric" autocomplete="off" value="${esc(nextFree())}"
+               aria-describedby="st-add-msg" />
+        <button type="submit" class="nbtn nbtn--dark nbtn--small" data-add-ok>추가</button>
+        <button type="button" class="nbtn nbtn--small" data-add-cancel>취소</button>
+        <span class="st-add__msg" id="st-add-msg" data-add-msg aria-live="polite"></span>
+      </form>
+      <p class="st-add__hint">여러 명은 26-28 또는 30, 32처럼 써요. 처음 비밀번호는 1234예요.</p>`
+    const input = addRow.querySelector('#st-add-num')
+    input.focus()
+    input.select()
+    checkAdd()
+  }
+
+  /** 번호 칸 검사: 잘못 쓴 곳·이미 있는 번호는 올리브색 굵은 글씨 + [추가] 막기 */
+  function checkAdd() {
+    const input = addRow.querySelector('#st-add-num')
+    if (!input) return null
+    const msg = addRow.querySelector('[data-add-msg]')
+    const { numbers, problems } = parseNumberList(input.value)
+    const have = new Set(students.map((x) => x.number))
+    const taken = numbers.filter((n) => have.has(n))
+    const all = [...problems, ...(taken.length ? [`${spans(taken)}번은 이미 있어요.`] : [])]
+    msg.classList.toggle('is-problem', all.length > 0)
+    msg.textContent = all.length ? all.join(' ') : numbers.length > 1 ? `${spans(numbers)}번 (${numbers.length}명)` : ''
+    addRow.querySelector('[data-add-ok]').disabled = all.length > 0 || !numbers.length
+    return all.length ? null : numbers
+  }
+
+  addRow.addEventListener('click', (e) => {
+    if (e.target.closest('[data-add-open]')) {
+      addOpen = true
+      return renderAddRow()
+    }
+    if (e.target.closest('[data-add-cancel]')) {
+      addOpen = false
+      renderAddRow()
+      addRow.querySelector('[data-add-open]')?.focus()
+    }
+  })
+  addRow.addEventListener('input', checkAdd)
+  addRow.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && addOpen) addRow.querySelector('[data-add-cancel]')?.click()
+  })
+  addRow.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const numbers = checkAdd()
+    if (!numbers?.length) return
+    const ok = addRow.querySelector('[data-add-ok]')
+    ok.disabled = true
+    ok.textContent = '추가하는 중…'
+    showError('')
+    try {
+      await callApi('teacher', { action: 'createStudents', classCode: cls.classCode, numbers })
+      numbers.forEach((n) => justAdded.add(n))
+      addOpen = false
+      await loadList()
+      ctx.notify(`${spans(numbers)}번 학생을 추가했어요. 처음 비밀번호는 1234예요.`)
+      listBox.querySelector(`[data-row="${numbers[0]}"]`)?.scrollIntoView({ block: 'nearest' })
+      setTimeout(() => {
+        numbers.forEach((n) => justAdded.delete(n))
+        listBox.querySelectorAll('tr.is-new').forEach((tr) => tr.classList.remove('is-new'))
+      }, 1000)
+    } catch (err) {
+      console.error(err)
+      const msg = addRow.querySelector('[data-add-msg]')
+      if (msg) {
+        msg.textContent = err.message
+        msg.classList.add('is-problem')
+      }
+      ok.textContent = '추가'
+      ok.disabled = false
+    }
+  })
+
+  // ══ [빼기]: 학생 한 명을 반에서 (감상·갤러리 글·로그인 계정까지) ══
+  async function removeStudent(n, btn) {
+    const s = students.find((x) => x.number === n)
+    if (!s || busy) return
+    let count = null
+    try {
+      count = await countStudentSessions(cls.classCode, s.uid)
+    } catch (err) {
+      console.error(err)
+    }
+    const ok = await confirmDialog({
+      title: `${n}번 학생을 반에서 뺄까요?`,
+      message: `이 학생의 감상 ${count ?? '기록'}${count == null ? '' : '개'}도 지워져요. 로그인 계정도 함께 지워지고, 되돌릴 수 없어요.`,
+      ok: '빼기',
+      cancel: '취소',
+    })
+    if (!ok) return
+    busy = true
+    btn.disabled = true
+    try {
+      const res = await callApi('teacher', { action: 'removeStudent', classCode: cls.classCode, number: n })
+      selected.delete(n)
+      ctx.notify(`${n}번 학생을 뺐어요. (감상 ${res.deleted.sessions}개, 갤러리 글 ${res.deleted.gallery}개도 지움)`)
     } catch (err) {
       console.error(err)
       showError(err.message)
-      await loadList() // 그 사이 다른 곳에서 만든 번호가 있으면 다시 검사
+    } finally {
+      busy = false
+      await loadList()
     }
-    checkRanges()
+  }
+
+  // ══ [로그인 카드 인쇄]: 아직 처음 비밀번호(1234)인 학생 ══
+  printBtn.addEventListener('click', () => {
+    const cards = students.filter((x) => x.pinChanged !== true).map((x) => ({ number: x.number, pin: '1234' }))
+    if (cards.length) openPrintCards(cls, cards)
   })
 
   await loadList()
-  initRanges()
 }
+

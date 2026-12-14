@@ -806,12 +806,17 @@ mark {
 .cs-layout {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  grid-template-areas: 'main side' 'main zone';
+  grid-template-rows: auto 1fr;
   gap: 20px;
   align-items: start;
 }
+.cs-layout > .cs-main { grid-area: main; }
+.cs-layout > .cs-side { grid-area: side; }
+.cs-layout > .cs-zone { grid-area: zone; }
 @media (max-width: 900px) {
-  .cs-layout { grid-template-columns: minmax(0, 1fr); }
-  .cs-side { order: -1; } /* 좁은 화면: 반 관리가 위로 */
+  /* 좁은 화면: 내 반·새 반 만들기 → 설정 → 반 정리(맨 마지막) */
+  .cs-layout { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'side' 'main' 'zone'; grid-template-rows: auto; }
 }
 .cs-main { min-width: 0; }
 .cs-head { margin: 0 0 10px; font-size: 20px; font-weight: 800; color: var(--ink); }
@@ -1532,34 +1537,60 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: var(--plate); background: va
 .crop__title { margin: 0; font-weight: 800; }
 .crop__state { font-weight: 500; color: var(--muted); }
 
-/* ── 학생 만들기: 번호 묶음 (src/teacher/studentsTab.js) */
-.range-form { display: grid; gap: 10px; justify-items: start; }
-.range-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.range-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.range-row input { width: 4.5em; min-height: var(--tap); font-size: 20px; text-align: center; border: 2px solid var(--rule); color: var(--ink); }
-.range-row input:focus { border-color: var(--accent); outline: none; }
-.range-row__x { width: var(--tap); height: var(--tap); font-size: 22px; line-height: 1; color: var(--ink); background: var(--plate); border: 2px solid var(--ink); cursor: pointer; }
-.range-row__x[hidden] { display: none; }
-.range-preview { margin: 0; }
-.range-problem { display: grid; gap: 2px; margin: 0; font-weight: 800; color: var(--accent); } /* 겹치는 번호: 올리브색 굵은 글씨 */
-.range-problem[hidden] { display: none; }
+/* ── [학생] 탭: 표 아래 [+ 학생 추가], 줄마다 [빼기] (src/teacher/studentsTab.js) */
+.st-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.st-add { margin-top: 6px; border-top: 1px solid var(--rule); }
+.st-add__open { width: 100%; min-height: 40px; padding: 6px 12px; font: inherit; font-weight: 700; text-align: left; color: var(--ink-2); background: none; border: 0; cursor: pointer; }
+.st-add__open:hover { background: var(--wall); }
+.st-add__open:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.st-add__form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px 0; }
+.st-add__form label { font-weight: 700; }
+.st-add__input { width: 9em; min-height: 40px; padding: 4px 10px; font-size: 18px; border: 2px solid var(--ink); }
+.st-add__msg { color: var(--muted); }
+.st-add__msg.is-problem { font-weight: 800; color: var(--accent); } /* 잘못 쓴 번호·이미 있는 번호: 올리브색 굵은 글씨 */
+.st-add__hint { margin: 4px 12px 8px; font-size: 13px; color: var(--muted); }
+.students-table tr.is-new td { animation: st-new 1s ease-out; }
+@keyframes st-new { from { background: var(--accent-soft); } to { background: transparent; } }
+
 
 /* ── [반 설정] 반 정리: 보관하기 · 반 삭제 (src/teacher/classTab.js, deleteClassDialog.js) */
-.cs-cleanup { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
-.cs-cleanup__title { margin: 0 0 10px; font-size: 18px; }
-.cs-cleanup__warn { margin: 0 0 10px; font-weight: 800; color: var(--accent); }
-.cs-cleanup__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-bottom: 10px; }
-.cs-cleanup__row .nbtn { min-width: 108px; }
-.cs-cleanup__row .cs-desc { margin: 0; }
-/* [반 삭제]: 흰 바탕 + 잉크색 2px 테두리 + 굵은 글자 (빨간색 쓰지 않음) */
-.cs-delete { font-weight: 800; color: var(--ink); background: var(--plate); box-shadow: inset 0 0 0 2px var(--ink); }
-.cs-archived { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--rule); }
+/* 반 정리 카드: 다른 카드(흰 바탕·실선·그림자)와 달리 진한 벽색 바탕 + 점선 테두리 + 그림자 없음 */
+.cs-zone { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: var(--zone-bg); border: 2px dashed var(--zone-line); box-shadow: none; }
+.cs-zone__kicker { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); }
+.cs-zone__title { margin: -6px 0 0; font-size: 18px; }
+.cs-zone__which { font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.cs-zone__warn { margin: 0; font-weight: 800; color: var(--accent); }
+.cs-zone__item { display: flex; flex-direction: column; gap: 4px; }
+.cs-zone__btn { width: 100%; justify-content: center; background: var(--plate); }
+.cs-zone__desc { margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.cs-icon { flex: none; margin-right: 6px; vertical-align: -2px; }
+/* [반 삭제]: 흰 바탕 + 벽돌색 실선 테두리·글자, 마우스를 올리면 벽돌색 바탕 흰 글자 */
+.nbtn.cs-danger { display: inline-flex; align-items: center; justify-content: center; font-weight: 800; color: var(--danger); background: var(--plate); box-shadow: inset 0 0 0 2px var(--danger); }
+.nbtn.cs-danger:hover:not(:disabled),
+.nbtn.cs-danger:focus-visible { color: var(--plate); background: var(--danger); }
+.cs-archived { padding-top: 10px; border-top: 1px dashed var(--zone-line); }
 .cs-archived__toggle { display: flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0; font: inherit; font-weight: 700; color: var(--ink-2); background: none; border: 0; cursor: pointer; }
 .cs-archived__toggle:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .cs-archived__list { display: grid; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
 .cs-archived__list[hidden] { display: none; }
-.cs-archived__item { display: grid; gap: 2px; padding: 10px 12px; background: var(--wall); border: 1px solid var(--rule); }
+.cs-archived__item { display: grid; gap: 2px; padding: 10px 12px; background: var(--plate); border: 1px solid var(--zone-line); }
 .cs-archived__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+
+/* 새 반 만들기: 학생 번호 */
+.cs-label { font-weight: 700; }
+.cs-input--num { width: 4.2em; text-align: center; }
+.cs-num__span { margin-left: 2px; }
+.cs-link { align-self: flex-start; padding: 2px 0; font: inherit; font-size: 14px; color: var(--ink-2); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.cs-link:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cs-num-preview { margin: 0; font-weight: 700; }
+.cs-num-preview:empty { display: none; }
+.cs-num-problem { display: grid; gap: 2px; margin: 0; font-weight: 800; color: var(--accent); } /* 잘못 쓴 번호: 올리브색 굵은 글씨 */
+.cs-num-problem[hidden] { display: none; }
+.cs-made { display: grid; gap: 6px; margin-bottom: 12px; padding: 12px; background: var(--accent-soft); }
+.cs-made__title { margin: 0; font-weight: 800; }
+.cs-made__meta { margin: 0; }
+.cs-made__warn { font-weight: 700; color: var(--accent); }
+.cs-made__actions { display: flex; flex-wrap: wrap; gap: 6px; }
 
 /* 반 삭제 확인 창 */
 .del-class { width: min(560px, calc(100vw - 32px)); }
@@ -1571,3 +1602,5 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: var(--plate); background: va
 .del-class__field input { min-height: var(--tap); padding: 6px 10px; font-size: 18px; border: 2px solid var(--ink); }
 .del-class__status { min-height: 1.4em; margin: 6px 0 0; font-weight: 700; }
 .del-class .nbtn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.nbtn.del-class__ok { font-weight: 800; color: var(--plate); background: var(--danger); box-shadow: inset 0 0 0 2px var(--danger); }
+.nbtn.del-class__ok:hover:not(:disabled) { background: #7f2f21; }

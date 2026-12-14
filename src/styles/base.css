@@ -55,6 +55,10 @@
   --shadow-card: 4px 4px 0 rgba(27, 27, 25, 0.08);          /* 카드·패널: 오른쪽 아래 작고 연한 그림자(흐림 없음) — 그림자는 모두 이 변수로 */
   --shadow-card-hover: 4px 4px 0 rgba(27, 27, 25, 0.2);
   --shadow-frame: 0 6px 12px -4px rgba(0, 0, 0, 0.22), 0 1px 3px rgba(0, 0, 0, 0.12); /* 액자 */
+  /* 조심해서 쓰는 칸([반 설정] 반 정리)과 위험한 동작([반 삭제]·[영구 삭제])에만 */
+  --zone-bg: #e9e6df;   /* 벽색보다 한 단계 진한 따뜻한 회색 */
+  --zone-line: #b9b4a8;
+  --danger: #9b3b2a;    /* 흐린 벽돌색: 지우기 버튼에만 */
   --card-border: 2px solid var(--ink);
   --rule-strong: 2px solid var(--ink);                       /* 메뉴 줄 아래, 표 위, 큰 구역 사이 */
   --gap: 16px;

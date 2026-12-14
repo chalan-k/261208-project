@@ -77,6 +77,17 @@ export async function countClassData(classCode) {
   return { students, sessions, gallery }
 }
 
+/** 반의 실제 학생 수 ([반 설정] "내 반"의 학생 n명) */
+export async function countStudents(classCode) {
+  return (await getCountFromServer(query(collection(db(), 'students'), where('classCode', '==', classCode)))).data().count
+}
+
+/** 학생 한 명의 감상 수 ([학생] 탭 [빼기] 확인 상자) */
+export async function countStudentSessions(classCode, studentUid) {
+  const q = query(collection(db(), 'sessions'), where('classCode', '==', classCode), where('studentUid', '==', studentUid))
+  return (await getCountFromServer(q)).data().count
+}
+
 /** 반 설정 저장 (작품 보여 주기 방식, 고르기 방식, 갤러리, 루미 대화 횟수). 예전 필드 artworkIds는 artworkShow로 옮기고 지움 */
 /** 반 설정 저장 ([반 설정] 탭: 작품 고르기 화면·갤러리·루미). 넘긴 값만 바꿈 */
 export async function updateClassSettings(classCode, { artworkShow, chooseMode, gallery, lumi }) {

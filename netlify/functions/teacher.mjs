@@ -1,10 +1,10 @@
 // netlify/functions/teacher.mjs
 // 교사용 서버 작업 (모두 Authorization: Bearer <교사 구글 로그인 ID 토큰> 필요)
 //   action: "register"       { inviteCode }                → 교사 등록
-//   action: "createStudents" { classCode, ranges: [{ start, count }, …] } → 번호 묶음으로 학생 만들기
-//        예: [{ start: 1, count: 10 }, { start: 51, count: 10 }] → 1~10, 51~60번. 번호는 1~99
-//        묶음끼리 겹치거나 이미 있는 번호가 있으면 하나도 만들지 않고 400 ("12번은 이미 있어요")
-//        이미 만든 반에도 더 추가할 수 있음(기존 학생은 그대로)
+//   action: "createStudents" { classCode, numbers: [1, 2, 3, 51] } → 그 번호의 학생 만들기 (PIN 1234)
+//        [반 설정] 새 반 만들기(반과 함께), [학생] 탭 [+ 학생 추가]가 부름. 번호는 1~99
+//        번호가 겹치거나 이미 있는 번호가 있으면 하나도 만들지 않고 400 ("12번은 이미 있어요")
+//   action: "removeStudent"  { classCode, number }         → 학생 한 명 빼기 (전학 등): 그 학생의 감상 세션·갤러리 글 → 학생 문서·PIN 해시 → 로그인 계정
 //   action: "deleteClass"    { classId, confirmName }      → 반 영구 삭제 (반 이름을 그대로 넣어야 함, 주인 교사만)
 //        지우는 순서: 감상 세션(표시·대화·고친 글은 세션 문서 안의 칸) → 갤러리 글 → 학생 문서·PIN 해시 → 학생 로그인 계정(Auth) → 반 문서
 //        Firestore는 500개씩 batch. 시작할 때 반 문서에 deleting: true → 중간에 실패해도 다시 부르면 이어서 지움(그동안 학생 로그인 막힘)
@@ -54,22 +54,24 @@ function studentNumber(value) {
   return n;
 }
 
-/** 번호 묶음 [{ start, count }] → 번호 목록 (범위·겹침 검사) */
-function numbersFromRanges(ranges) {
-  if (!Array.isArray(ranges) || !ranges.length) throw new HttpError(400, '번호 묶음을 넣어 주세요.');
+/** 번호 배열 → 검사한 번호 목록 (1~99, 정수, 겹침 없음) */
+function checkedNumbers(list) {
+  if (!Array.isArray(list) || !list.length) throw new HttpError(400, '만들 번호를 넣어 주세요.');
   const seen = new Set();
-  for (const r of ranges) {
-    const start = Number(r?.start);
-    const count = Number(r?.count);
-    if (!Number.isInteger(start) || !Number.isInteger(count) || count < 1) throw new HttpError(400, '시작 번호와 인원을 확인해 주세요.');
-    const end = start + count - 1;
-    if (!isStudentNumber(start) || !isStudentNumber(end)) throw new HttpError(400, `번호는 1~${MAX_NUMBER}번까지예요.`);
-    for (let n = start; n <= end; n++) {
-      if (seen.has(n)) throw new HttpError(400, `${n}번이 묶음 두 곳에 들어 있어요.`);
-      seen.add(n);
-    }
+  for (const v of list) {
+    const n = Number(v);
+    if (!isStudentNumber(n)) throw new HttpError(400, `번호는 1~${MAX_NUMBER}번까지예요.`);
+    if (seen.has(n)) throw new HttpError(400, `${n}번이 두 번 들어 있어요.`);
+    seen.add(n);
   }
   return [...seen].sort((a, b) => a - b);
+}
+
+/** 반의 실제 학생 수 → classes.studentCount */
+async function syncStudentCount(classSnap, classCode) {
+  const count = (await db.collection('students').where('classCode', '==', classCode).count().get()).data().count;
+  await classSnap.ref.update({ studentCount: count, updatedAt: FieldValue.serverTimestamp() });
+  return count;
 }
 
 // ── 학생 한 명에 대한 작업을 batch에 담기 (한 명 작업과 일괄 작업이 같은 코드를 씀)
@@ -169,7 +171,7 @@ export default handler(async (req, body) => {
   }
 
   if (action === 'createStudents') {
-    const numbers = numbersFromRanges(body.ranges);
+    const numbers = checkedNumbers(body.numbers);
     const snaps = await db.getAll(...numbers.map((n) => db.doc(`students/${studentUid(classCode, n)}`)));
     const taken = numbers.filter((_, i) => snaps[i].exists);
     if (taken.length) throw new HttpError(400, `${taken.slice(0, 5).map((n) => `${n}번`).join(', ')}${taken.length > 5 ? ` 등 ${taken.length}명` : ''}은 이미 있어요.`);
@@ -220,6 +222,21 @@ export default handler(async (req, body) => {
   const uid = studentUid(classCode, number);
   const studentSnap = await db.doc(`students/${uid}`).get();
   if (!studentSnap.exists) throw new HttpError(404, '그 번호의 학생이 없어요.');
+
+  if (action === 'removeStudent') {
+    // 반 삭제(deleteClass)와 같은 순서를 학생 한 명에게: 감상 세션(표시·대화·고친 글 포함) → 갤러리 글 → 학생 문서·PIN 해시 → 로그인 계정
+    const sessions = await deleteWhere('sessions', 'studentUid', uid);
+    const gallery = await deleteWhere('gallery', 'studentUid', uid);
+    const batch = db.batch();
+    batch.delete(studentSnap.ref);
+    batch.delete(db.doc(`studentSecrets/${uid}`));
+    await batch.commit();
+    await adminAuth.deleteUser(uid).catch((e) => {
+      if (e?.code !== 'auth/user-not-found') throw e;
+    });
+    const studentCount = await syncStudentCount(classSnap, classCode);
+    return { ok: true, number, deleted: { sessions, gallery }, studentCount };
+  }
 
   if (action === 'resetPin' || action === 'unlock') {
     const batch = db.batch();

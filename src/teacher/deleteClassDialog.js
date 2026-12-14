@@ -57,7 +57,7 @@ export function openDeleteClassDialog(cls) {
     <p class="del-class__status" data-status role="status" aria-live="polite"></p>
     <div class="confirm-box__actions">
       <button type="button" class="nbtn" data-cancel>취소</button>
-      <button type="button" class="nbtn nbtn--dark" data-delete-ok disabled>영구 삭제</button>
+      <button type="button" class="nbtn del-class__ok" data-delete-ok disabled>영구 삭제</button>
     </div>`
   document.body.append(d)
   const back = document.activeElement
