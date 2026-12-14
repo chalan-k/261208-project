@@ -354,9 +354,12 @@ body.t-teacher .panel.tab-panel {
 .museum-bg {
   position: relative;
   z-index: 0; /* ::before 막을 카드보다 뒤(배경 바로 위)에 두는 쌓임 맥락 */
-  background: var(--wall) url("/bg/gallery-wall.svg") center / cover no-repeat fixed;
+  /* contain: 화면 크기와 상관없이 그림 전체(위·아래 액자까지)가 잘리지 않게, 남는 곳은 벽색 */
+  background: var(--wall) url("/bg/gallery-wall.svg") center center / contain no-repeat fixed;
   min-height: 100vh;
 }
+/* 위 메뉴 줄(64px)이 있는 학생 메뉴: 그림을 메뉴 줄 높이의 절반만큼 내려, 메뉴 줄 아래 남은 칸의 가운데에 */
+body.museum-bg:has(.topbar) { background-position: center calc(50% + 32px); }
 .museum-bg::before {
   content: '';
   position: fixed;
@@ -366,7 +369,7 @@ body.t-teacher .panel.tab-panel {
   opacity: var(--museum-veil);
   pointer-events: none;
 }
-/* 그림 아래쪽에 나무 바닥이 있으니 38번 걸레받이·나무 바닥 띠와 위에서 비추는 조명은 숨김 (바닥이 두 번 나오지 않게) */
+/* 액자 배경 화면에서는 38번 걸레받이·나무 바닥 띠와 위에서 비추는 조명을 숨김 (액자만 보이게) */
 body.museum-bg .app-shell {
   padding-bottom: 0;
   background: transparent;
@@ -399,10 +402,11 @@ body.museum-bg .home-view {
 .museum-bg .resume__who { margin-inline: auto; }
 .museum-bg .home-view__hello p { margin-top: 4px; }
 .museum-bg .entry__top .btn--ghost { background: rgba(244, 243, 239, 0.85); }
-/* 크롬북 세로·작은 화면: fixed 배경이 끊기지 않게 */
+/* 크롬북 세로·작은 화면: fixed 배경이 끊기지 않게 scroll (위치는 가운데 그대로) */
 @media (max-width: 700px), (orientation: portrait) {
-  .museum-bg {
+  .museum-bg,
+  body.museum-bg:has(.topbar) {
     background-attachment: scroll;
-    background-position: center bottom;
+    background-position: center center;
   }
 }
