@@ -152,13 +152,17 @@
 }
 .ticket:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .ticket:not(:disabled):not(.is-disabled):active { transform: translateY(-1px); }
-/* 누를 수 없을 때(이어 할 감상이 없음·갤러리가 닫힘) */
+/* 누를 수 없을 때(이어 할 감상이 없음·갤러리가 닫힘): 표는 불투명 그대로(뒤 배경이 비치지 않게), 색만 빼서 흐리게 */
 .ticket:disabled,
-.ticket.is-disabled {
-  opacity: 0.55;
-  filter: grayscale(0.7) drop-shadow(3px 4px 0 var(--ticket-shadow));
-  cursor: default;
-}
+.ticket.is-disabled { cursor: default; }
+.ticket:disabled .ticket__stub,
+.ticket.is-disabled .ticket__stub { background: #a9a79f; }
+.ticket:disabled .ticket__stub img,
+.ticket.is-disabled .ticket__stub img { filter: grayscale(1); opacity: 0.6; }
+.ticket:disabled :is(.ticket__admit, .ticket__title, .ticket__info),
+.ticket.is-disabled :is(.ticket__admit, .ticket__title, .ticket__info) { color: #a3a19a; }
+.ticket:disabled .ticket__barcode,
+.ticket.is-disabled .ticket__barcode { opacity: 0.25; }
 .home-view__note {
   max-width: 980px;
   padding: 12px 18px;

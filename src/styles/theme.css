@@ -356,6 +356,9 @@ body.t-teacher .panel.tab-panel {
   background: var(--wall) url("/bg/gallery-wall.svg") center center / contain no-repeat fixed;
   min-height: 100vh;
 }
+/* 학생 메뉴 전용: 가운데가 빈, 양옆에만 액자가 있는 그림(public/bg/gallery-edge.svg) + 아주 옅게(막 .5)
+   → 인사말·입장권 뒤로 액자가 겹치지 않음. 로그인 화면은 gallery-wall.svg·막 0 그대로 (student.js showView가 홈일 때 붙임) */
+.museum-bg.museum-bg--edge { background-image: url("/bg/gallery-edge.svg"); --museum-veil: .5; }
 /* 위 메뉴 줄(64px)이 있는 학생 메뉴: 그림을 메뉴 줄 높이의 절반만큼 내려, 메뉴 줄 아래 남은 칸의 가운데에 */
 body.museum-bg:has(.topbar) { background-position: center calc(50% + 32px); }
 .museum-bg::before {
@@ -388,11 +391,10 @@ body.museum-bg .home-view {
   padding: 4px 12px;
   background: rgba(244, 243, 239, 0.85);
 }
-/* 학생 메뉴 인사말(루미 + 제목 + 한 줄): 한 덩어리 뒤에 옅은 벽색 */
+/* 학생 메뉴 인사말(루미 + 제목 + 한 줄): 배경이 옅어서 뒤 바탕 띠 없음(투명) */
 .museum-bg .home-view__hello {
   padding: 8px 22px 8px 12px;
-  background: rgba(244, 243, 239, 0.88);
-  border-radius: 4px;
+  background: transparent;
 }
 .museum-bg .home__title,
 .museum-bg .home__lead,
