@@ -25,66 +25,139 @@
 
 /* ══ 홈 ══ */
 .app-shell.is-home { grid-template-rows: auto minmax(0, 1fr); }
+/* 위 메뉴 줄을 뺀 나머지 높이에서 인사말 + 입장권 4장이 한 덩어리로 가운데.
+   낮은 화면에서는 margin-block: auto라 위가 잘리지 않고 위부터 차례로 보이며 스크롤 */
 .home-view {
   min-height: 0;
   overflow: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
-  padding: 16px 24px 24px;
+  padding: 16px 24px 30px;
+}
+.home-view__center {
+  width: 100%;
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
 }
 .home-view__hello {
   display: flex;
   align-items: center;
   gap: 16px;
 }
-.home-view__hello h1 { font-size: 32px; }
+.home-view__hello h1 { font-size: 32px; font-weight: 800; }
 .home-view__hello h1:focus { outline: none; }
 .home-view__hello p { color: var(--text-muted); }
-.home-grid {
+
+/* ══ 메뉴 = 미술관 입장권 (2×2, 폭 760px 이하는 1줄) ══
+   한 장 = 왼쪽 떼는 칸(색 바탕 + 그림 104px) + 오른쪽 본문(흰 바탕, 왼쪽 3px 점선 = 떼는 선)
+   떼는 선 위·아래 반원 홈(지름 26px)은 radial-gradient 마스크로 팜. 그림자는 마스크 모양을 따라가게 drop-shadow */
+.ticket-grid {
   width: 100%;
-  max-width: 980px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 450px));
+  justify-content: center;
+  gap: 24px;
 }
-.home-card {
+@media (max-width: 760px) {
+  .ticket-grid { grid-template-columns: minmax(0, 450px); }
+}
+.ticket {
+  --ticket-color: var(--accent);
+  --ticket-shadow: rgba(27, 27, 25, 0.1);
+  --notch: 13px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  min-height: 132px;
-  padding: 20px 24px;
+  height: 150px;
+  padding: 0;
   font: inherit;
   text-align: left;
   text-decoration: none;
-  color: var(--text);
-  background: var(--surface);
-  border: 2px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
+  color: var(--ink);
+  background: none;
+  border: 0;
   cursor: pointer;
   touch-action: manipulation;
+  filter: drop-shadow(3px 4px 0 var(--ticket-shadow));
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
-.home-card:active { transform: scale(0.98); }
-.home-card--main:not(:disabled) {
-  color: var(--plate);
-  background: var(--primary);
-  border-color: var(--primary);
+.ticket--continue { --ticket-color: #5d6b25; }
+.ticket--new { --ticket-color: #c2a15a; }
+.ticket--class { --ticket-color: #4f6d8c; }
+.ticket--mine { --ticket-color: #8c6a9f; }
+.ticket__stub {
+  flex: 0 0 140px;
+  display: grid;
+  place-items: center;
+  background: var(--ticket-color);
+  border-radius: 8px 0 0 8px;
+  /* 오른쪽 위·아래 모서리에 반원 홈 (위 반쪽 + 아래 반쪽 마스크를 겹침) */
+  -webkit-mask:
+    radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 100% 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 100% 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
 }
-.home-card--main:not(:disabled) .home-card__info { color: var(--accent-soft); }
-.home-card:disabled,
-.home-card.is-disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  transform: none;
+.ticket__stub img {
+  width: 104px;
+  height: 104px;
+  border: 4px solid #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
-.home-card__icon { font-size: 28px; line-height: 1; }
-.home-card__title { font-size: 26px; font-weight: 800; }
-.home-card__info { color: var(--text-muted); }
-@media (hover: hover) {
-  .home-card:not(:disabled):not(.is-disabled):hover { border-color: var(--primary); }
+.ticket__body {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 22px;
+  background: #fff;
+  border-left: 3px dashed #d3d0c8;
+  border-radius: 0 8px 8px 0;
+  /* 왼쪽 위·아래 모서리에 반원 홈 */
+  -webkit-mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle at 0 0, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat,
+    radial-gradient(circle at 0 100%, transparent var(--notch), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat;
+}
+.ticket__admit {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #77756f;
+}
+.ticket__title { font-size: 25px; font-weight: 800; line-height: 1.25; }
+.ticket__info { padding-right: 70px; font-size: 15px; line-height: 1.45; color: #4a4945; }
+/* 장식 바코드 (화면 읽기 프로그램은 건너뜀) */
+.ticket__barcode {
+  position: absolute;
+  right: 22px;
+  bottom: 16px;
+  width: 64px;
+  height: 20px;
+  background: repeating-linear-gradient(90deg, #1d1d1b 0 2px, transparent 2px 4px, #1d1d1b 4px 5px, transparent 5px 7px, #1d1d1b 7px 10px, transparent 10px 12px);
+}
+/* 마우스를 올리거나 키보드 포커스: 표 전체가 위로 3px, 그림자 진하게. 포커스는 올리브 2px 바깥 테두리 */
+.ticket:not(:disabled):not(.is-disabled):hover,
+.ticket:focus-visible {
+  --ticket-shadow: rgba(27, 27, 25, 0.22);
+  transform: translateY(-3px);
+}
+.ticket:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ticket:not(:disabled):not(.is-disabled):active { transform: translateY(-1px); }
+/* 누를 수 없을 때(이어 할 감상이 없음·갤러리가 닫힘) */
+.ticket:disabled,
+.ticket.is-disabled {
+  opacity: 0.55;
+  filter: grayscale(0.7) drop-shadow(3px 4px 0 var(--ticket-shadow));
+  cursor: default;
 }
 .home-view__note {
   max-width: 980px;
@@ -92,10 +165,6 @@
   font-weight: 700;
   background: var(--accent-soft);
   border-radius: var(--radius);
-}
-@media (orientation: portrait) {
-  .home-grid { grid-template-columns: 1fr; }
-  .home-card { min-height: 100px; }
 }
 
 /* ── 단계 표시줄 (+ 오른쪽 [다른 그림 고르기]) */

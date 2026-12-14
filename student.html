@@ -27,36 +27,56 @@
           <button type="button" class="nbtn nbtn--dark pin-band__btn" data-pin-now>지금 바꾸기</button>
           <button type="button" class="nbtn pin-band__btn" data-pin-close>닫기</button>
         </div>
-        <div class="home-view__hello">
-          <img src="/lumi.svg" alt="" width="88" height="88" />
-          <div>
-            <h1 id="home-title" tabindex="-1">안녕, <span data-nick></span>!</h1>
-            <p>오늘은 무엇을 해 볼까?</p>
+        <!-- 인사말 + 입장권 4장: 위 메뉴 줄 아래 남은 칸의 가운데 (낮은 화면에서는 위부터 스크롤) -->
+        <div class="home-view__center">
+          <div class="home-view__hello">
+            <img src="/lumi.svg" alt="" width="88" height="88" />
+            <div>
+              <h1 id="home-title" tabindex="-1">안녕, <span data-nick></span>!</h1>
+              <p>오늘은 무엇을 해 볼까?</p>
+            </div>
           </div>
+          <!-- 메뉴 = 미술관 입장권 (왼쪽 떼는 칸 그림 + 오른쪽 본문, 그림은 옆에 글이 있어 alt="") -->
+          <div class="ticket-grid">
+            <button type="button" data-act="continue" disabled class="ticket ticket--continue">
+              <span class="ticket__stub"><img src="/icons/menu-continue.svg" alt="" width="104" height="104" /></span>
+              <span class="ticket__body">
+                <span class="ticket__admit" aria-hidden="true">ADMIT ONE · 01</span>
+                <span class="ticket__title">이어 하기</span>
+                <span class="ticket__info" data-continue-info>확인하는 중이에요…</span>
+                <span class="ticket__barcode" aria-hidden="true"></span>
+              </span>
+            </button>
+            <button type="button" data-act="new" disabled class="ticket ticket--new">
+              <span class="ticket__stub"><img src="/icons/menu-new.svg" alt="" width="104" height="104" /></span>
+              <span class="ticket__body">
+                <span class="ticket__admit" aria-hidden="true">ADMIT ONE · 02</span>
+                <span class="ticket__title">새 감상 시작</span>
+                <span class="ticket__info">그림을 골라 처음부터</span>
+                <span class="ticket__barcode" aria-hidden="true"></span>
+              </span>
+            </button>
+            <a href="/gallery.html" data-act="gallery" class="ticket ticket--class">
+              <span class="ticket__stub"><img src="/icons/menu-class.svg" alt="" width="104" height="104" /></span>
+              <span class="ticket__body">
+                <span class="ticket__admit" aria-hidden="true">ADMIT ONE · 03</span>
+                <span class="ticket__title">우리 반 갤러리</span>
+                <span class="ticket__info" data-gallery-info></span>
+                <span class="ticket__barcode" aria-hidden="true"></span>
+              </span>
+            </a>
+            <a href="/records.html" data-act="records" class="ticket ticket--mine">
+              <span class="ticket__stub"><img src="/icons/menu-mine.svg" alt="" width="104" height="104" /></span>
+              <span class="ticket__body">
+                <span class="ticket__admit" aria-hidden="true">ADMIT ONE · 04</span>
+                <span class="ticket__title">나의 갤러리</span>
+                <span class="ticket__info">마친 감상 모음 · 고치기 · 갤러리에 올리기</span>
+                <span class="ticket__barcode" aria-hidden="true"></span>
+              </span>
+            </a>
+          </div>
+          <p class="home-view__note" data-note role="status" hidden></p>
         </div>
-        <div class="home-grid">
-          <button type="button" class="home-card home-card--main" data-act="continue" disabled>
-            <span class="home-card__icon" aria-hidden="true">▶</span>
-            <span class="home-card__title">이어 하기</span>
-            <span class="home-card__info" data-continue-info>확인하는 중이에요…</span>
-          </button>
-          <button type="button" class="home-card" data-act="new" disabled>
-            <span class="home-card__icon" aria-hidden="true">✨</span>
-            <span class="home-card__title">새 감상 시작</span>
-            <span class="home-card__info">그림을 골라 처음부터</span>
-          </button>
-          <a class="home-card" href="/gallery.html" data-act="gallery">
-            <span class="home-card__icon" aria-hidden="true">🖼️</span>
-            <span class="home-card__title">우리 반 갤러리</span>
-            <span class="home-card__info" data-gallery-info></span>
-          </a>
-          <a class="home-card" href="/records.html" data-act="records">
-            <span class="home-card__icon" aria-hidden="true">📒</span>
-            <span class="home-card__title">나의 갤러리</span>
-            <span class="home-card__info">마친 감상 모음 · 고치기 · 갤러리에 올리기</span>
-          </a>
-        </div>
-        <p class="home-view__note" data-note role="status" hidden></p>
       </main>
 
       <nav class="stepper" aria-label="감상 단계" hidden>

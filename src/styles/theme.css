@@ -31,7 +31,6 @@ body {
 .center-box,
 .entry__box,
 .records-section:not(.records-section--plain),
-.home-card,
 .g-card,
 .pf-card,
 .aw-card,
@@ -57,7 +56,6 @@ body {
 
 /* 누를 수 있는 카드: 마우스를 올리면 그림자가 검정으로 */
 @media (hover: hover) {
-  .home-card:hover,
   .pf-card:hover,
   .aw-card:hover,
   .doing-item:hover:not(:disabled),
@@ -380,27 +378,26 @@ body.museum-bg .home-view {
 }
 /* 학생 메뉴의 위 메뉴 줄은 흰 바탕 */
 .museum-bg .topbar { background: var(--plate); }
-/* 카드는 거의 불투명한 흰 바탕 (테두리·그림자는 그대로). 누를 수 없는 카드는 바탕은 그대로 두고 글만 흐리게 */
-.museum-bg .entry__box,
-.museum-bg .home-card { background-color: rgba(255, 255, 255, 0.97); }
-.museum-bg .home-card:disabled,
-.museum-bg .home-card.is-disabled { opacity: 1; }
-.museum-bg .home-card:disabled > *,
-.museum-bg .home-card.is-disabled > * { opacity: 0.5; }
+/* 카드는 거의 불투명한 흰 바탕 (테두리·그림자는 그대로). 학생 메뉴 입장권은 student.css .ticket */
+.museum-bg .entry__box { background-color: rgba(255, 255, 255, 0.97); }
 /* 카드 밖 제목·안내 글: 글 뒤에 옅은 벽색 띠 */
 .museum-bg .home__title,
 .museum-bg .home__lead,
-.museum-bg .resume__who,
-.museum-bg .home-view__hello h1,
-.museum-bg .home-view__hello p {
+.museum-bg .resume__who {
   width: fit-content;
   padding: 4px 12px;
   background: rgba(244, 243, 239, 0.85);
 }
+/* 학생 메뉴 인사말(루미 + 제목 + 한 줄): 한 덩어리 뒤에 옅은 벽색 */
+.museum-bg .home-view__hello {
+  padding: 8px 22px 8px 12px;
+  background: rgba(244, 243, 239, 0.88);
+  border-radius: 4px;
+}
 .museum-bg .home__title,
 .museum-bg .home__lead,
 .museum-bg .resume__who { margin-inline: auto; }
-.museum-bg .home-view__hello p { margin-top: 4px; }
+.museum-bg .home-view__hello p { margin-top: 2px; }
 .museum-bg .entry__top .btn--ghost { background: rgba(244, 243, 239, 0.85); }
 /* 크롬북 세로·작은 화면: fixed 배경이 끊기지 않게 scroll (위치는 가운데 그대로) */
 @media (max-width: 700px), (orientation: portrait) {
