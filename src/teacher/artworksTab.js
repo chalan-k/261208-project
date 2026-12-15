@@ -12,7 +12,7 @@ import { esc } from '../lib/dom.js'
 import { artImgAttrs } from '../lib/image.js'
 import { displayTitle } from '../lib/artwork.js'
 import { normalizeArtworkShow, RANDOM_MIN, RANDOM_MAX, MAX_CARDS } from '../lib/showArtworks.js'
-import { listArtworksByOwner, listArtworksByIds, createArtwork, updateArtwork, updateArtworkShow } from '../lib/store.js'
+import { listArtworksByOwner, listArtworksByIds, createArtwork, updateArtwork, updateArtworkShow, deleteArtwork, listClassSessions } from '../lib/store.js'
 import { confirmBox } from '../components/confirmBox.js'
 import { openArtworkDrawer } from './artworkDrawer.js'
 import { loadPresets, loadDescriptions, presetToArtwork } from './presets.js'
@@ -116,10 +116,10 @@ export async function render(panel, ctx) {
   function items() {
     const pm = byPreset()
     const out = []
-    for (const a of [...byId.values()].reverse()) if (a.ownerUid === me && !a.presetId) out.push({ key: a.id, artwork: a, preset: null })
+    for (const a of [...byId.values()].reverse()) if (a.ownerUid === me && !a.presetId && !a.replacedBy) out.push({ key: a.id, artwork: a, preset: null })
     for (const p of presets) out.push({ key: pm.get(p.presetId)?.id ?? `preset:${p.presetId}`, artwork: pm.get(p.presetId) ?? null, preset: p })
     const listed = new Set(out.map((i) => i.key))
-    for (const a of byId.values()) if (!listed.has(a.id) && (a.ownerUid === me || show.artworkIds.includes(a.id))) out.push({ key: a.id, artwork: a, preset: null })
+    for (const a of byId.values()) if (!listed.has(a.id) && !a.replacedBy && (a.ownerUid === me || show.artworkIds.includes(a.id))) out.push({ key: a.id, artwork: a, preset: null })
     return out
   }
   const field = (it, k) => it.artwork?.[k] ?? it.preset?.[k]
@@ -168,6 +168,7 @@ export async function render(panel, ctx) {
         <label for="aw-search" class="visually-hidden">제목, 화가로 찾기</label>
         <input id="aw-search" class="aw-search" type="search" placeholder="제목, 화가로 찾기" value="${esc(view.text)}" />
         <span class="aw-spacer"></span>
+        <button type="button" class="aw-btn" data-dedupe hidden></button>
         <button type="button" class="aw-btn" data-add-visible>보이는 작품 모두 담기</button>
         <button type="button" class="aw-btn aw-btn--dark" data-new>+ 작품 직접 추가</button>
       </div>
@@ -271,6 +272,85 @@ export async function render(panel, ctx) {
   function redraw() {
     drawShelf()
     drawGrid()
+    drawDedupe()
+  }
+
+  // ── 겹치는 작품: 직접 추가한 작품(presetId 없음) 중 교과서 명화와 같은 그림
+  //    (위키미디어 파일 이름이 같거나, 괄호를 뺀 제목이 같음. 예: 첫 구현의 [예시 작품] 8점)
+  const wmFile = (u) => {
+    const m = /\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?#]+)/.exec(u ?? '') || /File:([^?#]+)/.exec(u ?? '')
+    return m ? decodeURIComponent(m[1]).replace(/ /g, '_').toLowerCase() : ''
+  }
+  const bareTitle = (t) => String(t ?? '').replace(/\(.*?\)/g, '').replace(/\s+/g, '')
+  function duplicates() {
+    const byFile = new Map(presets.map((p) => [wmFile(p.sourceUrl), p]))
+    const byTitle = new Map(presets.map((p) => [bareTitle(p.titleKo), p]))
+    return [...byId.values()]
+      .filter((a) => a.ownerUid === me && !a.presetId && !a.replacedBy)
+      .map((a) => ({ a, p: byFile.get(wmFile(a.imageUrl)) ?? byTitle.get(bareTitle(a.title)) }))
+      .filter((d) => d.p)
+  }
+  function drawDedupe() {
+    const btn = $('[data-dedupe]')
+    const n = duplicates().length
+    btn.hidden = !n
+    btn.textContent = `겹치는 작품 ${n}점 정리`
+  }
+
+  async function dedupe(btn) {
+    const dups = duplicates()
+    if (!dups.length) return
+    const list = dups.map(({ a, p }) => `「${displayTitle(a)}」→「${p.titleKo}」`).join(' · ')
+    if (!(await confirmBox({ title: `겹치는 작품 ${dups.length}점을 정리할까요?`, message: `직접 추가한 작품 중 교과서 명화와 같은 그림이에요. 모든 반 선반에서 교과서 명화로 바꾸고, 겹치는 작품은 삭제해요(학생 감상 기록이 있는 작품은 기록을 위해 숨겨만 둬요). ${list}`, ok: '정리하기' }))) return
+    btn.disabled = true
+    btn.textContent = '정리하는 중…'
+    try {
+      // 감상 기록이 가리키는 작품 (보관한 반 포함)
+      const allClasses = [...(ctx.classes ?? []), ...(ctx.archivedClasses ?? [])]
+      const used = new Set()
+      for (const c of allClasses) for (const s of await listClassSessions(c.classCode)) used.add(s.artworkId)
+      // 겹치는 작품 → 교과서 명화 문서 (없으면 만듦)
+      const swap = new Map()
+      for (const { a, p } of dups) swap.set(a.id, (await ensureArtwork({ artwork: null, preset: p })).id)
+      const swapIds = (ids) => [...new Set(ids.map((id) => swap.get(id) ?? id))]
+      // 모든 반 선반에서 바꿈
+      for (const c of allClasses) {
+        const isCur = c.classCode === cls.classCode
+        const s = isCur ? show : normalizeArtworkShow(c)
+        if (!s.artworkIds.some((id) => swap.has(id))) continue
+        const next = { ...s, artworkIds: swapIds(s.artworkIds) }
+        if (isCur) {
+          show = next
+          await saveShow()
+        } else {
+          await updateArtworkShow(c.classCode, next)
+          c.artworkShow = normalizeArtworkShow({ artworkShow: next })
+          delete c.artworkIds
+        }
+      }
+      // 겹치는 작품: 기록이 없으면 삭제, 있으면 숨김
+      let removed = 0
+      let hidden = 0
+      for (const { a } of dups) {
+        if (used.has(a.id)) {
+          await updateArtwork(a.id, { replacedBy: swap.get(a.id) })
+          a.replacedBy = swap.get(a.id)
+          hidden++
+        } else {
+          await deleteArtwork(a.id)
+          byId.delete(a.id)
+          removed++
+        }
+      }
+      redraw()
+      flashSaved(`겹치는 작품 정리: 삭제 ${removed}점${hidden ? ` · 기록이 있어 숨김 ${hidden}점` : ''} ✓`)
+    } catch (err) {
+      console.error(err)
+      ctx.notify('다 정리하지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.')
+      redraw()
+    } finally {
+      btn.disabled = false
+    }
   }
 
   // ── 담기 / 빼기
@@ -409,6 +489,7 @@ export async function render(panel, ctx) {
       return
     }
     if (b && 'addVisible' in b.dataset) return addVisible(b)
+    if (b && 'dedupe' in b.dataset) return dedupe(b)
     if (b && 'new' in b.dataset) return openDrawer(null)
     const card = e.target.closest('.aw-card')
     if (card && !b) toggleCard(card)

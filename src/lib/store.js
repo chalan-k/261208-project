@@ -135,6 +135,7 @@ export async function listStudents(classCode) {
 const ARTWORK_FIELDS = [
   'title', 'titleKo', 'titleOriginal', 'artist', 'year', 'collection', 'imageUrl', 'thumbUrl', 'license', 'sourceUrl', 'credit',
   'cardCrop', 'focus', 'aiContext', 'aiContextDefault', 'intro', 'description', 'presetId', 'tags', 'region', 'note', 'frame',
+  'replacedBy', // 겹치는 작품 정리로 교과서 명화 문서로 바꾼 예전 문서 (감상 기록 때문에 남김, 작품 목록에서는 숨김)
 ]
 
 function pickArtworkFields(data) {

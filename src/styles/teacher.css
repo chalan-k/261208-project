@@ -1152,6 +1152,7 @@ tr.is-locked .st-btn[data-row-op='unlock'] { color: var(--plate); background: va
 .aw-btn--dark { color: var(--plate); background: var(--n-ink); border-color: var(--n-ink); }
 .aw-btn--danger { color: var(--n-ink); border-color: var(--n-ink); }
 .aw-btn:disabled { opacity: 0.45; cursor: default; }
+.aw-btn[hidden] { display: none; }
 .aw-mode:focus-visible, .aw-chip:focus-visible, .aw-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) {
   .aw-mode:not([aria-pressed='true']):hover,
