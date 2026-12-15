@@ -126,27 +126,6 @@
     "region": "한국"
   },
   {
-    "presetId": "tb-009",
-    "title": "General View of Mount Geumgang",
-    "titleKo": "금강전도",
-    "artist": "정선 (Jeong Seon)",
-    "year": "1734",
-    "collection": "리움미술관(국보)",
-    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Jeong_Seon-Geumgangjeondo-pungsu_interpretation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "thumbUrl": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Jeong_Seon-Geumgangjeondo-pungsu_interpretation.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
-    "license": "Public domain",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jeong_Seon-Geumgangjeondo-pungsu_interpretation.png",
-    "credit": "정선. 금강전도, 1734. 리움미술관(국보). 이미지: Wikimedia Commons, Public domain",
-    "tags": {
-      "era": [
-        "조선"
-      ],
-      "style": [],
-      "material": []
-    },
-    "region": "한국"
-  },
-  {
     "presetId": "tb-010",
     "title": "Taejongdae, Album of Travel to Songdo",
     "titleKo": "태종대(송도기행첩)",
@@ -474,27 +453,6 @@
     "license": "Public domain",
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sehando_-_detail.jpg",
     "credit": "김정희. 세한도, 1844. 국립중앙박물관(국보). 이미지: Wikimedia Commons, Public domain",
-    "tags": {
-      "era": [
-        "조선"
-      ],
-      "style": [],
-      "material": []
-    },
-    "region": "한국"
-  },
-  {
-    "presetId": "tb-029",
-    "title": "Chaekgeori (Books and Scholar's Things)",
-    "titleKo": "책거리(책가도)",
-    "artist": "작자 미상 (Unknown)",
-    "year": "19세기",
-    "collection": "국립중앙박물관 등",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg/960px-Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg/500px-Chaekgeori%2C_1864-1872%2C_Lee_EungRok.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "license": "Public domain",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chaekgeori,_1864-1872,_Lee_EungRok.jpg",
-    "credit": "작자 미상. 책거리(책가도), 19세기. 국립중앙박물관 등. 이미지: Wikimedia Commons, Public domain",
     "tags": {
       "era": [
         "조선"
@@ -1352,12 +1310,12 @@
     "titleKo": "수련",
     "artist": "클로드 모네 (Claude Monet)",
     "year": "1906",
-    "collection": "시카고 미술관 등",
-    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg/960px-Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg/500px-Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "collection": "시카고 미술관",
+    "imageUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg/960px-Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "thumbUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg/500px-Claude_Monet_-_Water_Lilies_-_1906%2C_Ryerson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "license": "Public domain",
-    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Reflections_of_Clouds_on_the_Water-Lily_Pond.jpg",
-    "credit": "클로드 모네. 수련, 1906. 시카고 미술관 등. 이미지: Wikimedia Commons, Public domain",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Claude_Monet_-_Water_Lilies_-_1906,_Ryerson.jpg",
+    "credit": "클로드 모네. 수련, 1906. 시카고 미술관. 이미지: Wikimedia Commons, Public domain",
     "tags": {
       "era": [
         "인상주의"

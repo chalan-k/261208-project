@@ -1,6 +1,6 @@
 // 갤러리 카드 (학생 갤러리, 교사 갤러리 관리가 함께 씀)
 import { esc } from '../lib/dom.js'
-import { sizedImage } from '../lib/image.js'
+import { sizedImage, localThumb } from '../lib/image.js'
 import { splitSentences } from '../lib/metrics.js'
 import { displayTitle } from '../lib/artwork.js'
 import { markedImageHtml } from './markLayer.js'
@@ -47,7 +47,7 @@ export function galleryCardHtml(item, { artwork, name, showTitle, mine, pickable
   const title = artwork && showTitle ? `「${esc(displayTitle(artwork))}」 ${esc(artwork.artist)}` : '그림'
   return `
     <article class="g-card ${item.hidden ? 'is-hidden' : ''} ${mine ? 'is-mine' : ''}" data-id="${esc(item.id)}" data-artwork="${esc(item.artworkId)}">
-      ${artwork ? markedImageHtml({ src: sizedImage(artwork.imageUrl, 500), alt: title, marks: item.marks, className: 'g-card__img' }) : ''}
+      ${artwork ? markedImageHtml({ src: localThumb(artwork), fallback: sizedImage(artwork.imageUrl, 500), alt: title, marks: item.marks, className: 'g-card__img' }) : ''}
       <div class="g-card__body">
         <p class="g-card__meta">
           <span class="g-card__name">${esc(name)}${mine ? ' (나)' : ''}</span>

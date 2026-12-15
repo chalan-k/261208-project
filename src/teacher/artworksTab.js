@@ -9,7 +9,7 @@
 // 교과서 명화(public/presets/artworks.json)는 처음 담을 때 artworks 문서를 자동으로 만듦(presetId로 중복 확인)
 // 학생 카드 순서는 늘 무작위(학생 ID + 오늘 날짜 시드, src/lib/showArtworks.js)
 import { esc } from '../lib/dom.js'
-import { sizedImage } from '../lib/image.js'
+import { artImgAttrs } from '../lib/image.js'
 import { displayTitle } from '../lib/artwork.js'
 import { normalizeArtworkShow, RANDOM_MIN, RANDOM_MAX, MAX_CARDS } from '../lib/showArtworks.js'
 import { listArtworksByOwner, listArtworksByIds, createArtwork, updateArtwork, updateArtworkShow } from '../lib/store.js'
@@ -58,6 +58,21 @@ export async function render(panel, ctx) {
     if (!filled) continue
     a.description = filled
     updateArtwork(a.id, { description: filled }).catch((err) => console.error(err))
+  }
+
+  // 교과서 명화 목록에서 그림 파일을 바꾼 작품(예: 수련)은 이미 담긴 문서의 그림 주소·포커스도 새것으로 (조용히, 한 번)
+  // 선생님이 이미지 주소를 직접 바꾼 문서(주소가 옛 출처 파일과 다름)는 그대로 둠
+  const presetById = new Map(presets.map((p) => [p.presetId, p]))
+  const fileOf = (u) => decodeURIComponent(String(u ?? '').split('File:')[1] ?? '').replace(/ /g, '_')
+  for (const a of mineList) {
+    const p = a.presetId && presetById.get(a.presetId)
+    if (!p || !a.sourceUrl || a.sourceUrl === p.sourceUrl) continue
+    const oldFile = fileOf(a.sourceUrl)
+    if (!oldFile || !decodeURIComponent(a.imageUrl ?? '').includes(oldFile)) continue
+    const fresh = presetToArtwork(p)
+    const patch = { imageUrl: p.imageUrl, thumbUrl: p.thumbUrl, sourceUrl: p.sourceUrl, license: p.license, credit: p.credit, collection: p.collection, cardCrop: fresh.cardCrop, focus: fresh.focus }
+    Object.assign(a, patch)
+    updateArtwork(a.id, patch).catch((err) => console.error(err))
   }
 
   // 예전 "전체" 방식 → 내 작품 전체를 선반에 넣고 고른 작품으로 (무작위-내 작품 전체도 같음)
@@ -168,7 +183,7 @@ export async function render(panel, ctx) {
           .map((a) => {
             const t = displayTitle(a)
             return `<li class="aw-shelf__item" data-shelf-id="${esc(a.id)}">
-              <span class="aw-shelf__img"><img src="${esc(sizedImage(a.thumbUrl || a.imageUrl, 250))}" alt="" loading="lazy" draggable="false"></span>
+              <span class="aw-shelf__img"><img ${artImgAttrs(a, { width: 250, title: t })} alt="" draggable="false"></span>
               <span class="aw-shelf__name" title="${esc(t)}">${esc(t)}</span>
               <button type="button" class="aw-shelf__x" data-remove="${esc(a.id)}" aria-label="${esc(t)} 선반에서 빼기">×</button>
             </li>`
@@ -203,12 +218,12 @@ export async function render(panel, ctx) {
   function cardHtml(it) {
     const on = onShelf(it)
     const t = titleOf(it)
-    const img = field(it, 'thumbUrl') || field(it, 'imageUrl')
+    const img = { presetId: field(it, 'presetId'), thumbUrl: field(it, 'thumbUrl'), imageUrl: field(it, 'imageUrl') }
     const meta = [field(it, 'artist'), field(it, 'year')].filter(Boolean).join(' · ')
     return `<li class="aw-card${on ? ' is-on' : ''}" data-key="${esc(it.key)}" role="button" tabindex="0" aria-pressed="${on}"
                 aria-label="${esc(t)}${on ? ', 담김' : ''}. 누르면 ${on ? '빼요' : '우리 반 선반에 담아요'}">
       <span class="aw-card__img">
-        ${img ? `<img src="${esc(sizedImage(img, 400))}" alt="" loading="lazy" draggable="false">` : ''}
+        ${img.presetId || img.thumbUrl || img.imageUrl ? `<img ${artImgAttrs(img, { width: 500, title: t })} alt="" draggable="false">` : ''}
         ${on ? '<span class="aw-card__check" aria-hidden="true">✓</span>' : ''}
       </span>
       <span class="aw-card__body">
@@ -431,21 +446,7 @@ export async function render(panel, ctx) {
     global.dispatchEvent(new Event('change', { bubbles: true }))
   })
 
-  // 그림 서버가 한꺼번에 많이 부르면 잠깐 거절할 수 있어 조금 뒤 한 번 더
-  panel.addEventListener(
-    'error',
-    (e) => {
-      const img = e.target
-      if (img.tagName !== 'IMG' || img.dataset.retried) return
-      img.dataset.retried = '1'
-      const src = img.getAttribute('src')
-      setTimeout(() => {
-        img.removeAttribute('src')
-        img.src = src
-      }, 1500 + Math.random() * 1500)
-    },
-    true,
-  )
+  // 그림을 못 불러오면 다시 시도·회색 칸은 src/lib/image.js가 함께 처리 (data-art)
 
   redraw()
 }

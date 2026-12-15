@@ -14,7 +14,7 @@ import { displayTitle } from '../lib/artwork.js'
 import { choiceBox } from '../components/confirmBox.js'
 import { stepLabel, sawIntro, inClassArtworks } from '../lib/sessionState.js'
 import { seoulDayKey, toMs } from '../lib/seoulDay.js'
-import { sizedImage } from '../lib/image.js'
+import { sizedImage, artImgAttrs, localThumb } from '../lib/image.js'
 import { fitCrop, focusOf } from '../lib/crop.js'
 import { pickCards, MAX_CARDS } from '../lib/showArtworks.js'
 
@@ -72,7 +72,7 @@ export function mount(ctx) {
           const idx = artworks.findIndex((x) => x.id === s.artworkId)
           const title = a && sawIntro(s) ? displayTitle(a) : idx >= 0 ? `작품 ${idx + 1}` : '그림'
           return `<li><button type="button" class="doing-item ${removed ? 'is-removed' : ''}" data-doing-id="${esc(s.id)}" ${removed ? 'disabled' : ''}>
-            ${a ? `<img class="doing-item__thumb" src="${esc(sizedImage(a.imageUrl, 250))}" alt="" loading="lazy">` : '<span class="doing-item__thumb"></span>'}
+            ${a ? `<img class="doing-item__thumb" ${artImgAttrs(a, { remote: sizedImage(a.imageUrl, 250), title })} alt="">` : '<span class="doing-item__thumb"></span>'}
             <span class="doing-item__text">
               <span class="doing-item__name">${esc(title)}</span>
               <span class="doing-item__step">${removed ? '선생님이 내린 그림이에요' : esc(stepLabel(s.status))}</span>
@@ -153,7 +153,7 @@ export function mount(ctx) {
         <p>어떤 그림이 숨어 있을까?</p>
       </div>
       <figure class="choose-preview__figure" hidden>
-        <img alt="">
+        <img alt="" data-art decoding="async">
         <figcaption></figcaption>
       </figure>
     </div>
@@ -194,11 +194,11 @@ export function mount(ctx) {
                   aria-label="${label(a.id)} 카드. 누르면 뒤집혀요.">
             <span class="card__inner">
               <span class="card__face card__front">
-                <img class="card__crop" src="${sizedImage(a.imageUrl, SMALL)}" alt="" draggable="false">
+                <img class="card__crop" ${artImgAttrs(a, { remote: sizedImage(a.imageUrl, SMALL), title: label(a.id), lazy: false })} alt="" draggable="false">
                 <span class="card__tag">${label(a.id)}</span>
               </span>
               <span class="card__face card__back">
-                <img src="${sizedImage(a.imageUrl, SMALL)}" alt="" draggable="false">
+                <img ${artImgAttrs(a, { remote: sizedImage(a.imageUrl, SMALL), title: label(a.id) })} alt="" draggable="false">
                 <span class="card__tag">${label(a.id)}</span>
               </span>
             </span>
@@ -212,7 +212,6 @@ export function mount(ctx) {
       const img = card.querySelector('.card__crop')
       const refit = () => fitCrop(img.parentElement, img, focusOf(a))
       img.addEventListener('load', refit)
-      img.addEventListener('error', () => card.classList.add('is-broken'))
       if (img.complete) refit()
     })
     ro.observe(art)
@@ -228,7 +227,7 @@ export function mount(ctx) {
             (a, i) => `
           <li>
             <button type="button" class="thumb" data-id="${a.id}" aria-pressed="false">
-              <img src="${sizedImage(a.imageUrl, THUMB)}" alt="" draggable="false" loading="lazy">
+              <img ${artImgAttrs(a, { remote: sizedImage(a.imageUrl, THUMB), title: `작품 ${i + 1}` })} alt="" draggable="false">
               <span>작품 ${i + 1}</span>
             </button>
           </li>`,
@@ -250,7 +249,14 @@ export function mount(ctx) {
     figure.hidden = !id
     if (id) {
       const a = artworks.find((x) => x.id === id)
-      figImg.src = sizedImage(a.imageUrl, SMALL)
+      // 다시 쓰는 그림 칸: 지난번 실패 표시를 지우고 우리 사이트 썸네일 → 위키미디어 순서로
+      figImg.nextElementSibling?.classList.contains('img-missing') && figImg.nextElementSibling.remove()
+      figImg.style.display = ''
+      delete figImg.dataset.retried
+      const remote = sizedImage(a.imageUrl, SMALL)
+      figImg.dataset.title = label(id)
+      figImg.dataset.fallback = remote
+      figImg.src = localThumb(a) || remote
       figImg.alt = `${label(id)} 전체 그림`
       figCap.textContent = label(id)
     }

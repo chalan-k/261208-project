@@ -4,6 +4,7 @@
 // - 번호 동그라미는 HTML(%)로 → 찌그러지지 않음
 // 쓰는 곳: 확대 보기(zoomViewer), 반 갤러리 카드, 나의 갤러리, 교사 학생 기록 보기
 import { esc } from '../lib/dom.js'
+import { imgAttrs } from '../lib/image.js'
 import { svgPoints, badgeSpot } from '../lib/marks.js'
 
 /**
@@ -51,10 +52,10 @@ export function marksLayerInner(marks, { aspect = 1, selectedId = null, interact
 // object-fit: contain으로 그림이 줄어든 곳에서도 실제 그림이 그려진 자리에만 겹치도록 위치를 계산함
 
 /** 표시를 겹친 그림 HTML (bindMarkedImages(root)로 위치를 맞춤) */
-export function markedImageHtml({ src, alt = '', marks = [], className = '', loading = 'lazy', natural = false }) {
+export function markedImageHtml({ src, fallback = '', title = '', alt = '', marks = [], className = '', loading = 'lazy', natural = false }) {
   const data = (marks || []).map(({ id, shape, points, center, bbox, place, note }) => ({ id, shape, points, center, bbox, place, note }))
   return `<div class="marked ${natural ? 'marked--natural ' : ''}${className}">
-    <img class="marked__img" src="${esc(src)}" alt="${esc(alt)}" loading="${loading}">
+    <img class="marked__img" ${imgAttrs({ src, fallback, title: title || alt, lazy: loading === 'lazy' })} alt="${esc(alt)}">
     ${data.length ? `<div class="mark-layer" data-marks="${esc(JSON.stringify(data))}" hidden></div>` : ''}
   </div>`
 }

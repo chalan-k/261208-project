@@ -19,6 +19,7 @@
 //   https://www.mediawiki.org/wiki/API:Search, API:Query#Generators (generator 결과는 순서가 보장되지 않음 → index로 정렬)
 //   https://www.mediawiki.org/wiki/API:Etiquette               (User-Agent 필수, 한 번에 하나씩, maxlag)
 import { readFileSync, writeFileSync, existsSync, renameSync, mkdirSync } from 'node:fs'
+import { licenseOk } from './lib/license.mjs'
 
 const UA = 'GeurimChinguNote-preset-builder/1.0 (school art education project)'
 const WIKI = 'https://en.wikipedia.org/w/api.php'
@@ -92,17 +93,6 @@ async function fileInfo(name) {
     height: info.height,
     license: plain(info.extmetadata?.LicenseShortName?.value),
   }
-}
-
-/** 저장해도 되는 라이선스인지 */
-export function licenseOk(license) {
-  const l = license.trim()
-  return (
-    /^public domain/i.test(l) ||
-    /^PD/i.test(l) ||
-    /^CC0/i.test(l) ||
-    /(KOGL|공공누리).*(Type\s*1(?!\d)|제\s*1\s*유형|1유형)/i.test(l)
-  )
 }
 
 async function resolve(item) {

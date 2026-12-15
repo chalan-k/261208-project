@@ -4,7 +4,7 @@
 // - 크게 보기: 큰 그림 + 표시와 메모, 첫 감상, 최종 감상, 루미 대화(접어 둠), 날짜 (+ 고치기 모드: 최종 글과 표시 메모를 고침)
 // - 공개 상태 = gallery/{세션 ID} 문서: 없으면 "나만 보기", 있으면 "갤러리에 올림", hidden이면 "선생님이 숨긴 글이에요"
 import { esc, paragraphs } from '../lib/dom.js'
-import { sizedImage } from '../lib/image.js'
+import { sizedImage, localThumb } from '../lib/image.js'
 import { displayTitle } from '../lib/artwork.js'
 import { sessionMarks } from '../lib/marks.js'
 import { latestEssay } from '../lib/store.js'
@@ -40,7 +40,7 @@ export function portfolioCardHtml(s, { artwork, galleryDoc, readOnly = false, st
   const edits = s.editCount ?? (s.revisions?.length ?? 0)
   return `<li class="pf-card" data-session="${esc(s.id)}">
     <button type="button" class="pf-card__open" data-open="${esc(s.id)}" aria-label="크게 보기: ${esc(titleOf(artwork))}">
-      ${artwork ? markedImageHtml({ src: sizedImage(artwork.thumbUrl || artwork.imageUrl, 500), marks: sessionMarks(s), className: 'pf-card__img' }) : '<span class="pf-card__img"></span>'}
+      ${artwork ? markedImageHtml({ src: localThumb(artwork), fallback: sizedImage(artwork.thumbUrl || artwork.imageUrl, 500), title: titleOf(artwork), marks: sessionMarks(s), className: 'pf-card__img' }) : '<span class="pf-card__img"></span>'}
       <span class="pf-card__body">
         <span class="pf-card__title">${esc(titleOf(artwork))}</span>
         <span class="pf-card__who">${esc([artwork?.artist, artwork?.year].filter(Boolean).join(' · '))}</span>

@@ -766,3 +766,21 @@ button.mark-num::before { content: ''; position: absolute; inset: -6px; } /* 누
 .pin-band[hidden] { display: none; }
 .pin-band__text { flex: 1 1 280px; margin: 0; font-weight: 700; }
 .pin-band__btn { min-height: 40px; padding: 4px 14px; font-size: 15px; }
+
+/* 작품 그림을 끝내 못 불러왔을 때: 깨진 그림 표시 대신 회색 칸에 제목 (src/lib/image.js) */
+.img-missing {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--muted);
+  background: var(--wall-2);
+}
+.img-missing-host { position: relative; min-height: 96px; }

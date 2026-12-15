@@ -249,8 +249,9 @@ async function ensureViewer() {
   ctx.artwork = await store.getArtwork(ctx.session.artworkId)
   if (!ctx.artwork) throw new Error('작품을 찾을 수 없어요. 선생님께 알려 주세요.')
   viewer = createZoomViewer(el.art, {
-    src: ctx.artwork.imageUrl,
-    fallbackSrc: sizedImage(ctx.artwork.imageUrl, 1280),
+    // 큰 그림은 위키미디어 표준 너비 1280 (원본이 그보다 작아 실패하면 저장된 주소로)
+    src: sizedImage(ctx.artwork.imageUrl, 1280, { larger: true }),
+    fallbackSrc: ctx.artwork.imageUrl,
     alt: '내가 고른 그림', // 첫 감상 전에는 제목을 알리지 않음
     onZoomIn: () => save({ zoomCount: (ctx.session.zoomCount ?? 0) + 1 }),
     onDraw: (points) => ctx.onDraw?.(points),
