@@ -75,6 +75,31 @@ export async function render(panel, ctx) {
     updateArtwork(a.id, patch).catch((err) => console.error(err))
   }
 
+  // 교과서 명화 목록에서 뺀 작품(예: 금강전도·책거리)은 내 작품 목록에서 숨기고 내 모든 반 선반에서 뺌 (조용히, 한 번)
+  // 문서는 지우지 않음: 지난 감상 기록이 이 문서를 가리킴. 목록을 못 불러왔을 때(presets 비어 있음)는 아무것도 안 함
+  if (presets.length) {
+    const retired = new Set([...byId.values()].filter((a) => a.presetId && !presetById.has(a.presetId)).map((a) => a.id))
+    if (retired.size) {
+      for (const id of retired) byId.delete(id)
+      for (const c of ctx.classes ?? []) {
+        const s = c.classCode === cls.classCode ? show : normalizeArtworkShow(c)
+        if (!s.artworkIds.some((id) => retired.has(id))) continue
+        const next = { ...s, artworkIds: s.artworkIds.filter((id) => !retired.has(id)) }
+        if (c.classCode === cls.classCode) {
+          show = next
+          saveShow().catch((err) => console.error(err))
+        } else {
+          updateArtworkShow(c.classCode, next)
+            .then(() => {
+              c.artworkShow = normalizeArtworkShow({ artworkShow: next })
+              delete c.artworkIds
+            })
+            .catch((err) => console.error(err))
+        }
+      }
+    }
+  }
+
   // 예전 "전체" 방식 → 내 작품 전체를 선반에 넣고 고른 작품으로 (무작위-내 작품 전체도 같음)
   if (show.mode === 'all' || (show.mode === 'random' && show.randomPool === 'all')) {
     const ids = [...new Set([...show.artworkIds, ...mineList.map((a) => a.id)])]
